@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using CodoMetis.TypeKit.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -819,8 +820,16 @@ public static class PrefixedText
     public static Type ConverterType(WrappedKind kind) => typeof(PrefixedTextConverter<,>).MakeGenericType(kind.ValueObject, kind.Wrapped);
 
     public static ValueConverter Converter(WrappedKind kind) =>
-        (ValueConverter)Activator.CreateInstance(typeof(ValueConverter<,>).MakeGenericType(kind.ValueObject, typeof(string)),
-                                                 Expressions(kind.ValueObject, kind.Wrapped, out var fromProvider), fromProvider, null)!;
+        (ValueConverter)typeof(PrefixedText).GetMethod(nameof(Typed), BindingFlags.NonPublic | BindingFlags.Static)!
+                                            .MakeGenericMethod(kind.ValueObject)
+                                            .Invoke(null, [Expressions(kind.ValueObject, kind.Wrapped, out var fromProvider), fromProvider])!;
+
+    /// <summary>
+    /// The compiler picks the constructor: by reflection, a <see langword="null"/> for the mapping hints is ambiguous
+    /// between the constructors of EF Core 11's <see cref="ValueConverter{TModel,TProvider}"/>.
+    /// </summary>
+    private static ValueConverter Typed<TValueObject>(LambdaExpression toProvider, LambdaExpression fromProvider) =>
+        new ValueConverter<TValueObject, string>((Expression<Func<TValueObject, string>>)toProvider, (Expression<Func<string, TValueObject>>)fromProvider);
 
     internal static LambdaExpression Expressions(Type valueObject, Type wrapped, out LambdaExpression fromProvider)
     {

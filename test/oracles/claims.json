@@ -2187,10 +2187,23 @@
     ]
   },
   {
+    "id": "E04-ulong-key-hilo-ef-core-11",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
+    "quote": "Clear the factory on the key and HiLo is chosen again: `Property(o => o.Id).Metadata.SetValueGeneratorFactory((Type?)null)`.",
+    "claim": "On EF Core 11, SQL Server's HiLo isn't chosen for a key over `ulong`, which gets a temporary value; once the application clears the value generator factory on the key, HiLo is chosen. On EF Core 10 HiLo comes first.",
+    "oracle": "claim",
+    "surfaces": [
+      "WrappedTypeValueGeneratorFactory.*"
+    ],
+    "heldBy": [
+      "KeyGenerationTests"
+    ]
+  },
+  {
     "id": "E04-ulong-key-native-aot",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
     "quote": "Otherwise the key gets a temporary `ulong`, as a plain one does.",
-    "claim": "A default key over `ulong` throws at `Add` where the column is a `decimal` in a compiled model made with `--nativeaot` and where `ValueObjectConverter` is configured by hand; otherwise it gets a temporary `ulong`, as a plain one does.",
+    "claim": "On EF Core 10, a default key over `ulong` throws at `Add` where the column is a `decimal` in a compiled model made with `--nativeaot` and where `ValueObjectConverter` is configured by hand; otherwise, and on EF Core 11 in those two cases too, it gets a temporary `ulong`, as a plain one does.",
     "oracle": "claim",
     "surfaces": [
       "WrappedTypeValueGeneratorFactory.*"

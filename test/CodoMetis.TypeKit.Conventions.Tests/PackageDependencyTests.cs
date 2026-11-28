@@ -43,11 +43,19 @@ public sealed class PackageDependencyTests(AnalyzerPackagingTests.Packs packs)
     {
         var nuspec = packs.Nuspec(package);
 
-        var dependency = Dependencies(nuspec).SingleOrDefault(element => (string?)element.Attribute("id") == BasePackage);
+        // One group per target framework: a package with a net11.0 asset beside net10.0 has two (decision 120).
+        var groups = nuspec.Descendants().Where(element => element.Name.LocalName == "group" && element.Parent?.Name.LocalName == "dependencies").ToList();
+        groups.ShouldNotBeEmpty($"{package} declares no dependency group, so a consumer that installs only {package} gets no contracts.");
 
-        dependency.ShouldNotBeNull($"{package} does not depend on {BasePackage}, so a consumer that installs only {package} gets no contracts.");
-        ((string?)dependency.Attribute("version")).ShouldBe(Version(packs.Nuspec(BasePackage)),
-            $"{package} depends on another version of {BasePackage} than the one released with it.");
+        foreach (var group in groups)
+        {
+            var target = (string?)group.Attribute("targetFramework");
+            var dependency = group.Elements().SingleOrDefault(element => (string?)element.Attribute("id") == BasePackage);
+
+            dependency.ShouldNotBeNull($"{package} does not depend on {BasePackage} for {target}, so a consumer that installs only {package} gets no contracts.");
+            ((string?)dependency.Attribute("version")).ShouldBe(Version(packs.Nuspec(BasePackage)),
+                $"{package} depends, for {target}, on another version of {BasePackage} than the one released with it.");
+        }
     }
 
     [Theory]

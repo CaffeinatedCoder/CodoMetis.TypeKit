@@ -144,11 +144,18 @@ internal sealed class ValueObjectValueGeneratorConvention : IModelFinalizingConv
         foreach (var property in entityType.GetDeclaredProperties())
         {
             if (property.ValueGenerated == ValueGenerated.Never || property.GetValueGeneratorFactory() is not null) continue;
-            if (property.GetDefaultValueSql() is not null || property.GetComputedColumnSql() is not null) continue;
 
-            if (ValueObjectTypes.Describe(Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType) is { WrappedType: var wrapped }
-             && WrappedTypeValueGenerator.Generates(wrapped))
-                property.Builder.HasValueGeneratorFactory(typeof(WrappedTypeValueGeneratorFactory));
+            if (ValueObjectTypes.Describe(Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType) is not { WrappedType: var wrapped }
+             || !WrappedTypeValueGenerator.Generates(wrapped))
+                continue;
+
+            // A number gets its temporary value with a default or computed SQL value too, as the plain key does
+            // (a TPC key's sequence is one); a Guid or a string then gets EF's temporary value, not the provider's.
+            if (!WrappedTypeValueGenerator.IsTemporaryNumber(wrapped)
+             && (property.GetDefaultValueSql() is not null || property.GetComputedColumnSql() is not null))
+                continue;
+
+            property.Builder.HasValueGeneratorFactory(typeof(WrappedTypeValueGeneratorFactory));
         }
     }
 }

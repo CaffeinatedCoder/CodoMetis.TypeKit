@@ -219,7 +219,11 @@ public sealed class KeyGenerationTests : IDisposable
     /// not its values. PostgreSQL's provider refuses HiLo on a <c>ulong</c> key, plain or value object, when it validates the model.
     /// </summary>
     [Fact]
+#if NET11_0_OR_GREATER
+    public void On_EF_Core_11_SQL_Server_s_HiLo_comes_first_for_a_key_over_ulong_once_its_factory_is_cleared()
+#else
     public void SQL_Server_s_HiLo_still_comes_first_for_a_key_over_ulong()
+#endif
     {
         using var db = new ULongHiLoKeysDb(Options<ULongHiLoKeysDb>("sqlserver"));
         var selector = db.GetService<Microsoft.EntityFrameworkCore.ValueGeneration.IValueGeneratorSelector>();
@@ -232,7 +236,16 @@ public sealed class KeyGenerationTests : IDisposable
         }
 
         Temporary(typeof(HiLoUlongKey)).ShouldBeFalse();
+#if NET11_0_OR_GREATER
+        // Pinned as documented, not as wanted: EF Core 11 has no factory on a type mapping, so the temporary value is a
+        // factory on the property, which SQL Server's selector takes before HiLo (decision 132). A key the application
+        // clears the factory of gets HiLo, as on EF Core 10.
+        db.Add(new HiLoUInt64Key());
+        db.ChangeTracker.Entries<HiLoUInt64Key>().Single().Property(e => e.Id).IsTemporary.ShouldBeTrue("HiLo was chosen over the property's factory");
+        Temporary(typeof(HiLoClearedUInt64Key)).ShouldBeFalse("HiLo was not chosen for a key without the factory");
+#else
         Temporary(typeof(HiLoUInt64Key)).ShouldBeFalse("HiLo was not chosen");
+#endif
     }
 
     /// <summary>A generator the application configures on a <c>ulong</c> key still comes before a temporary value.</summary>
@@ -274,11 +287,23 @@ public sealed class KeyGenerationTests : IDisposable
     /// </summary>
     [Theory]
     [MemberData(nameof(DecimalColumnProviders))]
+#if NET11_0_OR_GREATER
+    public void On_EF_Core_11_a_Native_AOT_compiled_model_gives_a_default_key_over_ulong_a_temporary_value(string provider)
+#else
     public void In_a_Native_AOT_compiled_model_a_default_key_over_ulong_still_throws_at_Add(string provider)
+#endif
     {
         using var db = Compiled(provider, nativeAot: true);
 
+#if NET11_0_OR_GREATER
+        // On EF Core 11 the temporary value is a factory type on the property, which a compiled model names (decision 132).
+        var keyed = new KeyedByUInt64();
+        db.Add(keyed);
+
+        db.Entry(keyed).Property(e => e.Id).IsTemporary.ShouldBeTrue($"on {provider}");
+#else
         Should.Throw<OverflowException>(() => db.Add(new KeyedByUInt64()));
+#endif
     }
 
     /// <summary>
@@ -288,11 +313,23 @@ public sealed class KeyGenerationTests : IDisposable
     /// </summary>
     [Theory]
     [MemberData(nameof(DecimalColumnProviders))]
+#if NET11_0_OR_GREATER
+    public void On_EF_Core_11_a_default_key_over_ulong_with_the_converter_named_by_hand_gets_a_temporary_value(string provider)
+#else
     public void A_default_key_over_ulong_with_the_converter_named_by_hand_still_throws_at_Add(string provider)
+#endif
     {
         using var db = new NamedConverterULongKeyDb(Options<NamedConverterULongKeyDb>(provider));
 
+#if NET11_0_OR_GREATER
+        // On EF Core 11 the temporary value is the property's, whatever converter its mapping is built on (decision 132).
+        var keyed = new KeyedByUInt64();
+        db.Add(keyed);
+
+        db.Entry(keyed).Property(e => e.Id).IsTemporary.ShouldBeTrue($"on {provider}");
+#else
         Should.Throw<OverflowException>(() => db.Add(new KeyedByUInt64()));
+#endif
     }
 
     /// <summary>
@@ -666,6 +703,9 @@ public class HiLoUInt64Key { public UInt64Key Id { get; set; } }
 
 public class HiLoUlongKey { public ulong Id { get; set; } }
 
+/// <summary>A HiLo key whose value generator factory the application cleared, which EF Core 11 needs for HiLo to be chosen.</summary>
+public class HiLoClearedUInt64Key { public UInt64Key Id { get; set; } }
+
 public class OwnGeneratorUInt64Key { public UInt64Key Id { get; set; } }
 
 public sealed class SevenGenerator : Microsoft.EntityFrameworkCore.ValueGeneration.ValueGenerator<UInt64Key>
@@ -702,6 +742,10 @@ public sealed class ULongHiLoKeysDb(DbContextOptions<ULongHiLoKeysDb> options) :
         {
             SqlServerPropertyBuilderExtensions.UseHiLo(modelBuilder.Entity<HiLoUInt64Key>().Property(e => e.Id));
             SqlServerPropertyBuilderExtensions.UseHiLo(modelBuilder.Entity<HiLoUlongKey>().Property(e => e.Id));
+
+            var cleared = modelBuilder.Entity<HiLoClearedUInt64Key>().Property(e => e.Id);
+            SqlServerPropertyBuilderExtensions.UseHiLo(cleared);
+            cleared.Metadata.SetValueGeneratorFactory((Type?)null);
         }
 
         modelBuilder.Entity<OwnGeneratorUInt64Key>().Property(e => e.Id).HasValueGenerator<SevenGenerator>();
