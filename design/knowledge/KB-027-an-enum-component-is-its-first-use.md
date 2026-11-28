@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-16
+verified: 2026-11-28
 pins:
   - Microsoft.AspNetCore.OpenApi 10.0.12
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: the document Microsoft.AspNetCore.OpenApi writes for minimal API header parameters of two enums written by name (JsonStringEnumConverter), each used once nullable and once not, in opposite orders, under OpenApiSpecVersion.OpenApi3_1 and OpenApi3_0, measured in a host without TypeKit
 turned-on: row 285 of C21OpenapiSchemaParityProbe (claim C21-openapi-schema-parity, finding F3), where the wrapped E? header's enum listed null through E's component and the value object's did not
 test: test/CodoMetis.TypeKit.Facts/KB027.cs

@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json in the .NET 10 runtime under ReferenceHandler.Preserve, measured with a converter that writes its value through JsonSerializer.Serialize(writer, value, options)
 turned-on: decision 76 (a value object refuses preserved references inside its wrapped value)
 test: test/CodoMetis.TypeKit.Facts/KB006.cs

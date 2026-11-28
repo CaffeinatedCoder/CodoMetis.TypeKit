@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json in the .NET 10 runtime, measured with a DefaultJsonTypeInfoResolver modifier setting JsonPropertyInfo.CustomConverter on a property that carries [JsonConverter]
 turned-on: decision 86 (a property's attribute is asked only where its converter is the adapter)
 test: test/CodoMetis.TypeKit.Facts/KB009.cs

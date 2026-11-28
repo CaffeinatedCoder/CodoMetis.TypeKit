@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
   - Microsoft.AspNetCore.OpenApi 10.0.12
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json and Microsoft.AspNetCore.OpenApi in .NET 10, measured with a property written by a converter of one's own, and the issues dotnet/runtime#105769 and dotnet/aspnetcore#63051 as of 2026-10-14
 turned-on: decision 71 (converters say what they write) and "A gap none of them fills" in docs/comparison.md
 test: test/CodoMetis.TypeKit.Facts/KB023.cs

@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.ComponentModel.TypeDescriptor in the .NET 10 runtime, measured with a type carrying a TypeConverterAttribute
 turned-on: the fix 1ee02fc (a value object over a NodaTime type parses after MVC described the type), GeneratedParsing's fallback and design/aspects.md
 test: test/CodoMetis.TypeKit.Facts/KB003.cs

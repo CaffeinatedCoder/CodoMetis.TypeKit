@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: File.Move over a file another FileStream holds open with FileShare.ReadWrite and FileShare.Delete, on GitHub's windows-latest runner (runs 38732628888 and 38734437033 failed on it, 38736660731 passed with the file moved aside) and on macOS
 turned-on: decision 92 (how every tool replaces a file) and the fix 617db19 (tools/Shared/SharedFile.cs)
 test: test/CodoMetis.TypeKit.Facts/KB004.cs

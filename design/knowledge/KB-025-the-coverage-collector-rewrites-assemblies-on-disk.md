@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-16
+verified: 2026-11-28
 pins:
   - external Microsoft.Testing.Extensions.CodeCoverage 18.12.0
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: the probe replay on macOS (arm64), 43 probes run four and sixteen at a time from one output directory with --coverage, the kept logs of the failed hosts, and the collector's runsettings as the Microsoft.Testing.Platform repository documents them, measured 2026-10-16
 turned-on: decision 101 (a replay that records a footprint runs one host at a time; parallel runs record none)
 test: none, a race between processes that no single test can hold; the replay's --parallel runs with and without a footprint are the measurement

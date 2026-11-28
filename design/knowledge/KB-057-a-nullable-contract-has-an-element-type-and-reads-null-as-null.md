@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-31
+verified: 2026-11-28
 pins:
   - Microsoft.AspNetCore.OpenApi 10.0.12
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json in the .NET 10 runtime, the contract of a Nullable<T> from the reflection resolver and a JSON null read into T? as a property, an element and the root, over a T whose converter handles null, measured; and the schemas Microsoft.AspNetCore.OpenApi hands its schema transformers below a Nullable<Patch<int[]>>, measured in PatchSchemaTests
 turned-on: the fix of issue 232 (pull request 237), where a nullable patch is described as its argument admitting null but not as a merge-patch field, the container check reads the kind before the element type, and the argument's elements below a nullable patch are skipped
 test: test/CodoMetis.TypeKit.Facts/KB057.cs

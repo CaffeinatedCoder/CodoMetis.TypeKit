@@ -19,8 +19,9 @@ decision with its evidence, and a design note per area.
 This file is the canonical agent guide. There is no CLAUDE.md, on purpose.
 
 ## Stack
-.NET 10 · C# 14 · Metalama 2026.1 (compile-time generation; no 2027.0-only API such as
-`[Durable]`) · Roslyn analyzers (netstandard2.0) · EF Core 10 · Microsoft.AspNetCore.OpenApi 10
+.NET 10 and 11 (SDK 11) · C# 14 · Metalama 2027.0, a preview until it is stable (compile-time generation;
+[decision 130](design/adr/0130-2-4-0-is-published-as-previews-on-the-current-metalama-2027-preview.md)) · Roslyn
+analyzers (netstandard2.0) · EF Core 10 and 11 · Microsoft.AspNetCore.OpenApi 10
 
 ## Packages
 | Package | Role |
@@ -85,7 +86,7 @@ session's own checkout ([decision 105](design/adr/0105-every-tool-is-built-in-th
 A tool built from other sources refuses to run and names the command that rebuilds it,
 `dotnet build tools/<Name> -c Release`.
 
-The SDK is pinned in `global.json` (10.0.4xx band, `latestPatch`). Tests run on Microsoft Testing
+The SDK is pinned in `global.json` (11.0.1xx band, `latestPatch`). Tests run on Microsoft Testing
 Platform (xunit.v3 4.x), so `dotnet test` takes `--solution`/`--project`, and TRX output is
 `--report-xunit-trx`. The build treats warnings as errors, including CS1591 on shipping projects, and
 runs the CMTK analyzers on the shipping projects' own code (`src/Directory.Build.targets`), so a library
