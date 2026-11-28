@@ -179,6 +179,9 @@ db.Orders.Where(o => o.Tags.Any(t => t.Value == "x"));       // WHERE EXISTS (SE
 db.Orders.OrderBy(o => o.PlacedAt);
 ```
 
+The comments are the SQL EF Core 10 writes. EF Core 11 leaves out a cast that changes nothing, so
+there the query over `Tags` ends in `WHERE t.value = 'x'`.
+
 `.Value`, `GetValue()` and `ValueOrNull()` translate to the column itself. So the underlying type's own
 operations work on it: `StartsWith`, arithmetic, comparisons. Use `ValueOrNull()` for an optional
 value object, where `.Value` would first unwrap the `Nullable`.
