@@ -789,18 +789,22 @@ public sealed class QueryDb(DbContextOptions<QueryDb> options, QueryModel model)
     public static QueryDb OnPostgreSql(QueryModel model) =>
         Create(model, new DbContextOptionsBuilder<QueryDb>().UseNpgsql("Host=localhost;Database=none"));
 
-    /// <summary>
-    /// On SQL Server, at EF's default compatibility level or at <paramref name="compatibilityLevel"/>. The suite's
-    /// models need more than the twenty internal service providers EF warns about, all in one process.
-    /// </summary>
+    /// <summary>On SQL Server, at EF's default compatibility level or at <paramref name="compatibilityLevel"/>.</summary>
     public static QueryDb OnSqlServer(QueryModel model, string connectionString, int? compatibilityLevel = null) =>
         Create(model, new DbContextOptionsBuilder<QueryDb>().UseSqlServer(connectionString, sql =>
         {
             if (compatibilityLevel is { } level) sql.UseCompatibilityLevel(level);
-        }).ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning)));
+        }));
 
+    /// <summary>
+    /// The suite's models need more than the twenty internal service providers EF warns about, all in one process, and
+    /// the warning falls on whichever configuration is the first to be built after the twentieth: SQL Server's at
+    /// first, and PostgreSQL's once the tests ran for two targets side by side (every PostgreSQL case of the net10.0
+    /// run on Linux, 6505, pull request 287). So no provider's context takes it for an error.
+    /// </summary>
     private static QueryDb Create(QueryModel model, DbContextOptionsBuilder<QueryDb> provider)
     {
+        provider.ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning));
         var builder = provider.ReplaceService<IModelCacheKeyFactory, QueryModelCacheKey>();
         if (model.ValueObject) builder = builder.UseTypeKit();
 
