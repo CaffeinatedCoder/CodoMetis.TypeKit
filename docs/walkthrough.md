@@ -223,7 +223,8 @@ Each of these is a 400 with problem details, and none of them quotes what the cl
   generated `TryParse`.
 
 `UseStatusCodePages()` gives these empty 400s their problem body. The body is ASP.NET's own and
-names neither the field nor the rule. ASP.NET logs the reason.
+names neither the field nor the rule. ASP.NET logs the reason. On ASP.NET Core 11, the rejected body
+has a problem body already, which names the field and the rule.
 
 ## Find an order
 

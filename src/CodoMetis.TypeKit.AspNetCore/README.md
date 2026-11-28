@@ -764,9 +764,12 @@ The generated members handle the request itself:
   as it does for a `Guid`.
 - **Request and response bodies** go through the generated JSON converter. A value that a validated
   value object rejects becomes a `JsonException` naming the type and the rule, never the value, and a
-  400. MVC puts that message in its validation problem details. A minimal API answers with an empty
-  400 and logs the message, even with `AddProblemDetails()`. Adding `app.UseStatusCodePages()` gives
-  the response a generic problem body, which names neither the property nor the rule.
+  400. MVC puts that message in its validation problem details. On ASP.NET Core 10, a minimal API
+  answers with an empty 400 and logs the message, even with `AddProblemDetails()`. Adding
+  `app.UseStatusCodePages()` gives the response a generic problem body, which names neither the
+  property nor the rule. On ASP.NET Core 11, a minimal API with `AddProblemDetails()` answers as MVC
+  does: a validation problem with that message under the property's path. Without
+  `AddProblemDetails()` it's still an empty 400.
 - **A property missing from the body isn't rejected.** System.Text.Json calls no converter for an
   absent property, so it stays `default`: a `Guid.Empty` order id, or a validated value object that
   never went through `Create`. Where a value object is required, say so. Use `required` on the
