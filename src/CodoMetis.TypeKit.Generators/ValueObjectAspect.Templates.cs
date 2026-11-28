@@ -7,9 +7,6 @@ namespace CodoMetis.TypeKit.Generators;
 internal sealed partial class ValueObjectAspect
 {
 #pragma warning disable CS0649 // Field is never assigned to, and will always have its default value
-    // Metalama 2027.0 requires [Durable] (Metalama.Framework.Utilities) on this placeholder, and
-    // 2026.1 does not have the attribute. It is never assigned, so the upgrade adds it back as a
-    // one-line change.
     [Template] private readonly dynamic? _value;
 #pragma warning restore CS0649
 

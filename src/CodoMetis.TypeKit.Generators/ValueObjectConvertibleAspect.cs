@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using Metalama.Framework.Advising;
 using Metalama.Framework.Aspects;
 using Metalama.Framework.Code;
@@ -7,7 +8,7 @@ namespace CodoMetis.TypeKit.Generators;
 internal sealed partial class ValueObjectConvertibleAspect : TypeAspect
 {
     // The 14 typed IConvertible conversions, which share one delegation shape.
-    private static readonly (string MethodName, Type ReturnType)[] TypedConversionMethods =
+    private static readonly ImmutableArray<(string MethodName, Type ReturnType)> TypedConversionMethods =
     [
         (nameof(IConvertible.ToBoolean), typeof(bool)),
         (nameof(IConvertible.ToByte), typeof(byte)),
