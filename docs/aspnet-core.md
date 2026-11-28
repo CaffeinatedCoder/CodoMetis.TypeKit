@@ -61,7 +61,7 @@ reference the generators.
 
 **Good to know**
 
-- **Reference `Microsoft.AspNetCore.OpenApi` directly, at 10.0.12 or later.** The package README
+- **Reference `Microsoft.AspNetCore.OpenApi` directly, at 10.0.12 or later on .NET 10 and at 11.0.0 or later on .NET 11.** The package README
   explains why ([Setup](../src/CodoMetis.TypeKit.AspNetCore/README.md#setup)).
 
 ## Bind value objects in a minimal API

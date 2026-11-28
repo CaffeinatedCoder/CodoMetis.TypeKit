@@ -48,7 +48,7 @@ Calling it again for a document that already has it changes nothing.
 
 **Good to know**
 
-- **Reference `Microsoft.AspNetCore.OpenApi` at 10.0.12 or later.** This package depends on that
+- **Reference `Microsoft.AspNetCore.OpenApi` at 10.0.12 or later on .NET 10, and at 11.0.0 or later on .NET 11.** This package depends on that
   version, and an earlier direct reference fails to restore with NU1605 (a package downgrade).
 - **Reference it directly.** The switch for its source generator is imported only for a direct
   reference. A host that gets the package only through this one fails with CS9137 ("the feature

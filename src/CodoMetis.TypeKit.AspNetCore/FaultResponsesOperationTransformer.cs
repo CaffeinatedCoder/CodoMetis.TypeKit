@@ -9,6 +9,12 @@ using Microsoft.Extensions.DependencyInjection;
 using Microsoft.Extensions.Options;
 using Microsoft.OpenApi;
 using HttpJsonOptions = Microsoft.AspNetCore.Http.Json.JsonOptions;
+#if NET11_0_OR_GREATER
+// Microsoft.OpenApi 3, which Microsoft.AspNetCore.OpenApi 11 brings: a response's content is of the interface.
+using MediaType = Microsoft.OpenApi.IOpenApiMediaType;
+#else
+using MediaType = Microsoft.OpenApi.OpenApiMediaType;
+#endif
 
 namespace CodoMetis.TypeKit.AspNetCore;
 
@@ -134,7 +140,7 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
             operation.Responses[key] = new OpenApiResponse
             {
                 Description = Description(status, types, named.Contains(status)),
-                Content = new Dictionary<string, OpenApiMediaType> { ["application/problem+json"] = new() { Schema = problem } },
+                Content = new Dictionary<string, MediaType> { ["application/problem+json"] = new OpenApiMediaType { Schema = problem } },
             };
             touched = true;
         }
@@ -174,7 +180,7 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
     /// <see cref="ProblemDetails"/>'s gets them from <see cref="ProblemSchemaAsync"/> as well. A <c>$ref</c> under
     /// <c>application/problem+json</c> to a type that is no problem is left alone. Null where no content is a problem.
     /// </summary>
-    private static List<IOpenApiSchema>? DeclaredProblems(OpenApiOperationTransformerContext context, int status, IDictionary<string, OpenApiMediaType> content)
+    private static List<IOpenApiSchema>? DeclaredProblems(OpenApiOperationTransformerContext context, int status, IDictionary<string, MediaType> content)
     {
         var problems = context.Description.SupportedResponseTypes
                               .Where(declared => declared.StatusCode == status && declared.Type is { } type && typeof(ProblemDetails).IsAssignableFrom(type))
