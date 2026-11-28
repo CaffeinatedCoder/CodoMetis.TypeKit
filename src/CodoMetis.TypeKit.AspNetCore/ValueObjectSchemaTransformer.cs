@@ -173,9 +173,44 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
         var options = context.JsonTypeInfo.Options;
         if (SchemaReferenceId(options.GetTypeInfo(element), context) is null)
         {
+#if NET11_0_OR_GREATER
+            // Inlined over an inlined wrapped type. ASP.NET Core 11 builds the schema of a Nullable<T> it is asked for
+            // from T, with no null in it, where the element of a container of the wrapped type holds its null. So
+            // the null goes into a copy: the schema ASP.NET returned is the one it keeps for that type.
+            if (SchemaReferenceId(options.GetTypeInfo(ValueObjectTypes.WrappedType(valueObject)!), context) is null)
+            {
+                var asked = await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, element, parameterDescription: null, cancellationToken);
+
+                // A wrapped reference type has no null of its own in any position (a List<string?> is of strings).
+                if (!ValueObjectTypes.WrappedType(valueObject)!.IsValueType) return asked;
+
+                var inlined = new OpenApiSchema();
+                inlined.FillFrom(asked);
+                AdmitNull(inlined, inType: !IsParameterOutsideTheBody(context));
+                NullableElements.AddOrUpdate(inlined, element);
+                return inlined;
+            }
+#else
             // Inlined over an inlined wrapped type, the nullable value object's own schema admits null (above).
             if (SchemaReferenceId(options.GetTypeInfo(ValueObjectTypes.WrappedType(valueObject)!), context) is null)
                 return await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, element, parameterDescription: null, cancellationToken);
+#endif
+
+#if NET11_0_OR_GREATER
+            // Over the wrapped type's component, as the element of a parameter outside the body: ASP.NET Core 11 puts
+            // that element's null around it itself, after the transformers ran (MakeArrayItemsNullable), as a null-or
+            // where the element is a reference and into its type where it is inline. The wrapped type's element is
+            // the reference to its component, so this one is that component's schema too, which ASP.NET turns into
+            // the reference. It goes on to visit it as the nullable value object, where there is nothing to describe:
+            // it is the wrapped type's own.
+            if (IsParameterOutsideTheBody(context))
+            {
+                var component = await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, ValueObjectTypes.WrappedType(valueObject)!, parameterDescription: null, cancellationToken);
+                NullableElements.AddOrUpdate(component, element);
+
+                return component;
+            }
+#endif
 
             // Over the wrapped type's component, the content admits null as it does over an inlined wrapped type: a
             // null-or around it is what OpenAPI 2.0 writes as a bare x-nullable, without the type.
@@ -387,11 +422,19 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
             }
             else
             {
+                schema.FillFrom(wrappedSchema);
+#if NET11_0_OR_GREATER
+                // ASP.NET Core 11 writes the Nullable<T> of an inlined wrapped value type it is asked for without a
+                // null of its own: none in its type, none among its values, in the body as outside it. A body's or
+                // a response's null is the null-or ASP.NET puts around it. A nullable property still holds its null
+                // itself, and so does the element of a container, which ElementSchemaAsync gives it.
+                if (position == NullablePosition.Property) AdmitNull(schema, inType: true);
+#else
                 // An inlined wrapped type admits null in its type and among its values. Outside the body ASP.NET
                 // takes the null out of the type and leaves it among the values (a query DayOfWeek? written by
                 // name), so it goes there alone.
-                schema.FillFrom(wrappedSchema);
                 AdmitNull(schema, inType: position != NullablePosition.ParameterOutsideTheBody);
+#endif
             }
         }
         catch (NotSupportedException unsupported)
