@@ -91,10 +91,12 @@ jobs:
 
       # The API pages are read from published assemblies, which carry the XML docs and every dependency DocFX needs
       # to resolve a signature. The packages are the ones site/docfx.json names, so the two cannot disagree.
+      # A package with a net11.0 asset beside net10.0 is published for net10.0: a publish names one target
+      # (NETSDK1129), and net10.0 is the surface every target has (decision 120, rule 2).
       - name: Publish the run-time packages
         run: |
           for assembly in $(jq -r '.metadata[].src[].files[]' site/docfx.json); do
-            dotnet publish "src/${assembly%.dll}" -c Release -o site/obj/pub
+            dotnet publish "src/${assembly%.dll}" -c Release -f net10.0 -o site/obj/pub
           done
 
       - name: Build the site, warnings as errors
