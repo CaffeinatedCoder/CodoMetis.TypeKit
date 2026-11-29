@@ -1,0 +1,17 @@
+Seed: A generated JSON read no longer replaces the wrapped type's exception, so the serializer's own message, and NodaTime's with the input, reach the caller
+Oracles: UnionUnreadableInputTests
+Fails: every row whose wrapped type cannot read the text, under reflection and a source-generated context
+
+diff --git a/src/CodoMetis.TypeKit/CompilerServices/GeneratedJsonPlan.cs b/src/CodoMetis.TypeKit/CompilerServices/GeneratedJsonPlan.cs
+index 8597206..45e8698 100644
+--- a/src/CodoMetis.TypeKit/CompilerServices/GeneratedJsonPlan.cs
++++ b/src/CodoMetis.TypeKit/CompilerServices/GeneratedJsonPlan.cs
+@@ -196,7 +196,7 @@ public sealed class GeneratedJsonPlan<T>
+                         ? converter.Read(ref reader, typeof(T), options)
+                         : JsonSerializer.Deserialize(ref reader, _typeInfo);
+         }
+-        catch (Exception exception) when (GeneratedJson.IsRefusal(exception))
++        catch (Exception exception) when (GeneratedJson.IsRefusal(exception) && Environment.TickCount64 < 0)
+         {
+             throw GeneratedJson.Unreadable<TValueObject, T>();
+         }

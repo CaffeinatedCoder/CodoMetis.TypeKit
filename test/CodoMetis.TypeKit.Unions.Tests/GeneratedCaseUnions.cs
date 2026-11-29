@@ -4,7 +4,7 @@ using CodoMetis.TypeKit.Generators.Probes;
 namespace CodoMetis.TypeKit.Unions.Tests;
 
 // One union per shape the generators weave, each beside a bool, and the same union over what the shape wraps.
-// A case with a converter of its own may write any token, so only its own token is read without a classifier.
+// A case with a converter of its own may write any token, so only its own token is read without a classifier (KB-068).
 
 /// <summary>A plain value object, a struct.</summary>
 public union NameOrFlag(ProbeName, bool);

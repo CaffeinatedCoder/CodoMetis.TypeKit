@@ -27,7 +27,8 @@ footprint, it runs with the suite.
   and reads the values, the same operator keeps in memory, on SQLite, PostgreSQL and SQL Server. `ArithmeticQueryTests`.
 - **No refusal quotes the input (exception).** A sentinel in refused input never reaches a message.
   `UnreadableInputTests`.
-- **Off the wire (exception).** `Option` and `Result` refuse System.Text.Json in both directions. `NotWireTypeTests`.
+- **Off the wire (exception).** `Option` and `Result` refuse System.Text.Json in both directions, as a case of a
+  C# 15 union too. `NotWireTypeTests`, `UnionRefusalTests`.
 - **Every member, by reflection (completeness).** A null delegate on every branch, an uninitialized result, the
   context an asynchronous callback runs on. `NullDelegateTests`, `UninitializedResultTests`, `AsynchronousContextTests`.
 
@@ -37,6 +38,7 @@ footprint, it runs with the suite.
 |---|---|---|---|---|
 | JSON | the host's options | defaults, Web, a naming policy, a dictionary-key policy, number handling, a host converter | `JsonParityTests` | reference preservation beside a dictionary key |
 | JSON | the wrapped type | every built-in the generators wrap, nullable or not | `JsonParityTests`, `JsonTests` | |
+| JSON | a C# 15 union on `net11.0`, declared without the Generators package | the case (`Option`, both results, a fault, a marker; a value object of each shape, a closed set, a fault set), the other case's token, the resolver (reflection, a source-generated context), a closed hierarchy with `InferClosedTypePolymorphism` | `UnionRefusalTests`, `UnionCaseTests`, `UnionUnreadableInputTests` (`test/CodoMetis.TypeKit.Unions.Tests`) | a union declared in a woven project (#272); a classifier of the application's own, which is what reads another case's token beside a value object (KB-068); a nullable case; a union as a dictionary key or value |
 | OpenAPI | the version | 3.1, 3.0, 2.0 | `SchemaTests`, `FaultResponseTests`, `PatchSchemaTests` | a withheld fault name under 2.0 |
 | OpenAPI | where value objects are described | components, inlined by `InlineValueObjects`, everything inlined by the host | `SchemaTests`, `NullablePositionTests`, `DescribedParameterTests`, `PatchSchemaTests` | `InlineValueObjects` beside a described type's parameter (`DescribedParameterTests` inlines by the host's own delegate) |
 | HTTP | the host | minimal API, MVC with `[ApiController]`, MVC without | `MvcBindingTests`, `FaultStatusScopeTests` | |

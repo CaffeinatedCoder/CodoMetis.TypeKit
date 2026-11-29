@@ -1,0 +1,27 @@
+Seed: The JSON aspect and the closed-set aspect mark the type itself [CompilerGenerated], so System.Text.Json's reflection resolver takes it as no case of a union
+Oracles: UnionCaseTests
+Fails: every reflection row: the cases, the write and read of each shape, and the union of generated types alone
+
+diff --git a/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs b/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs
+index d92068f..a41a19c 100644
+--- a/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs
++++ b/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs
+@@ -237,5 +237,6 @@ internal sealed partial class ClosedSetAspect : TypeAspect
+         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(JsonConverterAttribute), constructorArguments: [converter.Target]));
+         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(TypeConverterAttribute), constructorArguments: [typeConverter.Target]));
+         builder.IntroduceAttribute(AttributeConstruction.Create(TypeFactory.GetNamedType(typeof(GeneratedClosedSetAttribute<>)).WithTypeArguments(target)));
++        builder.IntroduceAttribute(CodeAnnotations.CompilerGenerated);
+     }
+ }
+diff --git a/src/CodoMetis.TypeKit.Generators/ValueObjectJsonAspect.cs b/src/CodoMetis.TypeKit.Generators/ValueObjectJsonAspect.cs
+index 28c7e33..0aaa827 100644
+--- a/src/CodoMetis.TypeKit.Generators/ValueObjectJsonAspect.cs
++++ b/src/CodoMetis.TypeKit.Generators/ValueObjectJsonAspect.cs
+@@ -144,6 +144,7 @@ internal sealed partial class ValueObjectJsonAspect : TypeAspect
+         IntroduceReadMethod(jsonConverter, builder.Target, nameof(JsonConverter<>.ReadAsPropertyName), asPropertyName: true);
+ 
+         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(JsonConverterAttribute), constructorArguments: [jsonConverter.Target]));
++        builder.IntroduceAttribute(CodeAnnotations.CompilerGenerated);
+     }
+ 
+     /// <summary>
