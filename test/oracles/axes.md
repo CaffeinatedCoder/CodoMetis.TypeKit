@@ -45,7 +45,8 @@ footprint, it runs with the suite.
 | OpenAPI | where value objects are described | components, inlined by `InlineValueObjects`, everything inlined by the host | `SchemaTests`, `NullablePositionTests`, `DescribedParameterTests`, `PatchSchemaTests` | `InlineValueObjects` beside a described type's parameter (`DescribedParameterTests` inlines by the host's own delegate) |
 | HTTP | the host | minimal API, MVC with `[ApiController]`, MVC without | `MvcBindingTests`, `FaultStatusScopeTests` | |
 | EF | the provider | SQLite, Npgsql, SQL Server | `KeyGenerationVariantTests`, `QueryTranslationVariantTests` | |
-| EF | where a key sits | `KeyShapes` (`test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/Variants/`) | `KeyGenerationVariantTests` | |
+| EF | where a key sits | `KeyShapes` (`test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/Variants/`), on `net11.0` a member of a complex type too | `KeyGenerationVariantTests`, `SqlServerKeyVariantTests` | a foreign key to a key inside a complex type; a key inside a JSON-mapped complex type |
+| EF | a collection of value objects | the collection (a list, an array; a complex and an owned collection as JSON), how it is configured (the convention, `PrimitiveCollection`, `Property`), the element's kind (`WrappedKinds.Queries`), the provider | `CollectionVariantTests` | a query over the elements per configuration (`QueryShapes` has the primitive collection by convention); a nullable element; a collection inside a complex type |
 | EF | the query | `QueryShapes` | `QueryTranslationVariantTests` | |
 | Analyzers | where a type argument is written, and what it is | `TypeArgumentSites`, `TypeArgumentKinds` (`test/CodoMetis.TypeKit.Analyzers.Tests/Variants/`) | `TypeArgumentConstraintVariantTests` | |
 | Generation | the declaration's shape | record struct, record class, struct, class; sealed or not; over each wrapped kind | `BuildOutcomeTests`, `GeneratedSurfaceTests` | |

@@ -88,6 +88,16 @@
     `ColumnExpression` no longer knows its table, so the element column is recognised by the name
     every relational provider gives it, `value`; the name only chooses between two correct
     translations, and a table column named `Value` gets the cast (`t.value::text = 'x'`).
+- **Collections on EF Core 11 (measured 2026-11-29, issue 215).** A list or an array of value objects is the column
+  the same collection of the wrapped type is, with the same stored text, whether the convention, `PrimitiveCollection`
+  or `Property` configures it; `Property` makes a scalar on EF Core 11 and no primitive collection, for the wrapped
+  type as well ([KB-074](knowledge/KB-074-on-ef-core-11-property-makes-no-primitive-collection.md)). A value object
+  in a complex collection mapped to JSON, which EF Core 11 prefers to an owned one, is written and read as its
+  wrapped type, and so in the owned one (`CollectionVariantTests`). An array over `byte` is the one difference by
+  design: `byte[]` is a binary column, and an array of value objects is a collection.
+- **A member of a complex type as the key (EF Core 11).** `HasKey(e => e.Identity.Id)` over a value object is
+  generated as the wrapped type's key there is, on the three providers (`KeyShapes`' `ComplexTypeMember`;
+  [KB-075](knowledge/KB-075-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)).
 - **Keys over an integer are generated on add (decided 2026-09-28, [decision 23](adr/0023-value-object-key-over-integer-generated.md)).** EF's value
   generation convention reads the property's CLR type, so a value-object key was never generated: an
   entity added without one was stored as 0, and switching an `int` key to a value object dropped its
