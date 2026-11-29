@@ -1,0 +1,34 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+      One web project that declares its value object and describes it with OpenAPI. The switches:
+        -p:Tfm=net10.0            the target (net11.0 without it)
+        -p:TypeKit=2.3.1          the CodoMetis.TypeKit packages (2.4.0-preview.1 without it)
+        -p:OpenApi=V              Microsoft.AspNetCore.OpenApi V (the target's line without it)
+        -p:NoOpenApi=true         no OpenAPI package and no ASP.NET Core satellite: the web SDK alone
+        -p:MetalamaFramework=V    a direct Metalama.Framework V reference beside the packages
+  -->
+  <PropertyGroup>
+    <Tfm Condition="'$(Tfm)' == ''">net11.0</Tfm>
+    <TypeKit Condition="'$(TypeKit)' == ''">2.4.0-preview.1</TypeKit>
+    <OpenApi Condition="'$(OpenApi)' == '' and '$(Tfm)' == 'net10.0'">10.0.12</OpenApi>
+    <OpenApi Condition="'$(OpenApi)' == ''">11.0.0</OpenApi>
+    <TargetFramework>$(Tfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <!-- The route parameter's documented false alarm (decision 12), on every SDK: not what this measures. -->
+    <NoWarn>$(NoWarn);ASP0020</NoWarn>
+    <DefineConstants Condition="'$(NoOpenApi)' != 'true'">$(DefineConstants);OPENAPI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Program.cs;../src/Shop.cs" />
+    <PackageReference Include="CodoMetis.TypeKit.Generators" Version="$(TypeKit)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(NoOpenApi)' != 'true'">
+    <PackageReference Include="CodoMetis.TypeKit.AspNetCore" Version="$(TypeKit)" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="$(OpenApi)" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MetalamaFramework)' != ''">
+    <PackageReference Include="Metalama.Framework" Version="$(MetalamaFramework)" />
+  </ItemGroup>
+</Project>
