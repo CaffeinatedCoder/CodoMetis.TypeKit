@@ -144,7 +144,6 @@ internal sealed partial class ValueObjectJsonAspect : TypeAspect
         IntroduceReadMethod(jsonConverter, builder.Target, nameof(JsonConverter<>.ReadAsPropertyName), asPropertyName: true);
 
         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(JsonConverterAttribute), constructorArguments: [jsonConverter.Target]));
-        builder.IntroduceAttribute(CodeAnnotations.CompilerGenerated);
     }
 
     /// <summary>

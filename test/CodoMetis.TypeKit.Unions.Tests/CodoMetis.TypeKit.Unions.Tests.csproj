@@ -1,0 +1,36 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      A consumer on net11.0 at C# 15 that declares unions and closed hierarchies over TypeKit's types and has no
+      Generators package: the base package, and value objects woven elsewhere (the probes). It is what a host
+      project is beside a domain project that keeps the generators to itself. A union declared in a woven project
+      is issue 272.
+    -->
+    <PropertyGroup>
+        <TargetFramework>net11.0</TargetFramework>
+        <LangVersion>15</LangVersion>
+        <!--
+          SYSLIB1227: System.Text.Json's source generator says a union is ambiguous as soon as one case has a
+          converter of its own, since such a case may write any JSON token. Every union here has one.
+        -->
+        <NoWarn>$(NoWarn);SYSLIB1227</NoWarn>
+    </PropertyGroup>
+
+    <!--
+      Metalama's compiler and the transitive fabric reach a project through the build assets and the analyzers of
+      the packages the probes bring. ExcludeAssets on the project reference keeps the build assets out; the SDK
+      loads a transitive package's analyzers whatever the reference says, so the target below takes Metalama's
+      out before the compiler runs. NotWoven.cs fails the build if Metalama compiles this project anyway.
+    -->
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\CodoMetis.TypeKit\CodoMetis.TypeKit.csproj" />
+        <ProjectReference Include="..\CodoMetis.TypeKit.Generators.Probes\CodoMetis.TypeKit.Generators.Probes.csproj" ExcludeAssets="build;buildTransitive;analyzers" />
+    </ItemGroup>
+
+    <Target Name="KeepMetalamaAnalyzersOut" BeforeTargets="CoreCompile">
+        <ItemGroup>
+            <Analyzer Remove="@(Analyzer)" Condition="$([System.String]::Copy('%(Analyzer.NuGetPackageId)').StartsWith('Metalama.'))" />
+        </ItemGroup>
+    </Target>
+
+</Project>
