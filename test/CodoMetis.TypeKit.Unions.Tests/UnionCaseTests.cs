@@ -21,7 +21,7 @@ namespace CodoMetis.TypeKit.Unions.Tests;
 /// <para>
 /// Every shape the generators weave is a row. Only the generated case's own token is read: a case with a converter
 /// of its own may write any token, so the serializer calls the other case's token ambiguous, for a value object as
-/// for any type with a converter (KB-068).
+/// for any type with a converter (KB-073).
 /// </para>
 /// </remarks>
 public sealed class UnionCaseTests

@@ -11,7 +11,7 @@
         <LangVersion>15</LangVersion>
         <!--
           SYSLIB1227: System.Text.Json's source generator says a union is ambiguous as soon as one case has a
-          converter of its own, since such a case may write any JSON token (KB-068). Every union here has one.
+          converter of its own, since such a case may write any JSON token (KB-073). Every union here has one.
         -->
         <NoWarn>$(NoWarn);SYSLIB1227</NoWarn>
     </PropertyGroup>

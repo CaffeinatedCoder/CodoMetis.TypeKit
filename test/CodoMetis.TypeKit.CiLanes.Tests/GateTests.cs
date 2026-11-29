@@ -25,11 +25,12 @@ public sealed class GateTests : IDisposable
         string? Projects = "[]",
         string Test = "success",
         string PackJob = "skipped",
-        string Consumer = "skipped");
+        string Consumer = "skipped",
+        string SdkAlone = "skipped");
 
     private static readonly Run Prose = new();
 
-    private static readonly Run Package = new(Pack: "true", Suite: "full", PackJob: "success", Consumer: "success");
+    private static readonly Run Package = new(Pack: "true", Suite: "full", PackJob: "success", Consumer: "success", SdkAlone: "success");
 
     private static readonly Run Full = Package with { Legs = EveryLeg };
 
@@ -51,6 +52,7 @@ public sealed class GateTests : IDisposable
             ["test"] = new { result = run.Test, outputs = new { } },
             ["pack"] = new { result = run.PackJob, outputs = new { } },
             ["consumer"] = new { result = run.Consumer, outputs = new { } },
+            ["sdk-alone"] = new { result = run.SdkAlone, outputs = new { } },
         };
         edit?.Invoke(needs);
 
@@ -120,7 +122,7 @@ public sealed class GateTests : IDisposable
 
     [Fact]
     public void A_reached_suite_beside_the_pack_fails() =>
-        Fails(Reach with { Pack = "true", PackJob = "success", Consumer = "success" }, "The changes job chose the reached suite for a run with the pack or the macOS leg");
+        Fails(Reach with { Pack = "true", PackJob = "success", Consumer = "success", SdkAlone = "success" }, "The changes job chose the reached suite for a run with the pack or the macOS leg");
 
     [Fact]
     public void A_reached_suite_beside_every_leg_fails() =>
@@ -178,6 +180,18 @@ public sealed class GateTests : IDisposable
     public void An_unselected_job_that_ran_fails() =>
         Fails(Prose with { Consumer = "success" }, "The job 'consumer' was not selected and ended 'success', not skipped");
 
+    /// <summary>The smoke test where the SDK is alone is a job of the pack lane (decision 135): judged with it, in both directions.</summary>
+    [Theory]
+    [InlineData("failure")]
+    [InlineData("cancelled")]
+    [InlineData("skipped")]
+    public void A_selected_run_where_the_SDK_is_alone_that_did_not_succeed_fails(string result) =>
+        Fails(Package with { SdkAlone = result }, $"The job 'sdk-alone' was selected and ended '{result}'.");
+
+    [Fact]
+    public void An_unselected_run_where_the_SDK_is_alone_that_ran_fails() =>
+        Fails(Prose with { SdkAlone = "success" }, "The job 'sdk-alone' was not selected and ended 'success', not skipped");
+
     [Theory]
     [InlineData("True")]
     [InlineData("yes")]
@@ -215,6 +229,7 @@ public sealed class GateTests : IDisposable
             ["test"] = new { result = "success" },
             ["pack"] = new { result = "skipped" },
             ["consumer"] = new { result = "skipped" },
+            ["sdk-alone"] = new { result = "skipped" },
         }));
         var summary = Path.Combine(_tool.Work, "summary.md");
 

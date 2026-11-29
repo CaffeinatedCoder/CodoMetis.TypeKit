@@ -13,7 +13,7 @@ namespace CodoMetis.TypeKit.Unions.Tests;
 /// .NET 11's serializer writes a union as its active case, with no wrapper, through the case's own converter, and
 /// reads a document into the case that takes its token (issue 213). The refusing converter is therefore reached for
 /// every write of such a case. A read reaches it for every token no other case takes, since a case with a converter
-/// of its own may write any token (KB-068); a token another case takes as well is the serializer's ambiguity, a
+/// of its own may write any token (KB-073); a token another case takes as well is the serializer's ambiguity, a
 /// <see cref="JsonException"/>, and a JSON <c>null</c> is the union with no case at all. In none of the three does a
 /// document become an option or a result.
 /// </para>

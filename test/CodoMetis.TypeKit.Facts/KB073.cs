@@ -6,11 +6,11 @@ using System.Text.Json.Serialization.Metadata;
 namespace CodoMetis.TypeKit.Facts;
 
 /// <summary>
-/// design/knowledge/KB-068: System.Text.Json reads a union by the JSON token each case takes, and a case with a
+/// design/knowledge/KB-073: System.Text.Json reads a union by the JSON token each case takes, and a case with a
 /// converter of its own takes every token. So such a case is read only from a token no other case takes, and a token
 /// another case takes as well is refused as ambiguous, where the same union over built-in types reads both.
 /// </summary>
-public sealed class KB068
+public sealed class KB073
 {
     [JsonConverter(typeof(TextConverter))]
     public readonly record struct Text(string Value);

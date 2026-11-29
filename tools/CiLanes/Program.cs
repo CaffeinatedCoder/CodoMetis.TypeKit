@@ -1,7 +1,8 @@
 // Which lanes of .github/workflows/dotnet.yml a run needs, which tests its legs run, and whether the run did what was
 // selected (design/adr/0113-ci-runs-the-lanes-a-change-can-affect.md, design/adr/0127-a-change-to-tools-or-tests-runs-the-test-projects-it-reaches.md).
 // Four lanes: the Linux test leg, in every run;
-// `windows` and `macos`, those test legs; `pack`, the Pack and Consumer jobs. Each changed path selects lanes by
+// `windows` and `macos`, those test legs; `pack`, the Pack and Consumer jobs and the smoke test where the SDK is
+// alone in its installation (design/adr/0135-a-lane-whose-net-installation-holds-one-sdk.md). Each changed path selects lanes by
 // the first class of Table whose pattern matches it, and a path no class names selects every lane a selection
 // can: all but macOS, which only the runs that are not selected get.
 //
@@ -242,7 +243,7 @@ static class Selection
 
         Console.WriteLine($"{char.ToUpperInvariant(why[0])}{why[1..]}.");
         foreach (var (path, @class) in classified) Console.WriteLine($"  {path}: {@class.Name} ({Table.Describe(@class.Lanes)})");
-        Console.WriteLine($"Lanes: {Table.Describe(lanes)}. Test legs: {string.Join(", ", Table.Legs(lanes))}. Pack and Consumer: {(pack == "true" ? "run" : "skipped")}. Suite: {suite.Kind}{(suite.Why is null ? "" : $" ({suite.Why})")}.");
+        Console.WriteLine($"Lanes: {Table.Describe(lanes)}. Test legs: {string.Join(", ", Table.Legs(lanes))}. Pack, Consumer and SDK alone: {(pack == "true" ? "run" : "skipped")}. Suite: {suite.Kind}{(suite.Why is null ? "" : $" ({suite.Why})")}.");
         foreach (var project in suite.Projects) Console.WriteLine($"  {project}");
 
         var answers = $"legs={legs}\npack={pack}\nsuite={suite.Kind}\nprojects={projects}\n";
@@ -428,6 +429,7 @@ static partial class Gate
         ["test"] = Lane.Linux,
         ["pack"] = Lane.Pack,
         ["consumer"] = Lane.Pack,
+        ["sdk-alone"] = Lane.Pack,
     };
 
     public static int Run(string file, Dictionary<string, string> options)

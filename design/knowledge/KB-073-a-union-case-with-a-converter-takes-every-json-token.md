@@ -5,10 +5,10 @@ pins:
   - external System.Text.Json 11.0.0
 source: measured on the .NET 11.0.0 runtime with unions declared in C# 15 over a plain struct with a JsonConverter<T> of its own, under DefaultJsonTypeInfoResolver; the source generator's SYSLIB1227 for the same union in a JsonSerializerContext, built by SDK 11.0.100; https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types (updated 2026-09-29), which says a case is chosen by JSON token type and that a payload with zero or several candidates throws JsonException
 turned-on: issue 213 (Option, Result and a value object as a union case, held by UnionRefusalTests, UnionUnreadableInputTests and UnionCaseTests) and issue 272's question whether the classifier sees a value object's converter as its wrapped type's token
-test: test/CodoMetis.TypeKit.Facts/KB068.cs
+test: test/CodoMetis.TypeKit.Facts/KB073.cs
 ---
 
-# KB-068. System.Text.Json gives a union case with a converter of its own every JSON token, so another case's token is ambiguous
+# KB-073. System.Text.Json gives a union case with a converter of its own every JSON token, so another case's token is ambiguous
 
 .NET 11's serializer writes a C# 15 union as its active case, with no wrapper, through that case's contract, and a
 union with no case (`default`) as `null`. It reads by the JSON token: each case takes the tokens its contract writes,

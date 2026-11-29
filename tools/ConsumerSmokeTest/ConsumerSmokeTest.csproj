@@ -14,6 +14,11 @@
         <AssemblyName>consumer-smoke-test</AssemblyName>
         <RootNamespace>ConsumerSmokeTest</RootNamespace>
         <ToolSourcePatterns>$(ToolSourcePatterns);Consumers/**/*</ToolSourcePatterns>
+        <!--
+          Starts on the next major runtime where there is no .NET 10: an installation that holds SDK 11 alone has
+          the .NET 11 runtime only, and that is where the tool's sdk-alone run starts.
+        -->
+        <RollForward>Major</RollForward>
     </PropertyGroup>
 
     <ItemGroup>

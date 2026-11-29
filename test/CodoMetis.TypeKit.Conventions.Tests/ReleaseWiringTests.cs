@@ -160,14 +160,14 @@ public sealed partial class ReleaseWiringTests
 
     /// <summary>
     /// The smoke test publishes a consumer with Native AOT, which needs clang and zlib: every job that
-    /// runs it installs them first.
+    /// runs it installs them first. Its <c>--sdk-alone</c> run publishes nothing (decision 135).
     /// </summary>
     [Fact]
     public void Every_job_that_runs_the_smoke_test_installs_the_Native_AOT_prerequisites_first()
     {
         var jobs = new[] { ("release.yml", ReleaseWorkflow), ("dotnet.yml", BuildWorkflow) }
                    .SelectMany(workflow => Jobs(workflow.Item2).Select(job => (Name: $"{workflow.Item1}:{job.Key}", Text: job.Value)))
-                   .Where(job => SmokeTestStep().IsMatch(job.Text))
+                   .Where(job => SmokeTestStep().IsMatch(job.Text) && !SdkAloneStep().IsMatch(job.Text))
                    .ToList();
 
         jobs.Select(job => job.Name).ShouldBe(["dotnet.yml:pack", "dotnet.yml:consumer"], ignoreOrder: true, "the build workflow's pack and consumer jobs, and no job of the release");
@@ -194,7 +194,8 @@ public sealed partial class ReleaseWiringTests
                    .Where(job => SmokeTestStep().IsMatch(job.Text))
                    .ToList();
 
-        jobs.Select(job => job.Name).ShouldBe(["dotnet.yml:pack", "dotnet.yml:consumer"], ignoreOrder: true, "the build workflow's pack and consumer jobs, and no job of the release");
+        jobs.Select(job => job.Name).ShouldBe(["dotnet.yml:pack", "dotnet.yml:consumer", "dotnet.yml:sdk-alone"], ignoreOrder: true,
+            "the build workflow's pack, consumer and sdk-alone jobs, and no job of the release");
 
         foreach (var (name, text) in jobs)
         {
@@ -259,11 +260,11 @@ public sealed partial class ReleaseWiringTests
             test.ShouldContain(command, Case.Sensitive, $"dotnet.yml:test does not run `{command}`, so the suite the changes job chose is not what it builds or tests.");
     }
 
-    /// <summary>Pack and Consumer start beside the test legs (#117) and run when the pack lane is selected.</summary>
+    /// <summary>Pack, Consumer and the smoke test where the SDK is alone start beside the test legs (#117) and run when the pack lane is selected.</summary>
     [Fact]
     public void Pack_and_Consumer_run_when_the_pack_lane_is_selected()
     {
-        foreach (var name in new[] { "pack", "consumer" })
+        foreach (var name in new[] { "pack", "consumer", "sdk-alone" })
         {
             var job = Job(BuildWorkflow, name);
 
@@ -272,6 +273,30 @@ public sealed partial class ReleaseWiringTests
             job.ShouldMatch(JobKey("if", Regex.Escape("needs.changes.outputs.pack == 'true'")),
                 $"dotnet.yml:{name} is not conditioned on `needs.changes.outputs.pack == 'true'`, so it runs on every pull request again or never.");
         }
+    }
+
+    /// <summary>
+    /// One job builds the consumers where the pinned SDK is the only one in its .NET installation (decision 135, #281).
+    /// A hosted runner's default installation holds several SDKs, so the job names a directory of its own before
+    /// setup-dotnet reads it, installs nothing else, and runs the smoke test's <c>--sdk-alone</c>, which refuses any
+    /// other installation. Without the flag the job is a second Consumer job, and passes.
+    /// </summary>
+    [Fact]
+    public void One_job_runs_the_smoke_test_where_the_pinned_SDK_is_alone()
+    {
+        var alone = Jobs(BuildWorkflow).Where(job => SdkAloneStep().IsMatch(job.Value)).ToList();
+        alone.Select(job => job.Key).ShouldBe(["sdk-alone"], "dotnet.yml runs the smoke test's --sdk-alone in no job, or in another than sdk-alone.");
+
+        var steps = Steps(alone[0].Value).ToList();
+        var directory = steps.FindIndex(step => Regex.IsMatch(step, @"(?m)^\s+run:\s*echo ""DOTNET_INSTALL_DIR=\$RUNNER_TEMP/[A-Za-z0-9_-]+"" >> ""\$GITHUB_ENV""\s*$"));
+        var setups = steps.Select((step, index) => (step, index)).Where(candidate => candidate.step.Contains("actions/setup-dotnet@", StringComparison.Ordinal)).ToList();
+
+        directory.ShouldBeGreaterThanOrEqualTo(0,
+            "dotnet.yml:sdk-alone names no DOTNET_INSTALL_DIR under $RUNNER_TEMP, so setup-dotnet installs beside the SDKs the runner's image has.");
+        setups.Count.ShouldBe(1, "dotnet.yml:sdk-alone sets up .NET more than once, or never: a second SDK in the installation is what the job is there to leave out.");
+        setups[0].index.ShouldBeGreaterThan(directory, "dotnet.yml:sdk-alone names its installation directory after setup-dotnet has installed.");
+        setups[0].step.ShouldMatch(@"(?m)^\s+global-json-file:\s*global\.json\s*$", "dotnet.yml:sdk-alone does not install the SDK global.json pins.");
+        setups[0].step.ShouldNotMatch(@"(?m)^\s+dotnet-version:", "dotnet.yml:sdk-alone installs a version typed in the workflow beside the pinned one.");
     }
 
     /// <summary>
@@ -612,6 +637,9 @@ public sealed partial class ReleaseWiringTests
 
     [GeneratedRegex(@"(?m)^\s+run:\s*dotnet tools/ConsumerSmokeTest/bin/Release/net10\.0/consumer-smoke-test\.dll")]
     private static partial Regex SmokeTestStep();
+
+    [GeneratedRegex(@"(?m)^\s+run:\s*dotnet tools/ConsumerSmokeTest/bin/Release/net10\.0/consumer-smoke-test\.dll( \S+)* --sdk-alone( \S+)*\s*$")]
+    private static partial Regex SdkAloneStep();
 
     [GeneratedRegex(@"(?m)^\s+run:\s*dotnet build (CodoMetis\.TypeKit\.slnx|tools/ConsumerSmokeTest)\s+-c Release\s*$")]
     private static partial Regex SmokeTestBuild();
