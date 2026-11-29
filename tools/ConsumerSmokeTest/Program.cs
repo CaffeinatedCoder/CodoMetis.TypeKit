@@ -553,9 +553,13 @@ namespace ConsumerSmokeTest
             Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Sqlite", "--version", ef);
             Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Design", "--version", ef);
             Write("Program.cs", "aot/Data/Program.cs");
-            Run("dotnet", "new", "tool-manifest");
-            Run("dotnet", "tool", "install", "dotnet-ef", "--version", ef);
-            Run("dotnet", "ef", "dbcontext", "optimize", "--precompile-queries", "--nativeaot");
+            // The tool in a directory of the consumer's, not in a manifest. A manifest's tool is found through the
+            // resolver cache in the user's profile, which keeps a row per version with the path of the tool's dll
+            // and never replaces one: this run's package cache is deleted with it, so on the next run `dotnet ef`
+            // read a row that named a file long gone, and failed with "Run dotnet tool restore" (issue 297).
+            var tools = Path.Combine(Work, "aot", "tools");
+            Run("dotnet", "tool", "install", "dotnet-ef", "--version", ef, "--tool-path", tools);
+            Run(Path.Combine(tools, OperatingSystem.IsWindows() ? "dotnet-ef.exe" : "dotnet-ef"), "dbcontext", "optimize", "--precompile-queries", "--nativeaot");
             ListPackages("aot.data.packages");
             AotPublishAndRun("Data");
             Print("aot.out");
