@@ -80,7 +80,8 @@
         "http.host": "mvc",
         "http.binding": "body",
         "http.nullability": "nullable",
-        "shape.wrapped": "int"
+        "shape.wrapped": "int",
+        "framework.line": "10"
       },
       "at": "/paths/~1kb001~1nullable/post/requestBody/content/application~1json/schema",
       "value": {
@@ -100,6 +101,35 @@
         ]
       },
       "note": "3.1 keeps the pattern inside oneOf"
+    },
+    {
+      "id": "openapi-3-1-mvc-nullable-int-body-on-11",
+      "kind": "document",
+      "when": {
+        "openapi.OpenApiVersion": "OpenApi3_1",
+        "http.host": "mvc",
+        "http.binding": "body",
+        "http.nullability": "nullable",
+        "shape.wrapped": "int",
+        "framework.line": "11"
+      },
+      "at": "/paths/~1kb001~1nullable/post/requestBody/content/application~1json/schema",
+      "value": {
+        "oneOf": [
+          {
+            "type": "null"
+          },
+          {
+            "pattern": "^-?(?:0|[1-9]\\d*)$",
+            "type": [
+              "integer",
+              "string"
+            ],
+            "format": "int32"
+          }
+        ]
+      },
+      "note": "3.1 keeps the pattern inside oneOf; ASP.NET Core 11 builds the inner schema from int, with no null of its own"
     }
   ]
 }

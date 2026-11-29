@@ -10,6 +10,17 @@
       ASP.NET's OpenAPI XML-comment generator intercepts AddOpenApi, as it does in any documented
       host. The Web SDK enables its interceptors namespace; this project uses the plain SDK.
     -->
+    <!--
+      Both lines (decision 120): net10.0 on ASP.NET Core 10 and EF Core 10, net11.0 on 11, so a fact one line answers
+      otherwise is held for each (an answer's "framework.line" in a fixture, FactHost.Line). The net11.0 run compiles
+      C# 15, for the facts about unions.
+    -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+        <LangVersion Condition="'$(TargetFramework)' == 'net11.0'">15</LangVersion>
+    </PropertyGroup>
+
     <PropertyGroup>
         <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.AspNetCore.OpenApi.Generated</InterceptorsNamespaces>
     </PropertyGroup>

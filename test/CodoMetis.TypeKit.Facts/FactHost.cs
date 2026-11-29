@@ -18,6 +18,20 @@ namespace CodoMetis.TypeKit.Facts;
 /// </summary>
 internal static class FactHost
 {
+    /// <summary>The framework line this run measures: 10 on <c>net10.0</c> (ASP.NET Core 10, EF Core 10), 11 on <c>net11.0</c>.</summary>
+    public const string Line =
+#if NET11_0_OR_GREATER
+        "11";
+#else
+        "10";
+#endif
+
+    /// <summary>The setting of a fixture's answer that one line alone gives.</summary>
+    public const string LineSetting = "framework.line";
+
+    /// <summary>An answer this run can measure: one that names no line, or this one.</summary>
+    public static bool MeasuredHere(FactAnswer answer) => !answer.When.TryGetValue(LineSetting, out var line) || line == Line;
+
     /// <summary>
     /// The document of a host whose only controllers are <paramref name="controllers"/>, and whose only minimal
     /// endpoints are those <paramref name="minimal"/> maps.

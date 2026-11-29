@@ -1,11 +1,11 @@
 ---
-verified: 2026-11-28
+verified: 2026-11-29
 pins:
   - external ASP.NET-Core 11.0.0
   - external ASP.NET-Core 10.0.15
 source: the probe host of DescribedSchemaTests with DecimalStringJsonConverter in the options' converters and a resolver for decimal inserted at index 0 of the chain, on net10.0 (runtime 10.0.15) and net11.0 (runtime 11.0.0); a console program with the same two and no ASP.NET, on both runtimes, macOS arm64
 turned-on: DescribedSchemaTests' writer "a resolver's decimal converter over the options'", and issue 214
-test: none, the facts project runs on net10.0 until it has a net11.0 run (issue 208); DescribedSchemaTests holds the schema to what is written on both targets
+test: test/CodoMetis.TypeKit.Facts/KB063.cs
 ---
 
 # KB-063. In a host with `AddOpenApi()`, ASP.NET Core 11 writes a `decimal` with the options' converter where a resolver the application put first would write it
@@ -28,3 +28,6 @@ A value object over a `decimal` is written as the plain `decimal` is in both, a 
 schema says so.
 
 Not measured: which other types the context answers for on ASP.NET Core 11, and a host without `AddOpenApi()`.
+
+Held per line by `KB063` since the facts run on `net11.0` too (2026-11-29); `DescribedSchemaTests` holds the schema to
+what is written on both targets.

@@ -31,8 +31,23 @@ public sealed class KB053
             if (level is { } compatibility) sql.UseCompatibilityLevel(compatibility);
         }).Options);
 
+#if NET11_0_OR_GREATER
+    /// <summary>150, the level below. EF Core 11's default is 160 (the next fact).</summary>
+    public static TheoryData<int> Below160 => [150];
+
+    /// <summary>On EF Core 11 <c>UseSqlServer</c> assumes compatibility level 160, so the two are translated with nothing configured.</summary>
+    [Fact]
+    public void EF_Core_11_s_default_level_translates_them()
+    {
+        using var db = Create(null);
+
+        db.Set<Pair>().Where(p => EF.Functions.Greatest(p.Left, p.Right) > 2).ToQueryString().ShouldContain("WHERE GREATEST([p].[Left], [p].[Right]) > 2");
+        db.Set<Pair>().Select(p => EF.Functions.Least(p.Left, p.Right)).ToQueryString().ShouldContain("SELECT LEAST([p].[Left], [p].[Right])");
+    }
+#else
     /// <summary>EF's default, and 150, the level below.</summary>
     public static TheoryData<int> Below160 => [0, 150];
+#endif
 
     [Theory, MemberData(nameof(Below160))]
     public void Below_compatibility_level_160_Greatest_is_not_translated(int level)
