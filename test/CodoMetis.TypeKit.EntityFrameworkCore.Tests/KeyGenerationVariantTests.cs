@@ -91,11 +91,36 @@ public sealed partial class KeyGenerationVariantTests : IDisposable
         Added(provider, wrapped.ValueObject, typeKit: true).ShouldBe(plain, $"{kind} configured OnAdd on {provider}");
     }
 
-    /// <summary>What the values generated at <c>Add</c> are, or null where <c>Add</c> generates none or refuses.</summary>
-    private string? Added(string provider, Type key, bool typeKit)
+#if NET11_0_OR_GREATER
+    /// <summary>
+    /// A key that is a member of a complex type, which EF Core 11 allows, gets at <c>Add</c> what the plain key there
+    /// gets. Its model agreed with the plain key's in every fact above while a key over <c>ulong</c> threw
+    /// <see cref="OverflowException"/> at <c>Add</c> on SQL Server and PostgreSQL: the convention that gives a
+    /// generated key its temporary value on EF Core 11 (decision 132) went over an entity's own properties, and a
+    /// complex type's member is none of them (issue 303). No database is opened.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ConfiguredOnAddCases))]
+    public void A_value_object_key_inside_a_complex_type_gets_values_at_Add_as_a_key_of_the_wrapped_type_does(string provider, string kind)
     {
-        using var db = KeyShapeDb.Create(provider, KeyShape.ConfiguredOnAdd, key, typeKit, _connection);
-        var entities = Enumerable.Range(0, 16).Select(_ => Activator.CreateInstance(KeyShapes.Subject(KeyShape.ConfiguredOnAdd, key))!).ToArray();
+        var wrapped = WrappedKinds.Named(kind);
+        _connection.Open();
+
+        var plain = Added(provider, wrapped.Wrapped, typeKit: false, KeyShape.ComplexTypeMember);
+        if (plain is null) Assert.Skip("the wrapped type's key is not generated at Add");
+
+        // A key over char or Guid is the application's to assign unless configured (the README's "Keys"), here as anywhere.
+        if (wrapped.Wrapped == typeof(char) || wrapped.Wrapped == typeof(Guid)) Assert.Skip("a key over char or Guid is the application's to assign");
+
+        Added(provider, wrapped.ValueObject, typeKit: true, KeyShape.ComplexTypeMember).ShouldBe(plain, $"{kind} inside a complex type on {provider}");
+    }
+#endif
+
+    /// <summary>What the values generated at <c>Add</c> are, or null where <c>Add</c> generates none or refuses.</summary>
+    private string? Added(string provider, Type key, bool typeKit, KeyShape shape = KeyShape.ConfiguredOnAdd)
+    {
+        using var db = KeyShapeDb.Create(provider, shape, key, typeKit, _connection);
+        var entities = Enumerable.Range(0, 16).Select(_ => Activator.CreateInstance(KeyShapes.Subject(shape, key))!).ToArray();
         try
         {
             db.AddRange(entities);
@@ -105,9 +130,16 @@ public sealed partial class KeyGenerationVariantTests : IDisposable
             return null;
         }
 
-        var keys = entities.Select(entity => db.Entry(entity).Property("Id")).ToArray();
+        var keys = entities.Select(entity => KeyEntry(db, entity, shape)).ToArray();
+        if (!keys.All(property => (property.Metadata.ValueGenerated & ValueGenerated.OnAdd) != 0)) return null;
         return keys.All(property => property.IsTemporary) ? "temporary" : GeneratedShape([.. keys.Select(property => WrappedKind.Text(property.CurrentValue))]);
     }
+
+    private static Microsoft.EntityFrameworkCore.ChangeTracking.PropertyEntry KeyEntry(DbContext db, object entity, KeyShape shape) =>
+#if NET11_0_OR_GREATER
+        shape == KeyShape.ComplexTypeMember ? db.Entry(entity).ComplexProperty("Identity").Property("Id") :
+#endif
+        db.Entry(entity).Property("Id");
 
     /// <summary>
     /// What tells the generators apart: whether each value is a Guid (or a Guid's text), its version, and whether

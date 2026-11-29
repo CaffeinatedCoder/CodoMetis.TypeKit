@@ -36,6 +36,11 @@ public enum KeyShape
     /// <summary>The application's own configuration, which wins over every default.</summary>
     ConfiguredNever,
     ConfiguredOnAdd,
+
+#if NET11_0_OR_GREATER
+    /// <summary>A member of a complex type as the key, <c>HasKey(e => e.Identity.Id)</c>, which EF Core 11 allows (issue 215).</summary>
+    ComplexTypeMember,
+#endif
 }
 
 /// <summary>
@@ -62,6 +67,9 @@ public static class KeyShapes
         KeyShape.SharedKeyDependent or KeyShape.TableSplitDependent                          => typeof(Dependent<>).MakeGenericType(key),
         KeyShape.OwnedDependent                                                              => typeof(OwnedNote),
         KeyShape.Composite                                                                   => typeof(Composite<>).MakeGenericType(key),
+#if NET11_0_OR_GREATER
+        KeyShape.ComplexTypeMember                                                           => typeof(Housed<>).MakeGenericType(key),
+#endif
         _                                                                                    => throw new ArgumentOutOfRangeException(nameof(shape), shape, null),
     };
 
@@ -103,6 +111,14 @@ public static class KeyShapes
             case KeyShape.Composite:
                 model.Entity(Closed(typeof(Composite<>))).HasKey("Id", "Line");
                 break;
+#if NET11_0_OR_GREATER
+            case KeyShape.ComplexTypeMember:
+                var housed = model.Entity(Closed(typeof(Housed<>)));
+                housed.Ignore("Id");
+                housed.ComplexProperty(typeof(Identity<>).MakeGenericType(key), "Identity");
+                housed.HasKey("Identity.Id");
+                break;
+#endif
             default:
                 throw new ArgumentOutOfRangeException(nameof(shape), shape, null);
         }
@@ -225,6 +241,30 @@ public class Owner<TKey>
 public class OwnedNote
 {
     public string Note { get; set; } = "";
+}
+
+/// <summary>
+/// Keyed by a member of its complex type. <see cref="Id"/> reads and writes the key where it lives and is no mapped
+/// property, so the catalogue's tests reach this key by the name they reach every shape's.
+/// </summary>
+public class Housed<TKey>
+{
+    public Identity<TKey> Identity { get; set; } = new();
+
+    public string Name { get; set; } = "";
+
+    public TKey Id
+    {
+        get => Identity.Id;
+        set => Identity.Id = value;
+    }
+}
+
+public class Identity<TKey>
+{
+    public TKey Id { get; set; } = default!;
+
+    public string Region { get; set; } = "";
 }
 
 public class Composite<TKey>
