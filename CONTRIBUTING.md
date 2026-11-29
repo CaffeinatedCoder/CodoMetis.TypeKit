@@ -214,19 +214,50 @@ The packages share one version and are released together, only through
    refuses any header after an empty release (RS2007).
 4. Commit on the release branch, open its PR into `main` (`chore` and `area/release`, the version's
    milestone, `Closes #<epic>`), and merge it with a merge commit. Tag that
-   merge commit and push the tag: `git tag v1.0.0 && git push origin v1.0.0`. The workflow runs every
-   lane of the build workflow (Linux, Windows and macOS, the pack and both smoke tests), checks the tag
-   against `Version` and the dated heading, runs the suite and the smoke test on what it packs, and waits
-   for approval in the `nuget` environment before pushing. Delete the release branch once the tag is pushed.
+   merge commit and push the tag: `git tag v1.0.0 && git push origin v1.0.0`. The workflow first checks
+   the tag against `Version` and the dated heading, in under a minute. Then it runs every lane of the
+   build workflow (Linux, Windows and macOS, the pack and both smoke tests), checks the packages that
+   run's Pack job packed against the version and the commit, and waits for approval in the `nuget`
+   environment before pushing those same packages; it builds nothing a second time
+   ([decision 134](design/adr/0134-the-release-publishes-the-packages-ci-packed.md)). The `verify` job's
+   summary lists each package and its targets: read it before you approve. Delete the release branch
+   once the tag is pushed.
 5. Afterwards: raise `Version` in `Directory.Build.props`, set `PackageValidationBaselineVersion` to
    the version just released, so ApiCompat guards the public surface from then on, and open a new
    `## <version> — Unreleased` section. `ChangelogTests` fails while the baseline trails the last
-   version the changelog dates, and pack while the new section is empty, so open it with its first
-   line. Once that is on `main`, cut the next `release/<version>` from it and
+   stable version the changelog dates, and pack while the new section is empty, so open it with its
+   first line. Once that is on `main`, cut the next `release/<version>` from it and
    push it, open the version's milestone and its `epic` issue, and point worktrunk at the new branch in
    each clone: `wt config state default-branch set release/<version>`.
 
-`workflow_dispatch` with `dry_run` (the default) rehearses everything but the push.
+`workflow_dispatch` with `dry_run` (the default) rehearses everything but the push, from a branch whose
+section may still read `Unreleased`. With `dry_run` off it publishes, so it needs the dated heading as a
+tag does.
+
+To run the two checks yourself (`tools/ReleaseCheck`), on a changelog and on a directory of packed packages:
+
+```bash
+dotnet build tools/ReleaseCheck -c Release
+dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll preflight --version 2.4.0-preview.1 --ref refs/tags/v2.4.0-preview.1 --publishing true --changelog CHANGELOG.md
+dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll packages dist --version 2.4.0-preview.1 --commit "$(git rev-parse HEAD)"
+```
+
+### A preview
+
+A preview, `2.4.0-preview.1`, is published from its release branch while the stable version waits
+([decision 130](design/adr/0130-2-4-0-is-published-as-previews-on-the-current-metalama-2027-preview.md)). It goes
+through the same workflow and the same checks, with these differences
+([decision 134](design/adr/0134-the-release-publishes-the-packages-ci-packed.md)):
+
+- **Step 2 is the same**: date the `## 2.4.0-preview.1` heading and point its links at `blob/v2.4.0-preview.1/`.
+- **Step 3 is skipped.** The rules stay in `AnalyzerReleases.Unshipped.md`: the analyzer's build refuses a
+  `## Release` header with a prerelease version (RS2007), and the stable version ships them.
+- **Step 4 tags the release branch, and nothing merges into `main`.** Commit by a pull request into the release
+  branch, tag that merge commit and push the tag: `git tag v2.4.0-preview.1 && git push origin v2.4.0-preview.1`.
+  The GitHub release is created as a prerelease and is not Latest. Keep the release branch.
+- **Step 5 leaves the baseline alone.** Raise `Version` to the next preview and open its
+  `## 2.4.0-preview.2 — Unreleased` section. `PackageValidationBaselineVersion` stays at the last stable release:
+  a preview is never a baseline.
 
 ## The docs site
 

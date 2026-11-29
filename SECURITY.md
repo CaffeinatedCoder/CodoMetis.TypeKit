@@ -62,8 +62,9 @@ There is one publishing path, `.github/workflows/release.yml`, run by pushing a 
 - **Tested before anyone approves.** The full test suite and a smoke test that installs the packed
   packages into throwaway projects run unattended. Only then does the push wait for a maintainer's
   approval, and the job that can mint the token can neither build nor write to the repository.
-- **What was tested is what ships.** The push downloads the packages the verify job built; nothing
-  is rebuilt after the tests.
+- **What was tested is what ships.** A release packs once. The packages pushed are the files the
+  smoke test installed, and before the approval a check holds them to the version, to the commit the
+  tag names, and to the list of packages in this repository.
 - **An SBOM per package.** Each GitHub release carries a CycloneDX SBOM for every package, listing
   what a consumer of that package actually receives. Build-only references are excluded: the
   analyzer's Roslyn compiler packages, which run inside your own compiler, and the packages the SDK
