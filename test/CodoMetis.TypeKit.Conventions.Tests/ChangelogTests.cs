@@ -13,6 +13,11 @@ namespace CodoMetis.TypeKit.Conventions.Tests;
 /// is also the moment the analyzer rules ship: their ids and severities become public contract, and
 /// RS2008 release tracking records them under <c>## Release &lt;version&gt;</c>. A rule still listed as
 /// unshipped in a released version would let the next release change it without notice.
+/// <para>
+/// A preview (<c>2.4.0-preview.1</c>) is dated and tagged like any version and ships no rule as contract
+/// (design/adr/0134): release tracking refuses a header that is no <c>System.Version</c> (RS2007, KB-067), so its
+/// rules stay unshipped until the stable version, and it is never the package validation baseline.
+/// </para>
 /// </remarks>
 public sealed partial class ChangelogTests
 {
@@ -36,10 +41,14 @@ public sealed partial class ChangelogTests
     public void The_version_being_built_has_a_section() =>
         Sections().ShouldContainKey(Version, $"CHANGELOG.md has no '## {Version}' section, so the release would have no notes and nothing documents the version.");
 
+    /// <summary>
+    /// A stable version only. A preview's rules stay in <c>AnalyzerReleases.Unshipped.md</c>: <c>## Release 2.4.0-preview.1</c>
+    /// fails the analyzer's build with RS2007 (KB-067), and a preview may still change a rule the one before it added.
+    /// </summary>
     [Fact]
     public void A_released_version_has_shipped_its_analyzer_rules()
     {
-        if (!Sections().TryGetValue(Version, out var date) || date == "Unreleased") return;
+        if (!Sections().TryGetValue(Version, out var date) || date == "Unreleased" || IsPrerelease(Version)) return;
 
         var analyzers = Path.Combine(Repository.Root, "src", "CodoMetis.TypeKit.Analyzers");
         var unshipped = File.ReadAllLines(Path.Combine(analyzers, "AnalyzerReleases.Unshipped.md"));
@@ -80,23 +89,31 @@ public sealed partial class ChangelogTests
     /// The version being built is not its own baseline, even once its section is dated: the release
     /// commit dates it, and its pack is compared with the release before, the only one on nuget.org yet.
     /// Holding the baseline to the dated version being built made the release commit fail its own pack
-    /// (found preparing 1.5.0). Once step 4 raises the version, the version just released is the baseline.
+    /// (found preparing 1.5.0). Once step 5 raises the version, the version just released is the baseline.
+    /// </para>
+    /// <para>
+    /// A preview is never the baseline (design/adr/0134): what a stable version promises is the surface of the
+    /// stable version before it, and a preview may change what an earlier preview added. So through
+    /// <c>2.4.0-preview.N</c> the baseline stays 2.3.1, and 2.4.0 itself is held to 2.3.1.
     /// </para>
     /// </summary>
     [Fact]
-    public void The_package_validation_baseline_is_the_last_release()
+    public void The_package_validation_baseline_is_the_last_stable_release()
     {
         var baseline = XDocument.Load(Path.Combine(Repository.Root, "Directory.Build.props"))
                                 .Descendants("PackageValidationBaselineVersion").SingleOrDefault()?.Value.Trim();
-        var released = Sections().Where(section => section.Value != "Unreleased" && section.Key != Version)
+        var released = Sections().Where(section => section.Value != "Unreleased" && section.Key != Version && !IsPrerelease(section.Key))
                                  .Select(section => section.Key)
-                                 .MaxBy(version => System.Version.Parse(version.Split('-')[0]));
+                                 .MaxBy(System.Version.Parse);
 
         if (released is null) return;
 
         baseline.ShouldBe(released,
-            $"CHANGELOG.md dates {released} as the last release, so Directory.Build.props sets PackageValidationBaselineVersion to it (CONTRIBUTING.md, Releasing, step 4).");
+            $"CHANGELOG.md dates {released} as the last stable release, so Directory.Build.props sets PackageValidationBaselineVersion to it (CONTRIBUTING.md, Releasing, step 5).");
     }
+
+    /// <summary>A version with a prerelease label, <c>2.4.0-preview.1</c>.</summary>
+    private static bool IsPrerelease(string version) => version.Contains('-', StringComparison.Ordinal);
 
     /// <summary>Each version's section heading: the version, and its date or <c>Unreleased</c>.</summary>
     private static Dictionary<string, string> Sections() =>
