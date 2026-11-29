@@ -42,10 +42,12 @@
 // search has nothing to find (design/adr/0135-a-lane-whose-net-installation-holds-one-sdk.md). It refuses any other
 // installation, shows that this one is alone as Metalama searches it (the control: a web project on the published
 // 2.3.1 packages, on Metalama 2026.1, fails with LAMA0625 naming the one SDK), and then builds the consumers Metalama
-// compiles: layered, host, walkthrough and net11. A consumer runs where the installation has its target's runtime,
-// so net11 is built and run and the net10.0 ones are built: SDK 11 brings no .NET 10 runtime, and their runs are
-// the runs without --sdk-alone. core has no Metalama, and aot stops there at `dotnet ef` 10, after its web
-// application is published and run as native code; neither is part of it.
+// compiles: layered, host, walkthrough and net11. A consumer runs where the installation has every shared framework
+// of its target, so net11 is built and run and the net10.0 web consumers are built: SDK 11 brings no .NET 10
+// runtime. CI's job has the .NET 10 base runtime, which actions/setup-dotnet installs beside the SDK, and no ASP.NET
+// Core 10, so layered runs there and host and walkthrough do not; their runs are the runs without --sdk-alone. core
+// has no Metalama, and aot stops there at `dotnet ef` 10, after its web application is published and run as native
+// code; neither is part of it.
 //
 // Native AOT needs the platform linker: clang (and zlib on Linux), which the workflows install, or
 // MSVC's C++ build tools on Windows.
@@ -320,19 +322,30 @@ namespace ConsumerSmokeTest
             AssertContains($"Installed SDKs found: {_sdk}.", "control.build", $"and Metalama's search found SDK {_sdk} and no other");
         }
 
-        // Whether the installation can run a project of this target. Every run but --sdk-alone's needs it to.
-        private bool HasRuntime(string framework) =>
-            !alone || _runtimes.Any(runtime => runtime.StartsWith($"Microsoft.NETCore.App {framework["net".Length..].Split('.')[0]}.", StringComparison.Ordinal));
+        // The shared frameworks a project is started on: every one on the first, a web project on both.
+        private static readonly string[] BaseRuntime = ["Microsoft.NETCore.App"];
+        private static readonly string[] WebRuntime = ["Microsoft.NETCore.App", "Microsoft.AspNetCore.App"];
+
+        // The first of the shared frameworks a project of this target needs that the installation lacks, or null.
+        // Each is asked for by name: actions/setup-dotnet puts the LTS release's base runtime beside the SDK it
+        // installs and not its ASP.NET Core, so an installation can start a net10.0 console and no net10.0 web
+        // application (KB-068). Every run but --sdk-alone's needs the installation to have them all.
+        private string? MissingRuntime(string framework, string[] sharedFrameworks)
+        {
+            if (!alone) return null;
+            var major = framework["net".Length..].Split('.')[0];
+            return sharedFrameworks.FirstOrDefault(name => !_runtimes.Any(runtime => runtime.StartsWith($"{name} {major}.", StringComparison.Ordinal)));
+        }
 
         // Runs the project in the current directory and keeps what it printed as {consumer}.out. Under --sdk-alone a
-        // project whose target's runtime the installation lacks is built and not run. It is not run on the newer
+        // project the installation lacks a shared framework for is built and not run. It is not run on the newer
         // runtime either: DOTNET_ROLL_FORWARD would start a net10.0 application on ASP.NET Core 11, which answers
         // differently (KB-061, KB-062), and no consumer deploys that.
-        private bool RunBuilt(string consumer, string framework = LowFramework)
+        private bool RunBuilt(string consumer, string[] sharedFrameworks, string framework = LowFramework)
         {
-            if (!HasRuntime(framework))
+            if (MissingRuntime(framework, sharedFrameworks) is { } missing)
             {
-                Console.WriteLine($"    built, not run: the installation has no runtime for {framework}");
+                Console.WriteLine($"    built, not run: the installation has no {missing} for {framework}");
                 _notRun.Add(consumer);
                 return false;
             }
@@ -407,7 +420,7 @@ namespace ConsumerSmokeTest
 
             Run("dotnet", "build");
             ListPackages("layered.packages");
-            var ran = RunBuilt("layered");
+            var ran = RunBuilt("layered", BaseRuntime);
 
             Console.WriteLine("==> layered: asserting");
             AssertContains("> CodoMetis.TypeKit.Generators ", "layered.packages", "the generators reach the app through Domain");
@@ -471,7 +484,7 @@ namespace ConsumerSmokeTest
 
             Save("host.build", Run("dotnet", "build"));
             ListPackages("host.packages");
-            var ran = RunBuilt("host");
+            var ran = RunBuilt("host", WebRuntime);
 
             Console.WriteLine("==> host: asserting");
             AssertNoBorrowedAnalyzer("host.build");
@@ -670,7 +683,7 @@ namespace ConsumerSmokeTest
 
             Save("walkthrough.build", Run("dotnet", "build"));
             ListPackages("walkthrough.packages");
-            var ran = RunBuilt("walkthrough");
+            var ran = RunBuilt("walkthrough", WebRuntime);
 
             Console.WriteLine("==> walkthrough: asserting against docs/walkthrough.md");
             AssertNoBorrowedAnalyzer("walkthrough.build");
