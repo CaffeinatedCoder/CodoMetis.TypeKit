@@ -417,7 +417,7 @@ public sealed class KeyGenerationTests : IDisposable
     [Fact]
     public void In_a_compiled_model_a_Guid_key_generated_on_add_gets_the_provider_s_generator()
     {
-        DbContextOptionsBuilder<CompiledGeneratedKeysDb> Options() => new DbContextOptionsBuilder<CompiledGeneratedKeysDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit();
+        DbContextOptionsBuilder<CompiledGeneratedKeysDb> Options() => TestOptions.For<CompiledGeneratedKeysDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit();
 
         using var design = new CompiledGeneratedKeysDb(Options().Options);
         var compiled = DesignTime.CompiledModel(design);
@@ -437,9 +437,9 @@ public sealed class KeyGenerationTests : IDisposable
 
     private DbContextOptions<TDb> Options<TDb>(string provider) where TDb : DbContext => provider switch
     {
-        "sqlite"    => new DbContextOptionsBuilder<TDb>().UseSqlite(_connection).UseTypeKit().Options,
-        "npgsql"    => new DbContextOptionsBuilder<TDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options,
-        "sqlserver" => new DbContextOptionsBuilder<TDb>().UseSqlServer("Server=localhost;Database=none").UseTypeKit().Options,
+        "sqlite"    => TestOptions.For<TDb>().UseSqlite(_connection).UseTypeKit().Options,
+        "npgsql"    => TestOptions.For<TDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options,
+        "sqlserver" => TestOptions.For<TDb>().UseSqlServer("Server=localhost;Database=none").UseTypeKit().Options,
         _           => throw new ArgumentOutOfRangeException(nameof(provider), provider, null),
     };
 

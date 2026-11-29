@@ -88,7 +88,7 @@ public sealed class MappingTests : IDisposable
     [Fact]
     public void Without_UseTypeKit_the_model_does_not_build()
     {
-        using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseSqlite(_connection).Options);
+        using var db = new TestDb(TestOptions.For<TestDb>().UseSqlite(_connection).Options);
 
         Should.Throw<InvalidOperationException>(() => db.Model);
     }
@@ -96,7 +96,7 @@ public sealed class MappingTests : IDisposable
     [Fact]
     public void UseTypeKit_works_before_the_provider_too()
     {
-        using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseTypeKit().UseSqlite(_connection).Options);
+        using var db = new TestDb(TestOptions.For<TestDb>().UseTypeKit().UseSqlite(_connection).Options);
 
         db.Model.FindEntityType(typeof(Order))!.FindProperty(nameof(Order.Id))!.GetTypeMapping().Converter.ShouldBeTheValueObjectConverter(typeof(OrderId), typeof(Guid));
     }
@@ -108,7 +108,7 @@ public sealed class MappingTests : IDisposable
     [Fact]
     public void UseTypeKit_coexists_with_a_library_that_replaces_the_converter_selector()
     {
-        using var db = new TestDb(new DbContextOptionsBuilder<TestDb>()
+        using var db = new TestDb(TestOptions.For<TestDb>()
                                   .UseSqlite(_connection)
                                   .UseTypeKit()
                                   .ReplaceService<IValueConverterSelector, OtherLibrarySelector>()
@@ -131,7 +131,7 @@ public sealed class MappingTests : IDisposable
     public void An_application_that_builds_the_internal_service_provider_uses_AddEntityFrameworkTypeKit()
     {
         var internalServices = new ServiceCollection().AddEntityFrameworkSqlite().AddEntityFrameworkTypeKit().BuildServiceProvider();
-        using var db = new TestDb(new DbContextOptionsBuilder<TestDb>().UseSqlite(_connection).UseInternalServiceProvider(internalServices).Options);
+        using var db = new TestDb(TestOptions.For<TestDb>().UseSqlite(_connection).UseInternalServiceProvider(internalServices).Options);
 
         db.Model.FindEntityType(typeof(Order))!.FindProperty(nameof(Order.Id))!.GetTypeMapping().Converter.ShouldBeTheValueObjectConverter(typeof(OrderId), typeof(Guid));
         db.Orders.Where(o => o.Code.Value == "ABC").ToQueryString().ShouldContain("\"o\".\"Code\" = 'ABC'");

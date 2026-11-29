@@ -146,9 +146,9 @@ public sealed class TypeParameterDb(DbContextOptions<TypeParameterDb> options) :
         HidesTheHidden<FilteredRow, TypeParameterName>(entity);
 
     public static TypeParameterDb Create(SqliteConnection connection) =>
-        new(new DbContextOptionsBuilder<TypeParameterDb>().UseSqlite(connection).UseTypeKit().Options);
+        new(TestOptions.For<TypeParameterDb>().UseSqlite(connection).UseTypeKit().Options);
 
     /// <summary>For SQL text only: <c>ToQueryString</c> translates without opening the connection.</summary>
     public static TypeParameterDb OnPostgreSql() =>
-        new(new DbContextOptionsBuilder<TypeParameterDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        new(TestOptions.For<TypeParameterDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
 }

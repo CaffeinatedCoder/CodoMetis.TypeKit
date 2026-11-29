@@ -137,8 +137,7 @@ public sealed class KeyShapeDb(DbContextOptions<KeyShapeDb> options, KeyShape sh
     /// <summary>On a real SQL Server, the shape's tables in <paramref name="schema"/>.</summary>
     public static KeyShapeDb OnSqlServer(KeyShape shape, Type key, bool typeKit, string connectionString, string schema)
     {
-        var builder = new DbContextOptionsBuilder<KeyShapeDb>().ReplaceService<IModelCacheKeyFactory, KeyShapeModelCacheKey>().UseSqlServer(connectionString)
-                                                               .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning));
+        var builder = TestOptions.For<KeyShapeDb>().ReplaceService<IModelCacheKeyFactory, KeyShapeModelCacheKey>().UseSqlServer(connectionString);
         if (typeKit) builder = builder.UseTypeKit();
 
         return new KeyShapeDb(builder.Options, shape, key, schema);
@@ -146,7 +145,7 @@ public sealed class KeyShapeDb(DbContextOptions<KeyShapeDb> options, KeyShape sh
 
     public static KeyShapeDb Create(string provider, KeyShape shape, Type key, bool typeKit, Microsoft.Data.Sqlite.SqliteConnection connection)
     {
-        var builder = new DbContextOptionsBuilder<KeyShapeDb>().ReplaceService<IModelCacheKeyFactory, KeyShapeModelCacheKey>();
+        var builder = TestOptions.For<KeyShapeDb>().ReplaceService<IModelCacheKeyFactory, KeyShapeModelCacheKey>();
         builder = provider switch
         {
             "sqlite"    => builder.UseSqlite(connection),

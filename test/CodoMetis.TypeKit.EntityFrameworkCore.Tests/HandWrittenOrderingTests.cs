@@ -123,7 +123,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     [MemberData(nameof(RefusedPostgreSqlQueries))]
     public void A_row_value_comparison_by_its_own_CompareTo_is_refused_on_PostgreSQL(string query)
     {
-        using var db = new RankedDb(new DbContextOptionsBuilder<RankedDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        using var db = new RankedDb(TestOptions.For<RankedDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
 
         var refusal = Should.Throw<InvalidOperationException>(() => RefusedOnPostgreSql[query](db).ToQueryString()).Message;
 
@@ -142,7 +142,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
             db.Ranked.Select(r => EF.Functions.Least(r.Count, ProbeCount.From(2))).ToList().Order().ShouldBe([ProbeCount.From(1), ProbeCount.From(2), ProbeCount.From(2)]);
         }
 
-        using var postgreSql = new RankedDb(new DbContextOptionsBuilder<RankedDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        using var postgreSql = new RankedDb(TestOptions.For<RankedDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
         postgreSql.Ranked.Where(r => EF.Functions.GreaterThan(ValueTuple.Create(r.Rank.Value, r.Id), ValueTuple.Create(2, 0))).ToQueryString()
                   .ShouldContain("(r.\"Rank\", r.\"Id\") > (");
         postgreSql.Ranked.Where(r => EF.Functions.LessThan(ValueTuple.Create(r.Count, r.Id), ValueTuple.Create(ProbeCount.From(2), 0))).ToQueryString()
@@ -211,7 +211,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     public void A_query_filter_that_orders_by_its_own_CompareTo_is_refused(Type context, string how, string filter)
     {
         _connection.Open();
-        using var db = (DbContext)Activator.CreateInstance(context, new DbContextOptionsBuilder().UseSqlite(_connection).UseTypeKit().Options)!;
+        using var db = (DbContext)Activator.CreateInstance(context, TestOptions.For().UseSqlite(_connection).UseTypeKit().Options)!;
 
         var refusal = Should.Throw<InvalidOperationException>(() =>
         {
@@ -228,7 +228,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     [Fact]
     public void A_query_filter_with_a_row_value_comparison_by_its_own_CompareTo_is_refused_on_PostgreSQL()
     {
-        using var db = new FilteredByRowValueDb(new DbContextOptionsBuilder().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        using var db = new FilteredByRowValueDb(TestOptions.For().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
 
         var refusal = Should.Throw<InvalidOperationException>(() => db.Model).Message;
 
@@ -245,7 +245,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     public void A_query_filter_by_Value_or_in_memory_is_not_refused()
     {
         _connection.Open();
-        using var db = new FilteredByValueDb(new DbContextOptionsBuilder<FilteredByValueDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new FilteredByValueDb(TestOptions.For<FilteredByValueDb>().UseSqlite(_connection).UseTypeKit().Options);
         db.Database.EnsureCreated();
         foreach (var value in new[] { 1, 2, 3 }) db.Add(new FilteredRank { Rank = ProbeDescending.From(value) });
         db.SaveChanges();
@@ -268,7 +268,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     public void A_query_filter_that_orders_the_contexts_own_values_runs_in_memory(Type context, int kept)
     {
         _connection.Open();
-        using var db = (DbContext)Activator.CreateInstance(context, new DbContextOptionsBuilder().UseSqlite(_connection).UseTypeKit().Options)!;
+        using var db = (DbContext)Activator.CreateInstance(context, TestOptions.For().UseSqlite(_connection).UseTypeKit().Options)!;
         db.Database.EnsureCreated();
         foreach (var value in new[] { 1, 2, 3 }) db.Add(new FilteredRank { Rank = ProbeDescending.From(value) });
         db.SaveChanges();
@@ -282,7 +282,7 @@ public sealed class HandWrittenOrderingTests : IDisposable
     private RankedDb Seeded()
     {
         _connection.Open();
-        var db = new RankedDb(new DbContextOptionsBuilder<RankedDb>().UseSqlite(_connection).UseTypeKit().Options);
+        var db = new RankedDb(TestOptions.For<RankedDb>().UseSqlite(_connection).UseTypeKit().Options);
         db.Database.EnsureCreated();
 
         foreach (var value in new[] { 1, 2, 3 })

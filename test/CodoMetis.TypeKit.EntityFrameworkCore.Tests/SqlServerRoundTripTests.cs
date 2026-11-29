@@ -18,9 +18,7 @@ public sealed class SqlServerRoundTripTests(SqlServer server)
 {
     private async Task<TestDb> CreateAsync()
     {
-        var options = new DbContextOptionsBuilder<TestDb>().UseSqlServer(await server.DatabaseAsync("typekit_round_trips")).UseTypeKit()
-                                                           .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning))
-                                                           .Options;
+        var options = TestOptions.For<TestDb>().UseSqlServer(await server.DatabaseAsync("typekit_round_trips")).UseTypeKit().Options;
         var db = new TestDb(options);
         await db.Database.EnsureCreatedAsync(TestContext.Current.CancellationToken);
         return db;

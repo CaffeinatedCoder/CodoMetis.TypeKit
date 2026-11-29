@@ -110,9 +110,9 @@ public sealed class TestDb(DbContextOptions<TestDb> options) : DbContext(options
     }
 
     public static DbContextOptions<TestDb> Sqlite(Microsoft.Data.Sqlite.SqliteConnection connection) =>
-        new DbContextOptionsBuilder<TestDb>().UseSqlite(connection).UseTypeKit().Options;
+        TestOptions.For<TestDb>().UseSqlite(connection).UseTypeKit().Options;
 
     /// <summary>For SQL text only: <c>ToQueryString</c> never opens the connection.</summary>
     public static DbContextOptions<TestDb> NpgsqlWithoutServer() =>
-        new DbContextOptionsBuilder<TestDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options;
+        TestOptions.For<TestDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options;
 }

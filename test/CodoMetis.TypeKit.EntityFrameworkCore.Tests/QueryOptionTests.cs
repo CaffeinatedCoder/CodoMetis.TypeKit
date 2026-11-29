@@ -28,7 +28,7 @@ public sealed class QueryOptionTests : IDisposable
     public void Dispose() => _connection.Dispose();
 
     private TestDb Db() =>
-        new(new DbContextOptionsBuilder<TestDb>().UseSqlite(_connection).UseTypeKit()
+        new(TestOptions.For<TestDb>().UseSqlite(_connection).UseTypeKit()
                                                  .LogTo(_commands.Add, [RelationalEventId.CommandExecuted]).Options);
 
     /// <summary>EF passes the limit as a parameter, <c>LIMIT @p</c>, with 1 for its value.</summary>

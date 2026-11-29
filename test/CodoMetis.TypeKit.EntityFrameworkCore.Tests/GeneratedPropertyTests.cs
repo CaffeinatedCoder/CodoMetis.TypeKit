@@ -77,7 +77,7 @@ public sealed class GeneratedPropertyTests
         connection.Open();
 
         using var db = new GeneratedPropertyDb<T, TDeclared>(
-            new DbContextOptionsBuilder<GeneratedPropertyDb<T, TDeclared>>().UseSqlite(connection).UseTypeKit().Options,
+            TestOptions.For<GeneratedPropertyDb<T, TDeclared>>().UseSqlite(connection).UseTypeKit().Options,
             sql);
         db.Database.EnsureCreated();
 

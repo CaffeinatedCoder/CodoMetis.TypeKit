@@ -208,7 +208,7 @@ public sealed class PostgreSqlRoundTripTests(PostgreSqlRoundTripTests.Database d
 
         /// <summary>Another database in the same container, for a model of its own.</summary>
         public DbContextOptions<TDb> Options<TDb>(string databaseName) where TDb : DbContext =>
-            new DbContextOptionsBuilder<TDb>()
+            TestOptions.For<TDb>()
                 .UseNpgsql(new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = databaseName }.ConnectionString)
                 .UseTypeKit()
                 .Options;
@@ -232,7 +232,7 @@ public sealed class PostgreSqlRoundTripTests(PostgreSqlRoundTripTests.Database d
 
             // Not the container's default database, which EnsureCreated could not drop and recreate.
             var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = "typekit" }.ConnectionString;
-            _options = new DbContextOptionsBuilder<TestDb>().UseNpgsql(connectionString).UseTypeKit().Options;
+            _options = TestOptions.For<TestDb>().UseNpgsql(connectionString).UseTypeKit().Options;
 
             await using var db = Create();
             await db.Database.EnsureCreatedAsync();

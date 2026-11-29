@@ -74,7 +74,7 @@ public sealed class HandWrittenArithmeticTests : IDisposable
     public void A_query_filter_with_a_hand_written_operator_is_refused_when_the_model_is_built()
     {
         _connection.Open();
-        using var db = new FilteredDb(new DbContextOptionsBuilder<FilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new FilteredDb(TestOptions.For<FilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
 
         var refused = Should.Throw<InvalidOperationException>(() => db.Model);
 
@@ -85,7 +85,7 @@ public sealed class HandWrittenArithmeticTests : IDisposable
     public void A_query_filter_with_a_hand_written_conditional_operator_is_refused_when_the_model_is_built()
     {
         _connection.Open();
-        using var db = new SwitchFilteredDb(new DbContextOptionsBuilder<SwitchFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new SwitchFilteredDb(TestOptions.For<SwitchFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
 
         var refused = Should.Throw<InvalidOperationException>(() => db.Model);
 
@@ -96,7 +96,7 @@ public sealed class HandWrittenArithmeticTests : IDisposable
     public void A_named_query_filter_with_a_hand_written_operator_is_refused_naming_it()
     {
         _connection.Open();
-        using var db = new NamedFilteredDb(new DbContextOptionsBuilder<NamedFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new NamedFilteredDb(TestOptions.For<NamedFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
 
         var refused = Should.Throw<InvalidOperationException>(() => db.Model);
 
@@ -111,7 +111,7 @@ public sealed class HandWrittenArithmeticTests : IDisposable
     public void A_query_filter_with_a_hand_written_operator_over_captured_values_stays_allowed()
     {
         _connection.Open();
-        using var db = new CapturedFilterDb(new DbContextOptionsBuilder<CapturedFilterDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new CapturedFilterDb(TestOptions.For<CapturedFilterDb>().UseSqlite(_connection).UseTypeKit().Options);
         db.Database.EnsureCreated();
         db.Ledgers.Add(new Ledger { Id = 1, Lines = [NewLine(1, 1.01m, 0m), NewLine(2, 1.006m, 0m)] });
         db.SaveChanges();
@@ -124,7 +124,7 @@ public sealed class HandWrittenArithmeticTests : IDisposable
     private LedgerDb Seeded()
     {
         _connection.Open();
-        var db = new LedgerDb(new DbContextOptionsBuilder<LedgerDb>().UseSqlite(_connection).UseTypeKit().Options);
+        var db = new LedgerDb(TestOptions.For<LedgerDb>().UseSqlite(_connection).UseTypeKit().Options);
         db.Database.EnsureCreated();
         db.Ledgers.Add(new Ledger { Id = 1, Lines = [NewLine(1, 1.005m, 0.001m), NewLine(2, 1.01m, 0m)] });
         db.SaveChanges();
