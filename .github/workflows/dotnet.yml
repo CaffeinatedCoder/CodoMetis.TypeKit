@@ -31,8 +31,19 @@ on:
   pull_request:
     branches: [ "main", "release/**" ]
   workflow_dispatch:
-  # release.yml runs every lane before it verifies. Its event is the tag's push, which selects every lane.
+  # release.yml runs every lane and publishes what the Pack job packs. Its event is the tag's push, which
+  # selects every lane.
   workflow_call:
+    inputs:
+      # release.yml passes true: this run's Pack job packs the packages nuget.org receives, so the whole run
+      # restores from nuget.org, where NuGet checks every package's signature as it extracts it, and from no
+      # Actions cache, which any run on the default branch can write. Every cache step carries
+      # `if: ${{ !inputs.publishing }}` (ReleaseWiringTests; design/adr/0134). Under any other event the input
+      # is unset, so a cache is used.
+      publishing:
+        description: "This run's packages are published: restore without a cache"
+        type: boolean
+        default: false
 
 permissions:
   contents: read
@@ -155,7 +166,9 @@ jobs:
   # smoke tests a consumer that no longer restores, compiles or publishes with Native AOT against the
   # packed feed and against one packed on the spot. Both run when the changes job selects the pack lane,
   # beside the test legs rather than after them: neither reads the tests' outcome, and the CI job requires
-  # all of them. The release (release.yml) runs them again on what it publishes.
+  # all of them. The release (release.yml) calls this workflow and publishes what this job uploads: the
+  # packages below are then the ones nuget.org receives, so no step here carries a condition, and the job
+  # restores without a cache in that run (design/adr/0134).
   pack:
     name: Pack
     runs-on: ubuntu-latest
@@ -182,15 +195,25 @@ jobs:
       - name: Native AOT prerequisites
         run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
 
-      # Against the packed feed, exactly as the release workflow runs it. The `consumer` job runs the
-      # other mode, packing its own feed. The two are not interchangeable: packing fills the private
-      # package cache with the solution's dependencies, and a restore that only works because of that
-      # passes one way and fails the other, which broke a release in a sibling repository.
+      # Against the packed feed, so the packages the release publishes are the ones this installed. The
+      # `consumer` job runs the other mode, packing its own feed. The two are not interchangeable: packing
+      # fills the private package cache with the solution's dependencies, and a restore that only works
+      # because of that passes one way and fails the other, which broke a release in a sibling repository.
       - name: Consumer smoke test against the packed feed
         run: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll dist
 
-      # Here as well as in the release, so a broken SBOM step surfaces on a PR rather than on release
-      # day. The flags are the release workflow's; ReleaseWiringTests keeps the exclusions in step.
+      # One CycloneDX SBOM per package, describing what a consumer actually takes on; the release attaches
+      # them to the GitHub release. Here on every pack, so a broken step surfaces on a PR rather than on
+      # release day.
+      #
+      # --exclude-filter drops the build-only references and their subtrees, which no consumer receives and
+      # no nuspec names: the analyzer's Roslyn references (PrivateAssets=all; the analyzer runs inside the
+      # consumer's own compiler), and what the SDK adds on its own, the ILLink tasks every IsAotCompatible
+      # project gets and NETStandard.Library under the netstandard2.0 analyzer. Listing them would
+      # contradict the nuspec and hand consumers vulnerability alerts for code they do not ship.
+      # ReleaseWiringTests reads restore output and asserts the filter covers every reference it marks
+      # build-only (suppressParent All). --include-project-references keeps the base package listed as a
+      # dependency of the others, matching their nuspecs.
       - name: Generate SBOMs
         run: |
           dotnet tool restore

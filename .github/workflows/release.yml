@@ -1,25 +1,35 @@
 # Publish to NuGet when a v* tag is pushed.
 #
 # Directory.Build.props is the single source of truth for the version. The tag is checked against
-# it rather than driving it, so a mistyped tag fails before anything is pushed. All the packages
-# share that version and release together. They are discovered from the pack output, so a future
-# package is picked up without editing this file.
+# it rather than driving it, so a mistyped tag fails before anything is built. All the packages
+# share that version and release together. They are discovered from src/, so a future package is
+# picked up without editing this file.
 #
 #   git tag v1.0.0 && git push origin v1.0.0
+#   git tag v2.4.0-preview.1 && git push origin v2.4.0-preview.1    # a preview: a GitHub prerelease, never Latest
 #
 # Publishing uses Trusted Publishing (OIDC): no long-lived API key exists in this repository.
 # GitHub signs a short-lived token proving which workflow in which repository is running, nuget.org
 # validates it against a policy configured there, and issues an API key valid for one hour. A
 # compromise of this repository's secrets yields nothing that can publish.
 #
-# First the build workflow, called with every lane (dotnet.yml under workflow_call; design/adr/0113): the
-# Windows and macOS legs and both smoke-test modes, which a pull request may have skipped.
+# Five jobs, and one build (design/adr/0134-the-release-publishes-the-packages-ci-packed.md):
 #
-# Then three jobs on purpose: everything that can fail runs unattended, only the push waits behind the
-# environment's approval gate, and the GitHub release is created afterwards. A reviewer is asked
-# once the full suite has already passed, and no OIDC token is minted until they approve. The job
-# that can mint a token cannot write to the repository, and the job that can write to the repository
-# cannot mint a token.
+#   preflight  the tag against the Version property and the changelog's dated heading, in under a minute,
+#              so a mistyped tag or an undated section fails before CI starts (tools/ReleaseCheck);
+#   ci         the build workflow, called with every lane (dotnet.yml under workflow_call; design/adr/0113):
+#              the three test legs and both smoke-test modes. Its Pack job packs the solution, smoke-tests
+#              that feed and writes the SBOMs, with no cache restored (`publishing: true`), and uploads them
+#              as the run's `nupkg` artifact;
+#   verify     that artifact against the version, this commit and the shipping projects (tools/ReleaseCheck);
+#   publish    the same artifact, pushed behind the environment's approval gate;
+#   release    the GitHub release, with the SBOMs attached.
+#
+# Nothing here builds, tests or packs a second time: the packages published are the ones the smoke test
+# installed. Everything that can fail runs unattended, only the push waits behind the approval, and the
+# GitHub release is created afterwards. A reviewer is asked once every lane has passed, and no OIDC token is
+# minted until they approve. The job that can mint a token cannot write to the repository, and the job that
+# can write to the repository cannot mint a token.
 #
 # Actions are pinned to commit SHAs, not tags: this is the publish path, and NuGet/login runs in the
 # one job that can mint a token. The trailing `# vX.Y.Z` is what Dependabot reads; keep it by the SHA.
@@ -47,7 +57,7 @@ on:
   workflow_dispatch:
     inputs:
       dry_run:
-        description: "Build, test and pack, but do not push to NuGet"
+        description: "Run every lane and check the packages, but do not push to NuGet"
         type: boolean
         default: true
 
@@ -69,29 +79,23 @@ env:
   NUGET_SOURCE: https://api.nuget.org/v3/index.json
 
 jobs:
-  # Every lane of the build workflow, on the commit this run publishes. Its jobs show as "CI / ...".
-  ci:
-    name: CI
-    uses: ./.github/workflows/dotnet.yml
+  # Seconds, before the minutes of CI: a tag that is not v<Version>, or a version whose changelog section is
+  # missing or still reads Unreleased, stops here. A dry run from a branch may be Unreleased; a run that
+  # publishes may not, tag or no tag.
+  preflight:
+    name: Preflight
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+
     permissions:
       contents: read
 
-  verify:
-    name: Verify and pack
-    runs-on: ubuntu-latest
-    needs: ci
-
-    permissions:
-      contents: read   # deliberately nothing more: this job runs unattended and must not mint a token
-
     outputs:
-      version: ${{ steps.version.outputs.version }}
+      version: ${{ steps.check.outputs.version }}
+      prerelease: ${{ steps.check.outputs.prerelease }}
 
     steps:
-      # The whole history and its tags, for the suite's CommitTrailerTests (design/adr/0094).
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
-        with:
-          fetch-depth: 0
 
       - name: Setup .NET
         uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
@@ -109,112 +113,78 @@ jobs:
             exit 1
           fi
           echo "version=$version" >> "$GITHUB_OUTPUT"
-          echo "Version: $version"
 
-      - name: Verify the tag matches the package version
-        if: startsWith(github.ref, 'refs/tags/v')
-        run: |
-          tag="${GITHUB_REF_NAME#v}"
-          version="${{ steps.version.outputs.version }}"
-          if [[ "$tag" != "$version" ]]; then
-            echo "::error::Tag v$tag does not match Directory.Build.props ($version). Bump the version and re-tag rather than publishing a version nothing documents."
-            exit 1
-          fi
+      # A tool project, run as its built dll (design/adr/0092).
+      - name: Build the check
+        run: dotnet build tools/ReleaseCheck -c Release
 
-      # The changelog section is the GitHub release's notes, and its heading says whether the release
-      # was prepared. A tag on a version still marked Unreleased was pushed too early.
-      - name: Verify the changelog dates this version
-        if: startsWith(github.ref, 'refs/tags/v')
+      # The changelog section is the GitHub release's notes and every package's, and its heading says
+      # whether the release was prepared. PUBLISHING is the publish job's own condition.
+      - name: Check the tag and the changelog
+        id: check
         env:
           VERSION: ${{ steps.version.outputs.version }}
-        run: |
-          heading="$(grep -E "^## ${VERSION//./\\.}( |$)" CHANGELOG.md | head -1)"
-          if [[ -z "$heading" ]]; then
-            echo "::error::CHANGELOG.md has no '## $VERSION' section."
-            exit 1
-          fi
-          if [[ "$heading" == *Unreleased* ]]; then
-            echo "::error::CHANGELOG.md still reads '$heading'. Date the section (CONTRIBUTING.md, Releasing) and re-tag."
-            exit 1
-          fi
+          PUBLISHING: ${{ github.event_name == 'push' || !inputs.dry_run }}
+        run: >
+          dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll preflight
+          --version "$VERSION" --ref "$GITHUB_REF" --publishing "$PUBLISHING" --changelog CHANGELOG.md
+          --output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
-      - name: Build
-        run: dotnet build CodoMetis.TypeKit.slnx -c Release
+  # Every lane of the build workflow, on the commit this run publishes. Its jobs show as "CI / ...". Its Pack
+  # job packs what this run publishes, so the whole call restores from nuget.org and from no cache.
+  ci:
+    name: CI
+    needs: preflight
+    uses: ./.github/workflows/dotnet.yml
+    with:
+      publishing: true
+    permissions:
+      contents: read
 
-      # The full suite gates the release, the conventions project included: it holds the analyzer
-      # release tracking to the changelog, this workflow to the names above, and the oracle catalogue
-      # (test/oracles) to the documents, the public surface and its seeds (design/adr/0112).
-      - name: Test
-        run: dotnet test --solution CodoMetis.TypeKit.slnx -c Release --no-build
+  # CI's packages, as its Pack job uploaded them, held to the version, this commit and the shipping projects
+  # before anyone is asked to approve. Nothing is built here but the check.
+  verify:
+    name: Verify the packages
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    needs: [ preflight, ci ]
 
-      - name: Pack
-        run: dotnet pack CodoMetis.TypeKit.slnx -c Release --no-build -o dist
+    permissions:
+      contents: read   # deliberately nothing more: this job runs unattended and must not mint a token
 
-      # The smoke test publishes a consumer with Native AOT, which links with the platform's clang
-      # and zlib (design/native-aot.md).
-      - name: Native AOT prerequisites
-        run: sudo apt-get update && sudo apt-get install -y --no-install-recommends clang zlib1g-dev
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      # Installs the packages just packed into throwaway projects outside this repository and runs
-      # real code against them. Passing dist means the artifacts published are the artifacts tested,
-      # rather than a fresh pack that happens to be built from the same commit. The Build above built it.
-      - name: Consumer smoke test
-        run: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll dist
-
-      # One CycloneDX SBOM per package, describing what a consumer actually takes on.
-      #
-      # --exclude-filter drops the build-only references and their subtrees, which no consumer
-      # receives and no nuspec names: the analyzer's Roslyn references (PrivateAssets=all; the
-      # analyzer runs inside the consumer's own compiler), and what the SDK adds on its own, the
-      # ILLink tasks every IsAotCompatible project gets and NETStandard.Library under the
-      # netstandard2.0 analyzer. Listing them would contradict the nuspec and hand consumers
-      # vulnerability alerts for code they do not ship. ReleaseWiringTests reads restore output and
-      # asserts the filter covers every reference it marks build-only (suppressParent All).
-      #
-      # --include-project-references keeps the base package listed as a dependency of the others,
-      # matching their nuspecs.
-      - name: Generate SBOMs
-        run: |
-          dotnet tool restore
-          for directory in src/*/; do
-            id="$(basename "$directory")"
-            echo "==> $id"
-            dotnet cyclonedx "$directory$id.csproj" \
-              --output dist \
-              --filename "$id.${{ steps.version.outputs.version }}.cdx.json" \
-              --output-format Json \
-              --set-type Library \
-              --set-nuget-purl \
-              --set-name "$id" \
-              --set-version "${{ steps.version.outputs.version }}" \
-              --include-project-references \
-              --exclude-filter Microsoft.CodeAnalysis.CSharp,Microsoft.CodeAnalysis.Analyzers,Microsoft.NET.ILLink.Tasks,NETStandard.Library
-          done
-
-      - name: Collect packages
-        run: |
-          shopt -s nullglob
-          packages=(dist/*."${{ steps.version.outputs.version }}".nupkg)
-          if [[ ${#packages[@]} -eq 0 ]]; then
-            echo "::error::No *.${{ steps.version.outputs.version }}.nupkg found in dist/."
-            exit 1
-          fi
-          printf 'Packages (%d):\n' "${#packages[@]}"
-          printf '    %s\n' "${packages[@]##*/}"
-
-      - name: Upload packages
-        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+      - name: Setup .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
         with:
-          name: nupkg-${{ steps.version.outputs.version }}
-          path: |
-            dist/*.nupkg
-            dist/*.snupkg
-            dist/*.cdx.json
+          global-json-file: global.json
+
+      # The artifact of this run's Pack job: the packages the smoke test installed, their symbol packages
+      # and one SBOM each. A run whose Pack job did not run has none, and fails here.
+      - name: Download the packages CI packed
+        uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
+        with:
+          name: nupkg
+          path: dist
+
+      - name: Build the check
+        run: dotnet build tools/ReleaseCheck -c Release
+
+      # Every shipping project has its package at this version, packed from this commit, with its symbols
+      # and its SBOM, every target of a package has its assembly and its dependency group, and nothing else
+      # is in the artifact. The job summary lists each package and its targets for the approval.
+      - name: Check the packages
+        env:
+          VERSION: ${{ needs.preflight.outputs.version }}
+        run: >
+          dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll packages dist
+          --version "$VERSION" --commit "$GITHUB_SHA" --summary "$GITHUB_STEP_SUMMARY"
 
   publish:
     name: Publish
     runs-on: ubuntu-latest
-    needs: verify
+    needs: [ preflight, verify ]
 
     # Skipped entirely on a dry run, so no approval is requested and no token is minted.
     if: ${{ github.event_name == 'push' || !inputs.dry_run }}
@@ -232,11 +202,11 @@ jobs:
         with:
           dotnet-version: 10.0.x
 
-      # Publishes exactly what was verified: the packages are not rebuilt here.
-      - name: Download packages
+      # Publishes exactly what was verified: CI's artifact of this run, which nothing rebuilt or repacked.
+      - name: Download the packages CI packed
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: nupkg-${{ needs.verify.outputs.version }}
+          name: nupkg
           path: dist
 
       - name: Verify the publisher identity is configured
@@ -264,7 +234,7 @@ jobs:
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
         run: |
-          for package in dist/*."${{ needs.verify.outputs.version }}".nupkg; do
+          for package in dist/*."${{ needs.preflight.outputs.version }}".nupkg; do
             echo "==> Pushing $(basename "$package")"
             dotnet nuget push "$package" \
               --api-key "$NUGET_API_KEY" \
@@ -283,7 +253,7 @@ jobs:
       - name: Push symbols to NuGet
         env:
           NUGET_API_KEY: ${{ steps.login.outputs.NUGET_API_KEY }}
-          VERSION: ${{ needs.verify.outputs.version }}
+          VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           shopt -s nullglob
           symbols=(dist/*."$VERSION".snupkg)
@@ -303,9 +273,9 @@ jobs:
       - name: Summary
         run: |
           {
-            echo "### Released ${{ needs.verify.outputs.version }}"
+            echo "### Released ${{ needs.preflight.outputs.version }}"
             echo
-            for package in dist/*."${{ needs.verify.outputs.version }}".nupkg; do
+            for package in dist/*."${{ needs.preflight.outputs.version }}".nupkg; do
               echo "- \`$(basename "$package")\`"
             done
           } >> "$GITHUB_STEP_SUMMARY"
@@ -321,7 +291,7 @@ jobs:
   release:
     name: GitHub release
     runs-on: ubuntu-latest
-    needs: [ verify, publish ]
+    needs: [ preflight, verify, publish ]
 
     # Tag pushes only. A manual non-dry run from a branch has no tag to release against.
     if: startsWith(github.ref, 'refs/tags/v')
@@ -333,17 +303,18 @@ jobs:
       # The checkout is for CHANGELOG.md, the source of the release notes.
       - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
 
-      - name: Download packages
+      - name: Download the packages CI packed
         uses: actions/download-artifact@37930b1c2abaa49bbe596cd826c3c89aef350131 # v7.0.0
         with:
-          name: nupkg-${{ needs.verify.outputs.version }}
+          name: nupkg
           path: dist
 
       - name: Create the release if it does not exist
         env:
           GH_TOKEN: ${{ github.token }}
           GH_REPO: ${{ github.repository }}
-          VERSION: ${{ needs.verify.outputs.version }}
+          VERSION: ${{ needs.preflight.outputs.version }}
+          PRERELEASE: ${{ needs.preflight.outputs.prerelease }}
           RUN_URL: ${{ github.server_url }}/${{ github.repository }}/actions/runs/${{ github.run_id }}
         run: |
           tag="$GITHUB_REF_NAME"
@@ -378,9 +349,12 @@ jobs:
             printf 'The CycloneDX SBOM for each package is attached below.\n'
           } > release-notes.md
 
+          # A preview is a GitHub prerelease and never Latest: 2.3.x stays what the repository's page
+          # offers until the stable version is tagged (design/adr/0130). Both flags, so neither rests on
+          # what GitHub does with the other.
           flags=()
-          if [[ "$VERSION" == *-* ]]; then
-            flags+=(--prerelease)
+          if [[ "$PRERELEASE" == "true" ]]; then
+            flags+=(--prerelease --latest=false)
           fi
 
           gh release create "$tag" --verify-tag --title "$tag" --notes-file release-notes.md "${flags[@]}"
@@ -388,12 +362,12 @@ jobs:
       - name: Attach the SBOMs
         env:
           GH_TOKEN: ${{ github.token }}
-          VERSION: ${{ needs.verify.outputs.version }}
+          VERSION: ${{ needs.preflight.outputs.version }}
         run: |
           shopt -s nullglob
           sboms=(dist/*."$VERSION".cdx.json)
           if [[ ${#sboms[@]} -eq 0 ]]; then
-            echo "::error::No *.$VERSION.cdx.json in the downloaded artifact: the SBOM step in verify did not run, or the artifact glob changed."
+            echo "::error::No *.$VERSION.cdx.json in the downloaded artifact: the SBOM step of CI's Pack job did not run, or the artifact glob changed."
             exit 1
           fi
           gh release upload "$GITHUB_REF_NAME" "${sboms[@]}" --clobber --repo "${{ github.repository }}"

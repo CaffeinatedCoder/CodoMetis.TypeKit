@@ -4,9 +4,10 @@ using System.Text.RegularExpressions;
 namespace CodoMetis.TypeKit.Conventions.Tests;
 
 /// <summary>
-/// Only the shipping projects under <c>src/</c> pack. CI and the release run <c>dotnet pack</c> on the
-/// whole solution and release.yml publishes every <c>.nupkg</c> it writes, so a test project, the
-/// benchmarks or a tool under <c>tools/</c> that packs would be pushed to nuget.org beside the packages.
+/// Only the shipping projects under <c>src/</c> pack. CI's Pack job runs <c>dotnet pack</c> on the whole
+/// solution and the release publishes what it wrote, so a test project, the benchmarks or a tool under
+/// <c>tools/</c> that packs would fail the release at its check of the packages (design/adr/0134) rather
+/// than on the pull request that made it pack.
 /// </summary>
 /// <remarks>
 /// Read from MSBuild's evaluation of each project, not from its file: a test project is unpackable
@@ -43,7 +44,7 @@ public sealed partial class PackabilityTests
         await process.WaitForExitAsync(TestContext.Current.CancellationToken);
 
         process.ExitCode.ShouldBe(0, $"dotnet msbuild {project} failed:{Environment.NewLine}{await output}{await errors}");
-        (await output).Trim().ShouldBe("false", $"{project} packs, and release.yml would publish it. Set <IsPackable>false</IsPackable>.");
+        (await output).Trim().ShouldBe("false", $"{project} packs, and the release's check of the packages would refuse it on release day. Set <IsPackable>false</IsPackable>.");
     }
 
     [GeneratedRegex(@"<Project Path=""(?<path>[^""]+\.csproj)""")]
