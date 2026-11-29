@@ -1,0 +1,15 @@
+<Project Sdk="Microsoft.NET.Sdk">
+
+    <!--
+      The release workflow's two checks (Program.cs, design/adr/0134): before CI, the tag against the Version
+      property and the changelog's heading; before the approval, the packages CI packed against the version, the
+      commit and the shipping projects. Run as its built dll:
+      `dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll preflight|packages ...`.
+    -->
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <AssemblyName>release-check</AssemblyName>
+        <RootNamespace>ReleaseCheck</RootNamespace>
+    </PropertyGroup>
+
+</Project>

@@ -7,7 +7,8 @@
       "tools/ConsumerSmokeTest/ConsumerSmokeTest.csproj",
       "tools/DocsQuery/DocsQuery.csproj",
       "tools/Oracles/Oracles.csproj",
-      "tools/PrHygiene/PrHygiene.csproj"
+      "tools/PrHygiene/PrHygiene.csproj",
+      "tools/ReleaseCheck/ReleaseCheck.csproj"
     ]
   }
 }
