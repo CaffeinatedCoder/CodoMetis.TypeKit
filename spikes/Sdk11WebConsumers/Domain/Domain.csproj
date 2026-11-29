@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!--
+      The domain project of the layout the ASP.NET Core package's README recommends: it has the generators.
+        -p:PrivateGenerators=true  PrivateAssets="all" on the Generators reference, so it stops at this project
+        -p:MetalamaFramework=V     a direct Metalama.Framework V reference beside the packages
+      Tfm and TypeKit as in OneProject.csproj.
+  -->
+  <PropertyGroup>
+    <Tfm Condition="'$(Tfm)' == ''">net11.0</Tfm>
+    <TypeKit Condition="'$(TypeKit)' == ''">2.4.0-preview.1</TypeKit>
+    <TargetFramework>$(Tfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseSharedCompilation>false</UseSharedCompilation>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Shop.cs" />
+    <PackageReference Include="CodoMetis.TypeKit.Generators" Version="$(TypeKit)" Condition="'$(PrivateGenerators)' != 'true'" />
+    <PackageReference Include="CodoMetis.TypeKit.Generators" Version="$(TypeKit)" PrivateAssets="all" Condition="'$(PrivateGenerators)' == 'true'" />
+  </ItemGroup>
+  <ItemGroup Condition="'$(MetalamaFramework)' != ''">
+    <PackageReference Include="Metalama.Framework" Version="$(MetalamaFramework)" />
+  </ItemGroup>
+</Project>

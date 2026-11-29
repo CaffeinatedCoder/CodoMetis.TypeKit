@@ -12,7 +12,7 @@
 // consumer builds), compiles real code against them, runs it, and asserts on what it prints, on the
 // diagnostics the build reports, and on the resolved package graph. Never on the exit code alone.
 //
-// Five consumers, their sources under Consumers/:
+// Six consumers, their sources under Consumers/:
 //   core     references only CodoMetis.TypeKit: Option and Result work, no Metalama arrives, and
 //            CMTK0001 and CMTK0002 fire (design/analyzers.md).
 //   layered  a domain library references CodoMetis.TypeKit.Generators, and an app reaches everything
@@ -28,6 +28,15 @@
 //   walkthrough  the orders service docs/walkthrough.md follows, on all four packages a web service uses: every
 //            answer, log line and SQL statement the page states in a comment is what it gives, read from the page
 //            (WalkthroughPage.cs).
+//   net11    a web application on net11.0 with Microsoft.AspNetCore.OpenApi 11 and EF Core 11, in both layouts: a
+//            host that reaches the generators through a domain library, and one project with everything. The
+//            OpenAPI package's source generator is the newest analyzer a consumer loads, and it comes from NuGet,
+//            so no installed SDK has an older one to fall back to: a Generators package whose Metalama compiles
+//            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has.
+//
+// Every web consumer's build is also read for LAMA0617, the warning Metalama gives when it replaces an analyzer of
+// the SDK by one from an older SDK installed beside it. Where SDK 11 is the only SDK there is nothing to replace
+// it with, and the same build fails with LAMA0625. A runner has several SDKs, so the warning is what it can see.
 //
 // Native AOT needs the platform linker: clang (and zlib on Linux), which the workflows install, or
 // MSVC's C++ build tools on Windows.
@@ -37,6 +46,7 @@
 //   release workflow passes its pack output) to test exactly the artifacts being shipped. --only runs one
 //   consumer, for a local check: CI runs them all.
 using System.Diagnostics;
+using System.Diagnostics.CodeAnalysis;
 using System.Text;
 using System.Text.RegularExpressions;
 
@@ -50,9 +60,9 @@ if (SourceFingerprint.Difference(root) is { } stale)
 var at = Array.IndexOf(args, "--only");
 var only = at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
 string[] positional = at >= 0 ? [.. args[..at], .. args[Math.Min(at + 2, args.Length)..]] : args;
-if (positional.Length > 1 || (at >= 0 && only is not ("core" or "layered" or "host" or "aot" or "walkthrough")))
+if (positional.Length > 1 || (at >= 0 && only is not ("core" or "layered" or "host" or "aot" or "walkthrough" or "net11")))
 {
-    Console.Error.WriteLine("Usage: consumer-smoke-test.dll [feed-directory] [--only core|layered|host|aot|walkthrough]");
+    Console.Error.WriteLine("Usage: consumer-smoke-test.dll [feed-directory] [--only core|layered|host|aot|walkthrough|net11]");
     return 2;
 }
 return new ConsumerSmokeTest.Smoke(root!, positional.FirstOrDefault(), only).Run();
@@ -197,6 +207,7 @@ namespace ConsumerSmokeTest
             if (only is null or "host") Host();
             if (only is null or "aot") Aot();
             if (only is null or "walkthrough") Walkthrough();
+            if (only is null or "net11") Net11();
         }
 
         // ── core: the base package alone ───────────────────────────────────────────────────────────────
@@ -322,12 +333,13 @@ namespace ConsumerSmokeTest
             Run("dotnet", "add", "reference", "../layered/Domain/Domain.csproj");
             Write("Program.cs", "host/Program.cs");
 
-            Run("dotnet", "build");
+            Save("host.build", Run("dotnet", "build"));
             ListPackages("host.packages");
             Save("host.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
             Print("host.out");
 
             Console.WriteLine("==> host: asserting");
+            AssertNoBorrowedAnalyzer("host.build");
             AssertContains("> CodoMetis.TypeKit.EntityFrameworkCore ", "host.packages", "the EF Core satellite resolved from the feed");
             AssertContains("> CodoMetis.TypeKit.AspNetCore ", "host.packages", "the OpenAPI satellite resolved from the feed");
             AssertVersions("host.packages");
@@ -520,12 +532,13 @@ namespace ConsumerSmokeTest
             Run("dotnet", "add", "package", "Serilog.Sinks.Console", "--version", CentralVersion("Serilog.Sinks.Console"));
             foreach (var source in (string[])["Orders.cs", "OrderEndpoints.cs", "Tour.cs", "Program.cs"]) Write(source, $"walkthrough/{source}");
 
-            Run("dotnet", "build");
+            Save("walkthrough.build", Run("dotnet", "build"));
             ListPackages("walkthrough.packages");
             Save("walkthrough.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
             Print("walkthrough.out");
 
             Console.WriteLine("==> walkthrough: asserting against docs/walkthrough.md");
+            AssertNoBorrowedAnalyzer("walkthrough.build");
             AssertContains("> CodoMetis.TypeKit.Generators ", "walkthrough.packages", "the generators resolved from the feed");
             AssertContains("> CodoMetis.TypeKit.Serilog ", "walkthrough.packages", "the Serilog package resolved from the feed");
             AssertVersions("walkthrough.packages");
@@ -555,6 +568,83 @@ namespace ConsumerSmokeTest
             {
                 Console.WriteLine("  ok: the e-mail address is masked in every log line");
             }
+        }
+
+        // ── net11: a web application on net11.0, with OpenAPI 11 and EF Core 11 ────────────────────────
+        //
+        // The two layouts issue 275 measured. Host is the one the ASP.NET Core package's README recommends: OpenAPI
+        // and the satellites in the web project, the generators in the domain project, which hands them on through
+        // the project reference, so Metalama compiles the host too. Web is everything in one project. Both compile
+        // the sources of `host` and `layered`, and are held to what `host` prints on net10.0.
+        //
+        // Each is also a consumer that installs the satellites' net11.0 assets, which are built against other
+        // versions of EF Core and Microsoft.OpenApi than the net10.0 ones (issues 285 and 286): the assets file
+        // says which asset the restore chose, and the run says that it works.
+
+        private void Net11()
+        {
+            const string framework = "net11.0";
+            var ef = CentralVersion("Microsoft.EntityFrameworkCore.Relational", framework);
+            var openApi = CentralVersion("Microsoft.AspNetCore.OpenApi", framework);
+
+            Console.WriteLine($"==> net11: Domain references CodoMetis.TypeKit.Generators, on {framework}");
+            NewProject(framework, "classlib", "net11/Domain", ["CodoMetis.TypeKit.Generators"]);
+            Write("Shop.cs", "layered/Domain/Shop.cs");
+
+            Console.WriteLine($"==> net11: Host has OpenAPI {openApi} and EF Core {ef}, and reaches the generators through Domain");
+            NewProject(framework, "web", "net11/Host", ["CodoMetis.TypeKit.EntityFrameworkCore", "CodoMetis.TypeKit.AspNetCore"]);
+            Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Sqlite", "--version", ef);
+            Run("dotnet", "add", "package", "Microsoft.AspNetCore.OpenApi", "--version", openApi);
+            Run("dotnet", "add", "reference", "../Domain/Domain.csproj");
+            Write("Program.cs", "host/Program.cs");
+            BuildAndRun("net11.host");
+
+            Console.WriteLine($"==> net11: Web has the generators, OpenAPI {openApi} and EF Core {ef} in one project");
+            NewProject(framework, "web", "net11/Web", ["CodoMetis.TypeKit.Generators", "CodoMetis.TypeKit.EntityFrameworkCore", "CodoMetis.TypeKit.AspNetCore"]);
+            Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Sqlite", "--version", ef);
+            Run("dotnet", "add", "package", "Microsoft.AspNetCore.OpenApi", "--version", openApi);
+            Write("Shop.cs", "layered/Domain/Shop.cs");
+            Write("Program.cs", "host/Program.cs");
+            // The route parameter's value object is declared in this project, so ASP.NET's analyzer reads it before
+            // it is generated: ASP0020, an error and a false alarm the docs tell a reader to suppress (decision 12).
+            var web = Path.Combine(_cwd, "Web.csproj");
+            File.WriteAllText(web, File.ReadAllText(web).Replace("</PropertyGroup>", "  <NoWarn>$(NoWarn);ASP0020</NoWarn>\n  </PropertyGroup>", StringComparison.Ordinal));
+            BuildAndRun("net11.web");
+
+            Console.WriteLine("==> net11: asserting");
+            foreach (var consumer in (string[])["net11.host", "net11.web"])
+            {
+                Console.WriteLine($"  {consumer}:");
+                AssertNoBorrowedAnalyzer($"{consumer}.build");
+                AssertContains("> CodoMetis.TypeKit.Generators ", $"{consumer}.packages", "the generators are in the web project's graph, so Metalama compiles it");
+                AssertContains("> Metalama.Framework ", $"{consumer}.packages", "and Metalama with them");
+                AssertVersions($"{consumer}.packages");
+                AssertMatches($@"> Microsoft\.AspNetCore\.OpenApi +{Regex.Escape(openApi)} ", $"{consumer}.packages", $"Microsoft.AspNetCore.OpenApi is referenced at {openApi}, whose source generator the build loaded");
+                // In the assets file a chosen asset is a key ("...dll": {), a file the package merely holds is a string.
+                foreach (var satellite in (string[])["CodoMetis.TypeKit.AspNetCore", "CodoMetis.TypeKit.EntityFrameworkCore"])
+                {
+                    AssertContains($"\"lib/{framework}/{satellite}.dll\": {{", $"{consumer}.assets", $"the restore chose the {framework} asset of {satellite}");
+                    AssertNotContains($"\"lib/net10.0/{satellite}.dll\": {{", $"{consumer}.assets", "and not the net10.0 one");
+                }
+                AssertContains("""openapi-component={"type":"string","format":"uuid"}""", $"{consumer}.out", "OrderId is a uuid component in the document OpenAPI 11 writes");
+                AssertContains("""openapi-parameter={"type":"string","format":"uuid"}""", $"{consumer}.out", "the route parameter is a uuid");
+                AssertContains("""openapi-items={"$ref":"#/components/schemas/Quantity"}""", $"{consumer}.out", "a list of value objects keeps its items");
+                AssertContains("bound=200", $"{consumer}.out", "a route parameter binds through the generated TryParse");
+                AssertContains("malformed=400", $"{consumer}.out", "a malformed route parameter is a 400");
+                AssertContains("\"o\".\"Code\" LIKE", $"{consumer}.out", ".Value in a query translates to the bare column on EF Core 11");
+                AssertContains("found=ABC:2", $"{consumer}.out", "value objects round-trip through the database");
+            }
+        }
+
+        // Builds and runs the project in the current directory, and keeps the build's output, the package graph,
+        // the assets file and what the run printed, each under the consumer's name.
+        private void BuildAndRun(string consumer)
+        {
+            Save($"{consumer}.build", Run("dotnet", "build"));
+            ListPackages($"{consumer}.packages");
+            Save($"{consumer}.assets", File.ReadAllText(Path.Combine(_cwd, "obj", "project.assets.json")));
+            Save($"{consumer}.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
+            Print($"{consumer}.out");
         }
 
         // What the page states for the fragment holds; a page that no longer states it fails too.
@@ -588,24 +678,30 @@ namespace ConsumerSmokeTest
         // Creates a project from a template under the work directory and installs packages into it. No
         // --source flag on `dotnet add package`: it would override the mapping in nuget.config and restrict
         // the whole restore, transitive dependencies included, to the local feed.
-        private void NewProject(string template, string path, params string[] packages)
+        private void NewProject(string template, string path, params string[] packages) => NewProject("net10.0", template, path, packages);
+
+        private void NewProject(string framework, string template, string path, string[] packages)
         {
             _cwd = Path.Combine(Work, path.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(_cwd);
-            Run("dotnet", "new", template, "--framework", "net10.0", "--output", ".");
+            Run("dotnet", "new", template, "--framework", framework, "--output", ".");
             Delete("Class1.cs");
             foreach (var package in packages) Run("dotnet", "add", "package", package, "--version", _version);
         }
 
         private void ListPackages(string file) => Save(file, Run("dotnet", "list", "package", "--include-transitive"));
 
-        // Third-party packages at the versions the satellites are built against, from central management.
-        private string CentralVersion(string id)
+        // Third-party packages at the versions the satellites are built against, from central management: the
+        // version every target gets, or the one a target's own group raises it to.
+        private string CentralVersion(string id, string? framework = null)
         {
-            var match = Regex.Match(File.ReadAllText(Path.Combine(repoRoot, "Directory.Packages.props")),
-                                    $@"Include=""{Regex.Escape(id)}"" Version=""(?<version>[^""]*)""");
+            var props = File.ReadAllText(Path.Combine(repoRoot, "Directory.Packages.props"));
+            var match = framework is null
+                ? Regex.Match(props, $@"Include=""{Regex.Escape(id)}"" Version=""(?<version>[^""]*)""")
+                : Regex.Match(Regex.Match(props, $@"<ItemGroup Condition=""'\$\(TargetFramework\)' == '{Regex.Escape(framework)}'"">.*?</ItemGroup>", RegexOptions.Singleline).Value,
+                              $@"Update=""{Regex.Escape(id)}"" Version=""(?<version>[^""]*)""");
             if (match.Success) return match.Groups["version"].Value;
-            Console.WriteLine($"FAILED: no central version for {id} in Directory.Packages.props");
+            Console.WriteLine($"FAILED: no central version for {id}{(framework is null ? "" : $" on {framework}")} in Directory.Packages.props");
             throw new Stop();
         }
 
@@ -682,6 +778,26 @@ namespace ConsumerSmokeTest
             foreach (var line in found.Take(10)) Console.WriteLine("      " + line);
             _failed = true;
         }
+
+        private void AssertMatches([StringSyntax(StringSyntaxAttribute.Regex)] string pattern, string file, string message)
+        {
+            var text = Read(file);
+            if (Regex.IsMatch(text, pattern))
+            {
+                Console.WriteLine($"  ok: {message}");
+                return;
+            }
+            Console.WriteLine($"  FAIL: {message} (expected a match of '{pattern}' in {file})");
+            foreach (var line in SplitLines(text).Take(40)) Console.WriteLine("      " + line);
+            _failed = true;
+        }
+
+        // No analyzer of the SDK was replaced by an older SDK's. Metalama says LAMA0617 when its compiler's Roslyn is
+        // older than an analyzer of the SDK needs and it found a compatible one in another installed SDK; with no
+        // other SDK installed the same build fails with LAMA0625 (design/knowledge/KB-060). So a build without the
+        // warning does not depend on what else is installed.
+        private void AssertNoBorrowedAnalyzer(string build) =>
+            AssertNotContains("LAMA0617", build, "Metalama's compiler loaded every analyzer of the SDK itself, none taken from another installed SDK (LAMA0617)");
 
         // Every CodoMetis.TypeKit package in the graph resolved at the version just packed.
         private void AssertVersions(string listing)

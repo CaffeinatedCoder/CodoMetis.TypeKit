@@ -37,5 +37,6 @@ with two `LAMA0617` warnings (the ASP.NET analyzers from SDK 10.0.401, the Razor
 Metalama 2027.0.5-preview builds the web project with neither. Pinned to SDK 10.0.403, `net10.0`, both versions build
 it with no warning.
 
-Not measured: the general availability SDK, Linux and Windows, an IDE, a Razor Pages or Blazor project, and any
+The general availability SDK, `Microsoft.AspNetCore.OpenApi` 11 and Metalama 2027.0.9-preview are
+[KB-066](KB-066-metalama-2027-on-the-net-11-sdk-and-openapi-11.md). Not measured here: Linux and Windows, an IDE, a Razor Pages or Blazor project, and any
 2027 build without a Metalama license on the machine (this machine has a license entry for 2027.0).
