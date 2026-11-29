@@ -23,7 +23,19 @@ internal static class ConsumerCompilation
             "Consumer",
             [CSharpSyntaxTree.ParseText(source, new CSharpParseOptions(LanguageVersion.CSharp14))],
             References.Value,
-            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable));
+            new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable)
+                .WithSpecificDiagnosticOptions(UnifiedReferences));
+
+    /// <summary>
+    /// What the SDK's <c>NoWarn</c> gives every project: no warning for a reference unified with a newer version
+    /// of the same assembly. On .NET 11 the references are the runtime's 11.0.0.0 and the base assembly, whose one
+    /// asset is built for <c>net10.0</c>, names 10.0.0.0, so a <c>net11.0</c> consumer's compiler unifies them.
+    /// </summary>
+    private static readonly Dictionary<string, ReportDiagnostic> UnifiedReferences = new(StringComparer.Ordinal)
+    {
+        ["CS1701"] = ReportDiagnostic.Suppress,
+        ["CS1702"] = ReportDiagnostic.Suppress,
+    };
 
     /// <summary>The errors and warnings, one per line, or empty when it compiles cleanly.</summary>
     public static string Problems(this Compilation compilation) =>
