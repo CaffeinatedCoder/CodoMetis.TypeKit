@@ -103,7 +103,9 @@
   design: `byte[]` is a binary column, and an array of value objects is a collection.
 - **A member of a complex type as the key (EF Core 11).** `HasKey(e => e.Identity.Id)` over a value object is
   generated as the wrapped type's key there is, on the three providers (`KeyShapes`' `ComplexTypeMember`;
-  [KB-075](knowledge/KB-075-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)).
+  [KB-075](knowledge/KB-075-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)). The convention of
+  decision 132 goes over the properties of an entity's keys for it, not the entity's declared properties: a complex
+  type's member is none of those, and a key over `ulong` there threw at `Add` (issue 303).
 - **Keys over an integer are generated on add (decided 2026-09-28, [decision 23](adr/0023-value-object-key-over-integer-generated.md)).** EF's value
   generation convention reads the property's CLR type, so a value-object key was never generated: an
   entity added without one was stored as 0, and switching an `int` key to a value object dropped its
