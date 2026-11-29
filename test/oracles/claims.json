@@ -2213,6 +2213,19 @@
     ]
   },
   {
+    "id": "E04-value-path-in-a-key-refused",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
+    "quote": "`UseTypeKit()` stops the model there and names the property.",
+    "claim": "`UseTypeKit()` stops the model there and names the property.",
+    "oracle": "exception",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "ValueObjectAsComplexTypeTests"
+    ]
+  },
+  {
     "id": "E05-comparison",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#queries",
     "quote": "a comparison (`<`, `>`, `<=`, `>=`, `CompareTo`);",
