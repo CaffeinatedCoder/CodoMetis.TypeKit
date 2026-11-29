@@ -184,9 +184,12 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
                 // A wrapped reference type has no null of its own in any position (a List<string?> is of strings).
                 if (!ValueObjectTypes.WrappedType(valueObject)!.IsValueType) return asked;
 
+                // The element of a route, query or header parameter gets the null in its type from ASP.NET, after the
+                // transformers ran (MakeArrayItemsNullable). A form's field is a property of the form's schema, which
+                // ASP.NET leaves as it is: its element holds the null itself, as a body's does.
                 var inlined = new OpenApiSchema();
                 inlined.FillFrom(asked);
-                AdmitNull(inlined, inType: !IsParameterOutsideTheBody(context));
+                AdmitNull(inlined, inType: !IsParameterOutsideTheBody(context) || IsFormField(context));
                 NullableElements.AddOrUpdate(inlined, element);
                 return inlined;
             }
@@ -281,6 +284,12 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
     /// </summary>
     private static bool IsParameterOutsideTheBody(OpenApiSchemaTransformerContext context) =>
         ParameterOutsideTheBody(context) is { } parameter && IsParameterItself(parameter, context.JsonTypeInfo.Type);
+
+#if NET11_0_OR_GREATER
+    /// <summary>Whether the schema is a form field's own: a parameter outside the body that ASP.NET writes as a property of the form's schema.</summary>
+    private static bool IsFormField(OpenApiSchemaTransformerContext context) =>
+        ParameterOutsideTheBody(context) is { Source: var source } && (source == BindingSource.Form || source == BindingSource.FormFile);
+#endif
 
     /// <summary>
     /// The parameter bound from anywhere but the body whose schema this is, its own or an element's or a wrapped type's

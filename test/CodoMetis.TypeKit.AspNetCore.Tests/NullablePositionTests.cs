@@ -16,8 +16,8 @@ namespace CodoMetis.TypeKit.AspNetCore.Tests;
 
 /// <summary>
 /// A nullable value object, or a value object where it is not nullable, publishes in every position of an
-/// operation (body, query, header, form, route, response, a list's elements, a dictionary's values, a query or header
-/// array's items, a property of a non-abstract polymorphic base's derived branch and of its own), in MVC
+/// operation (body, query, header, form, route, response, a list's elements, a dictionary's values, a query, header
+/// or form array's items, a property of a non-abstract polymorphic base's derived branch and of its own), in MVC
 /// and in minimal APIs, with enums written by number or by name, and with everything inlined, value objects alone
 /// inlined (<see cref="TypeKitOpenApiOptions.InlineValueObjects"/>) or components, in OpenAPI 3.1, 3.0 and 2.0, exactly the schema ASP.NET publishes for the wrapped type in the same position at the same
 /// nullability.
@@ -83,11 +83,11 @@ public sealed class NullablePositionTests
         foreach (var references in new[] { "inline-all", "inline-value-objects", "components" })
         foreach (var enumsByName in new[] { false, true })
         foreach (var host in new[] { "mvc", "minimal" })
-        foreach (var position in new[] { "body", "query", "header", "form", "route", "response", "elements", "values", "query-items", "header-items", "polymorphic-derived-property", "polymorphic-base-property" })
+        foreach (var position in new[] { "body", "query", "header", "form", "route", "response", "elements", "values", "query-items", "header-items", "form-items", "polymorphic-derived-property", "polymorphic-base-property" })
         {
             // Where the value object is a component, a nullable element is the component or null, which the
             // README names and SchemaTests holds; inlined, the element's schema is the position's own.
-            if (position is "elements" or "values" or "query-items" or "header-items" && references == "components") continue;
+            if (position is "elements" or "values" or "query-items" or "header-items" or "form-items" && references == "components") continue;
 
             // A nullable property of a component is the component or null (decision 36), which in 2.0 loses the
             // reference (KB-026); PolymorphicBaseTests holds the base's branch to the derived one's there.
@@ -129,6 +129,9 @@ public sealed class NullablePositionTests
         var differences = new List<string>();
         foreach (var (valueObject, wrapped) in Pairs)
         {
+            // No wrapped type to compare with: a minimal API refuses a form's string[] (MapMinimal).
+            if (host == "minimal" && position == "form-items" && wrapped is "String" or "String-nullable") continue;
+
             var actual = Schema(document, version, host, position, valueObject);
             var expected = Schema(document, version, host, position, wrapped);
 
@@ -207,6 +210,7 @@ public sealed class NullablePositionTests
         app.MapGet("/minimal/Uri-nullable/query-items", ([FromQuery(Name = "v")] Uri?[] v) => 0);
         app.MapGet("/minimal/Uri-nullable/header-items", ([FromHeader(Name = "v")] Uri?[] v) => 0);
         app.MapPost("/minimal/Uri-nullable/form", ([FromForm(Name = "v")] Uri? v) => 0).DisableAntiforgery();
+        app.MapPost("/minimal/Uri-nullable/form-items", ([FromForm(Name = "v")] Uri?[] v) => 0).DisableAntiforgery();
         app.MapGet("/minimal/Uri-nullable/route/{v}", (Uri? v) => 0);
         app.MapGet("/minimal/Uri-nullable/response", Uri? () => null);
         app.MapPost("/minimal/Uri-nullable/polymorphic-derived-property", ([FromBody] PositionUri v) => 0);
@@ -219,6 +223,7 @@ public sealed class NullablePositionTests
         app.MapGet("/minimal/ProbeLabel-nullable/query-items", ([FromQuery(Name = "v")] ProbeLabel?[] v) => 0);
         app.MapGet("/minimal/ProbeLabel-nullable/header-items", ([FromHeader(Name = "v")] ProbeLabel?[] v) => 0);
         app.MapPost("/minimal/ProbeLabel-nullable/form", ([FromForm(Name = "v")] ProbeLabel? v) => 0).DisableAntiforgery();
+        app.MapPost("/minimal/ProbeLabel-nullable/form-items", ([FromForm(Name = "v")] ProbeLabel?[] v) => 0).DisableAntiforgery();
         app.MapGet("/minimal/ProbeLabel-nullable/route/{v}", (ProbeLabel? v) => 0);
         app.MapGet("/minimal/ProbeLabel-nullable/response", ProbeLabel? () => null);
         app.MapPost("/minimal/ProbeLabel-nullable/polymorphic-derived-property", ([FromBody] PositionLabel v) => 0);
@@ -236,6 +241,8 @@ public sealed class NullablePositionTests
         app.MapGet(at + "/query-items", ([FromQuery(Name = "v")] T[] v) => 0);
         app.MapGet(at + "/header-items", ([FromHeader(Name = "v")] T[] v) => 0);
         app.MapPost(at + "/form", ([FromForm(Name = "v")] T v) => 0).DisableAntiforgery();
+        // A minimal API refuses a form's string[] when the endpoint is built ("TryParse method found on string with incorrect format").
+        if (typeof(T) != typeof(string)) app.MapPost(at + "/form-items", ([FromForm(Name = "v")] T[] v) => 0).DisableAntiforgery();
         app.MapGet(at + "/route/{v}", (T v) => 0);
         app.MapGet(at + "/response", T () => default!);
         app.MapPost(at + "/polymorphic-derived-property", ([FromBody] PositionBase<T> v) => 0);
@@ -253,6 +260,7 @@ public sealed class NullablePositionTests
         [HttpGet("query-items")] public int QueryItems([FromQuery(Name = "v")] T[] v) => 0;
         [HttpGet("header-items")] public int HeaderItems([FromHeader(Name = "v")] T[] v) => 0;
         [HttpPost("form")] public int Form([FromForm(Name = "v")] T v) => 0;
+        [HttpPost("form-items")] public int FormItems([FromForm(Name = "v")] T[] v) => 0;
         [HttpGet("route/{v}")] public int Route(T v) => 0;
         [HttpGet("response")] public T Answer() => default!;
         [HttpPost("polymorphic-derived-property")] public int Derived([FromBody] PositionBase<T> v) => 0;
@@ -270,6 +278,7 @@ public sealed class NullablePositionTests
         [HttpGet("mvc/String-nullable/query-items")] public int StringQueryItems([FromQuery(Name = "v")] string?[] v) => 0;
         [HttpGet("mvc/String-nullable/header-items")] public int StringHeaderItems([FromHeader(Name = "v")] string?[] v) => 0;
         [HttpPost("mvc/String-nullable/form")] public int StringForm([FromForm(Name = "v")] string? v) => 0;
+        [HttpPost("mvc/String-nullable/form-items")] public int StringFormItems([FromForm(Name = "v")] string?[] v) => 0;
         [HttpGet("mvc/String-nullable/route/{v}")] public int StringRoute(string? v) => 0;
         [HttpGet("mvc/String-nullable/response")] public string? StringResponse() => null;
         [HttpPost("mvc/String-nullable/polymorphic-derived-property")] public int StringDerived([FromBody] PositionString v) => 0;
@@ -282,6 +291,7 @@ public sealed class NullablePositionTests
         [HttpGet("mvc/Uri-nullable/query-items")] public int UriQueryItems([FromQuery(Name = "v")] Uri?[] v) => 0;
         [HttpGet("mvc/Uri-nullable/header-items")] public int UriHeaderItems([FromHeader(Name = "v")] Uri?[] v) => 0;
         [HttpPost("mvc/Uri-nullable/form")] public int UriForm([FromForm(Name = "v")] Uri? v) => 0;
+        [HttpPost("mvc/Uri-nullable/form-items")] public int UriFormItems([FromForm(Name = "v")] Uri?[] v) => 0;
         [HttpGet("mvc/Uri-nullable/route/{v}")] public int UriRoute(Uri? v) => 0;
         [HttpGet("mvc/Uri-nullable/response")] public Uri? UriResponse() => null;
         [HttpPost("mvc/Uri-nullable/polymorphic-derived-property")] public int UriDerived([FromBody] PositionUri v) => 0;
@@ -294,6 +304,7 @@ public sealed class NullablePositionTests
         [HttpGet("mvc/ProbeLabel-nullable/query-items")] public int LabelQueryItems([FromQuery(Name = "v")] ProbeLabel?[] v) => 0;
         [HttpGet("mvc/ProbeLabel-nullable/header-items")] public int LabelHeaderItems([FromHeader(Name = "v")] ProbeLabel?[] v) => 0;
         [HttpPost("mvc/ProbeLabel-nullable/form")] public int LabelForm([FromForm(Name = "v")] ProbeLabel? v) => 0;
+        [HttpPost("mvc/ProbeLabel-nullable/form-items")] public int LabelFormItems([FromForm(Name = "v")] ProbeLabel?[] v) => 0;
         [HttpGet("mvc/ProbeLabel-nullable/route/{v}")] public int LabelRoute(ProbeLabel? v) => 0;
         [HttpGet("mvc/ProbeLabel-nullable/response")] public ProbeLabel? LabelResponse() => null;
         [HttpPost("mvc/ProbeLabel-nullable/polymorphic-derived-property")] public int LabelDerived([FromBody] PositionLabel v) => 0;
@@ -319,7 +330,7 @@ public sealed class NullablePositionTests
     internal static JsonNode? Schema(OpenApiJson document, OpenApiSpecVersion version, string host, string position, string key)
     {
         var path = $"/{host}/{key}/{position}" + (position == "route" ? "/{v}" : "");
-        var method = position is "body" or "form" or "elements" or "values" or "polymorphic-derived-property" or "polymorphic-base-property" ? "post" : "get";
+        var method = position is "body" or "form" or "form-items" or "elements" or "values" or "polymorphic-derived-property" or "polymorphic-base-property" ? "post" : "get";
         var operation = document.Root["paths"]?[path]?[method] ?? throw new InvalidOperationException($"No operation {method} {path}.");
         var v2 = version == OpenApiSpecVersion.OpenApi2_0;
 
@@ -331,6 +342,8 @@ public sealed class NullablePositionTests
             "body" or "elements" or "values" => operation["requestBody"]!["content"]!["application/json"]!["schema"],
             "polymorphic-derived-property" or "polymorphic-base-property" => PolymorphicProperty(document, operation, v2, position == "polymorphic-base-property"),
             "form" when !v2 => operation["requestBody"]!["content"]!.AsObject().First().Value!["schema"],
+            // The array is the form's one field.
+            "form-items" when !v2 => operation["requestBody"]!["content"]!.AsObject().First().Value!["schema"]!["properties"]!["v"],
             // A parameter: in 2.0 its keywords are on the parameter itself, so all but its name and description.
             _ => operation["parameters"]!.AsArray().Single(p => p!["name"]!.GetValue<string>() == "v"),
         };
