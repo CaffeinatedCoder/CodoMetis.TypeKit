@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json in the .NET 10 runtime, measured with a resolver inserted first in TypeInfoResolverChain and a conflicting converter in JsonSerializerOptions.Converters
 turned-on: decision 83 (a description asks the contract's converter first)
 test: test/CodoMetis.TypeKit.Facts/KB007.cs

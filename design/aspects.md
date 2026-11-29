@@ -350,9 +350,10 @@
   build off: 0 in 200. Enumerating, which takes the collection's lock: 0 in 600, and 4 in 150
   again with it reverted. The race has no deterministic test, so `CodeModelLookupTests`
   (conventions) fails on any such lookup in `.Generators`.
-- **Metalama 2026.1.** Aspect state uses `IDurableRef`, which exists in 2026.1. `[Durable]` on the
-  `_value` template placeholder is 2027.0-only and stays out until the upgrade ([decision 4](adr/0004-metalama-2026-1-x-latest-stable.md)). Build
-  each aspect on 2026.1 as it lands, and use no 2027.0-only API.
+- **Metalama 2027.0**, a preview until it is stable ([decision 130](adr/0130-2-4-0-is-published-as-previews-on-the-current-metalama-2027-preview.md)).
+  Aspect state uses `IDurableRef`. A static member of an aspect is immutable (`ImmutableArray`, never an array):
+  the 2027 compiler refuses any other with LAMA0891, since it is shared by every target and compilation. `[Durable]`
+  on the `_value` template placeholder is not asked for by 2027.0.9-preview and stays out.
 - **`AspectOrder`** lives in `CodoMetis.TypeKit.Generators`: `ClosedSetAspect` first, then
   `ValueObjectAspect`, which leaves the state the other value-object aspects read
   ([decision 60](adr/0060-value-object-over-closed-set-generated-in-full.md)). The closed-set aspect reads

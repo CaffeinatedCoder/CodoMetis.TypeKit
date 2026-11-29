@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-18
+verified: 2026-11-28
 pins:
   - Microsoft.AspNetCore.OpenApi 10.0.12
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: the document Microsoft.AspNetCore.OpenApi writes for a minimal API whose body holds a char, and one whose body holds an int, under JsonNumberHandling.WriteAsString and the default number handling, measured in a host without TypeKit; ASP.NET Core 10's OpenApiSchemaService builds each schema with System.Text.Json's JsonSchemaExporter under the host's options and reads the node back as its own OpenApiJsonSchema, and a char's schema is the exporter's minLength and maxLength of 1
 turned-on: row 408 of C21OpenapiSchemaParityProbe (claim C21-openapi-schema-parity), under json.NumberHandling=WriteAsString with json.MaxDepth=3, where AddTypeKit() refused the document with this JsonException, asking for the char a value object wraps, and ASP.NET alone with MaxDepth's InvalidOperationException, met first at another endpoint
 test: test/CodoMetis.TypeKit.Facts/KB042.cs

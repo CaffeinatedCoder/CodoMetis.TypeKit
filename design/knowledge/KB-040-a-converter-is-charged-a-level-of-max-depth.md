@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-17
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: measured with System.Text.Json of the pinned SDK, a list of int nested in objects, written once by the serializer's own converter and once by a converter of the application's; the API reference of JsonSerializerOptions.MaxDepth says only that it is "the maximum depth allowed when serializing or deserializing JSON", nothing of converters
 turned-on: the rows of BaseProbe, C10-preserve-guard, L01-json-bytes and L04-round-trip under json.MaxDepth=3 where a value object, which its converter writes, was refused at a depth its wrapped twin was written at; until WS2's three-sided differential these were told by the refusal's message (note stj-maxdepth), now by side (1), a converter of the application's for the wrapped type without TypeKit
 test: test/CodoMetis.TypeKit.Facts/KB040.cs

@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit.CompilerServices;
@@ -53,7 +54,7 @@ internal sealed partial class ValueObjectJsonAspect : TypeAspect
     /// The NodaTime types with a parameterless NodaConverters property. ZonedDateTime and
     /// DateTimeZone are absent: they need an IDateTimeZoneProvider and cannot be resolved statically.
     /// </summary>
-    private static readonly (string TypeName, string ConverterProperty)[] NodaConverterMap =
+    private static readonly ImmutableArray<(string TypeName, string ConverterProperty)> NodaConverterMap =
     [
         ("NodaTime.Instant", "InstantConverter"),
         ("NodaTime.LocalDate", "LocalDateConverter"),

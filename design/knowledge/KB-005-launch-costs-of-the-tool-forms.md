@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: warm runs of a trivial console tool on macOS (arm64) with SDK 10.0.402, timed per launch form, and the Bash guard as Claude Code runs it, measured 2026-10-15
 turned-on: decision 92 (a tool run often is a tool project run as its built dll, never dotnet run)
 test: none, a timing that a shared CI runner measures too noisily to assert

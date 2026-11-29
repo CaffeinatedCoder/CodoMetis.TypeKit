@@ -1,8 +1,8 @@
 ---
-verified: 2026-10-16
+verified: 2026-11-28
 pins:
   - Microsoft.AspNetCore.OpenApi 10.0.12
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: the document Microsoft.AspNetCore.OpenApi writes for an MVC [FromBody] int and int?, and a minimal-API [FromBody] enum?, under OpenApiSpecVersion.OpenApi2_0 and OpenApi3_1, measured in a host without TypeKit
 turned-on: the probe finding G1, dismissed as no TypeKit bug (tools/probe/corpus/dismissed.jsonl), and the probe harness comparing a nullable value object with the nullable wrapped type
 test: test/CodoMetis.TypeKit.Facts/KB001.cs

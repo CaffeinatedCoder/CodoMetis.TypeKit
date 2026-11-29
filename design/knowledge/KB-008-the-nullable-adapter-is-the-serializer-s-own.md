@@ -1,7 +1,7 @@
 ---
-verified: 2026-10-15
+verified: 2026-11-28
 pins:
-  - sdk 10.0.4xx
+  - sdk 11.0.1xx
 source: System.Text.Json in the .NET 10 runtime, the converter of a decimal? contract from the reflection resolver and from JsonMetadataServices.GetNullableConverter, inspected and measured
 turned-on: decisions 83 and 86 (a nullable's converter is seen through only where it is the serializer's adapter, told by its assembly)
 test: test/CodoMetis.TypeKit.Facts/KB008.cs
