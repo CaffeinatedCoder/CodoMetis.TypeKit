@@ -12,7 +12,7 @@
 // consumer builds), compiles real code against them, runs it, and asserts on what it prints, on the
 // diagnostics the build reports, and on the resolved package graph. Never on the exit code alone.
 //
-// Six consumers, their sources under Consumers/:
+// Eight consumers, their sources under Consumers/:
 //   core     references only CodoMetis.TypeKit: Option and Result work, no Metalama arrives, and
 //            CMTK0001 and CMTK0002 fire (design/analyzers.md).
 //   layered  a domain library references CodoMetis.TypeKit.Generators, and an app reaches everything
@@ -24,7 +24,7 @@
 //            and the OpenAPI document describes them.
 //   aot      the same ground published with Native AOT (design/native-aot.md): no trim or AOT warning
 //            from a package or from the code woven into the consumer, and the native binary does
-//            what the JIT build does.
+//            what the JIT build does. On net10.0.
 //   walkthrough  the orders service docs/walkthrough.md follows, on all four packages a web service uses: every
 //            answer, log line and SQL statement the page states in a comment is what it gives, read from the page
 //            (WalkthroughPage.cs).
@@ -33,6 +33,13 @@
 //            OpenAPI package's source generator is the newest analyzer a consumer loads, and it comes from NuGet,
 //            so no installed SDK has an older one to fall back to: a Generators package whose Metalama compiles
 //            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has.
+//   aot11    aot on net11.0, with OpenAPI 11, EF Core 11 and its `dotnet ef`: the Native AOT run of the second target
+//            (design/adr/0136). Each of the two is held to the asset its restore chose and to the runtime its
+//            binaries say they are.
+//   floors   the net11.0 application the satellites' higher floors reach, which still references OpenAPI 10 and EF
+//            Core 10: what its restore says, which is NU1605 only for a package it references itself, what happens
+//            where the restore says nothing, and both ways out the changelog names, built and run. The second is on
+//            the published 2.3.1 packages.
 //
 // Every web consumer's build is also read for LAMA0617, the warning Metalama gives when it replaces an analyzer of
 // the SDK by one from an older SDK installed beside it. Where SDK 11 is the only SDK there is nothing to replace
@@ -47,7 +54,7 @@
 // runtime. CI's job has the .NET 10 base runtime, which actions/setup-dotnet installs beside the SDK, and no ASP.NET
 // Core 10, so layered runs there and host and walkthrough do not; their runs are the runs without --sdk-alone. core
 // has no Metalama, and aot stops there at `dotnet ef` 10, after its web application is published and run as native
-// code; neither is part of it.
+// code; neither is part of it, and neither are aot11 and floors, whose subjects are the publish and the restore.
 //
 // Native AOT needs the platform linker: clang (and zlib on Linux), which the workflows install, or
 // MSVC's C++ build tools on Windows.
@@ -95,19 +102,25 @@ namespace ConsumerSmokeTest
     internal sealed partial class Smoke(string repoRoot, string? givenFeed, string? only, bool alone)
     {
         /// <summary>The consumers, in the order they run.</summary>
-        internal static readonly string[] Consumers = ["core", "layered", "host", "aot", "walkthrough", "net11"];
+        internal static readonly string[] Consumers = ["core", "layered", "host", "aot", "walkthrough", "net11", "aot11", "floors"];
 
-        /// <summary>The consumers Metalama compiles and no Native AOT publish is part of: what --sdk-alone runs.</summary>
+        /// <summary>The consumers Metalama compiles, with no Native AOT publish and no restore that must fail: what --sdk-alone runs.</summary>
         internal static readonly string[] Woven = ["layered", "host", "walkthrough", "net11"];
 
-        /// <summary>The target of every consumer but net11.</summary>
+        /// <summary>The target every package has an asset for, and every consumer's but those named for the other.</summary>
         private const string LowFramework = "net10.0";
 
-        /// <summary>The last version on Metalama 2026.1, as nuget.org has it: the control of --sdk-alone.</summary>
-        private const string ControlVersion = "2.3.1";
+        /// <summary>The target the EF Core and ASP.NET Core packages have a second asset for, on the 11 line of each.</summary>
+        private const string HighFramework = "net11.0";
+
+        /// <summary>
+        /// The last version before 2.4.0, as nuget.org has it: on Metalama 2026.1, which is the control of --sdk-alone,
+        /// and with one asset per package, which is the line `floors` stays on.
+        /// </summary>
+        private const string PublishedVersion = "2.3.1";
 
         private readonly DirectoryInfo _created = Directory.CreateTempSubdirectory("consumer-smoke-test-");
-        private DirectoryInfo? _control;
+        private DirectoryInfo? _published;
         private string Work => _created.FullName;
         private string _sdk = "";
         private List<string> _runtimes = [];
@@ -141,7 +154,7 @@ namespace ConsumerSmokeTest
             }
             finally
             {
-                foreach (var directory in (DirectoryInfo?[])[_created, _control])
+                foreach (var directory in (DirectoryInfo?[])[_created, _published])
                 {
                     try { directory?.Delete(recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
                 }
@@ -250,9 +263,11 @@ namespace ConsumerSmokeTest
             if (Selected("core")) Core();
             if (Selected("layered") || only == "host") Layered();
             if (Selected("host")) Host();
-            if (Selected("aot")) Aot();
+            if (Selected("aot")) Aot("aot", LowFramework);
             if (Selected("walkthrough")) Walkthrough();
             if (Selected("net11")) Net11();
+            if (Selected("aot11")) Aot("aot11", HighFramework);
+            if (Selected("floors")) Floors();
         }
 
         private bool Selected(string consumer) => only is null ? !alone || Woven.Contains(consumer) : only == consumer;
@@ -292,23 +307,11 @@ namespace ConsumerSmokeTest
         // it exists for. Created as a consumer creates it, outside the work directory: its packages are nuget.org's.
         private void Control()
         {
-            Console.WriteLine($"==> sdk-alone: the control, a web project on the published {ControlVersion} packages (Metalama 2026.1)");
-            _control = Directory.CreateTempSubdirectory("consumer-smoke-test-control-");
-            File.WriteAllText(Path.Combine(_control.FullName, "nuget.config"), """
-                <?xml version="1.0" encoding="utf-8"?>
-                <configuration>
-                  <packageSources>
-                    <clear />
-                    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
-                  </packageSources>
-                </configuration>
-
-                """);
-            File.Copy(Path.Combine(repoRoot, "global.json"), Path.Combine(_control.FullName, "global.json"));
-            _cwd = Path.Combine(_control.FullName, "web");
+            Console.WriteLine($"==> sdk-alone: the control, a web project on the published {PublishedVersion} packages (Metalama 2026.1)");
+            _cwd = Path.Combine(Published(), "web");
             Directory.CreateDirectory(_cwd);
             Run("dotnet", "new", "web", "--no-restore", "--output", ".");
-            Run("dotnet", "add", "package", "CodoMetis.TypeKit.Generators", "--version", ControlVersion);
+            Run("dotnet", "add", "package", "CodoMetis.TypeKit.Generators", "--version", PublishedVersion);
 
             var (code, output) = Exec("dotnet", ["build"]);
             Save("control.build", output);
@@ -320,6 +323,26 @@ namespace ConsumerSmokeTest
             }
             AssertContains("error LAMA0625: Analyzer 'Microsoft.CodeAnalysis.Razor.Compiler.dll'", "control.build", "the control fails with LAMA0625 for the SDK's Razor compiler");
             AssertContains($"Installed SDKs found: {_sdk}.", "control.build", $"and Metalama's search found SDK {_sdk} and no other");
+        }
+
+        // Where a consumer of the published packages is created: a directory of its own, outside the work directory,
+        // whose configuration maps this repository's ids to the local feed. Here they come from nuget.org.
+        private string Published()
+        {
+            if (_published is not null) return _published.FullName;
+            _published = Directory.CreateTempSubdirectory("consumer-smoke-test-published-");
+            File.WriteAllText(Path.Combine(_published.FullName, "nuget.config"), """
+                <?xml version="1.0" encoding="utf-8"?>
+                <configuration>
+                  <packageSources>
+                    <clear />
+                    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+                  </packageSources>
+                </configuration>
+
+                """);
+            File.Copy(Path.Combine(repoRoot, "global.json"), Path.Combine(_published.FullName, "global.json"));
+            return _published.FullName;
         }
 
         // The shared frameworks a project is started on: every one on the first, a web project on both.
@@ -515,16 +538,16 @@ namespace ConsumerSmokeTest
         // folded into one line per assembly. EF Core's own warnings (its DbContext constructor requires
         // dynamic code) name neither and are EF's to fix.
 
-        private void Aot()
+        private void Aot(string consumer, string framework)
         {
-            Console.WriteLine("==> aot: the packages published with Native AOT");
+            Console.WriteLine($"==> {consumer}: the packages published with Native AOT, on {framework}");
             if (!OperatingSystem.IsWindows() && OnPath("clang") is null)
             {
                 Console.WriteLine("FAILED: Native AOT needs clang on PATH (and zlib on Linux)");
                 throw new Stop();
             }
 
-            NewProject("classlib", "aot/Domain", "CodoMetis.TypeKit.Generators");
+            NewProject(framework, "classlib", $"{consumer}/Domain", ["CodoMetis.TypeKit.Generators"]);
             Run("dotnet", "add", "package", "NodaTime", "--version", CentralVersion("NodaTime"));
             Write("Shop.cs", "aot/Domain/Shop.cs");
 
@@ -536,20 +559,21 @@ namespace ConsumerSmokeTest
             // on every value object, so a GetInterfaces() lookup passes here as well (measured). Before the
             // attribute existed it found nothing, and the OpenAPI assertions below failed. That lookup is kept
             // out by the analyzers, whose IL2070 fails the packages' build, and by AGENTS.md.
-            File.WriteAllText(Path.Combine(Work, "aot.warnings"), "");
-            File.WriteAllText(Path.Combine(Work, "aot.out"), "");
+            File.WriteAllText(Path.Combine(Work, $"{consumer}.warnings"), "");
+            File.WriteAllText(Path.Combine(Work, $"{consumer}.out"), "");
 
             // JSON and OpenAPI.
-            AotProject("web", "aot/Web", "CodoMetis.TypeKit.AspNetCore");
-            Run("dotnet", "add", "package", "Microsoft.AspNetCore.OpenApi", "--version", CentralVersion("Microsoft.AspNetCore.OpenApi"));
+            AotProject(framework, "web", $"{consumer}/Web", "CodoMetis.TypeKit.AspNetCore");
+            Run("dotnet", "add", "package", "Microsoft.AspNetCore.OpenApi", "--version", VersionOn(framework, "Microsoft.AspNetCore.OpenApi"));
             Write("Program.cs", "aot/Web/Program.cs");
-            ListPackages("aot.packages");
-            AotPublishAndRun("Web");
+            ListPackages($"{consumer}.packages");
+            AotPublishAndRun(consumer, "Web");
+            Save($"{consumer}.assets", File.ReadAllText(Path.Combine(_cwd, "obj", "project.assets.json")));
 
             // EF Core: a compiled model and precompiled queries, generated before publishing, which is how EF
             // runs under Native AOT at all. The id query maps its value-object parameter at run time.
-            AotProject("console", "aot/Data", "CodoMetis.TypeKit.EntityFrameworkCore");
-            var ef = CentralVersion("Microsoft.EntityFrameworkCore.Relational");
+            AotProject(framework, "console", $"{consumer}/Data", "CodoMetis.TypeKit.EntityFrameworkCore");
+            var ef = VersionOn(framework, "Microsoft.EntityFrameworkCore.Relational");
             Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Sqlite", "--version", ef);
             Run("dotnet", "add", "package", "Microsoft.EntityFrameworkCore.Design", "--version", ef);
             Write("Program.cs", "aot/Data/Program.cs");
@@ -557,17 +581,30 @@ namespace ConsumerSmokeTest
             // resolver cache in the user's profile, which keeps a row per version with the path of the tool's dll
             // and never replaces one: this run's package cache is deleted with it, so on the next run `dotnet ef`
             // read a row that named a file long gone, and failed with "Run dotnet tool restore" (issue 297).
-            var tools = Path.Combine(Work, "aot", "tools");
+            var tools = Path.Combine(Work, consumer, "tools");
             Run("dotnet", "tool", "install", "dotnet-ef", "--version", ef, "--tool-path", tools);
             Run(Path.Combine(tools, OperatingSystem.IsWindows() ? "dotnet-ef.exe" : "dotnet-ef"), "dbcontext", "optimize", "--precompile-queries", "--nativeaot");
-            ListPackages("aot.data.packages");
-            AotPublishAndRun("Data");
-            Print("aot.out");
+            ListPackages($"{consumer}.data.packages");
+            AotPublishAndRun(consumer, "Data");
+            Save($"{consumer}.data.assets", File.ReadAllText(Path.Combine(_cwd, "obj", "project.assets.json")));
+            Print($"{consumer}.out");
 
-            Console.WriteLine("==> aot: asserting");
-            AssertVersions("aot.packages");
-            AssertVersions("aot.data.packages");
-            var warnings = Read("aot.warnings");
+            Console.WriteLine($"==> {consumer}: asserting");
+            AssertVersions($"{consumer}.packages");
+            AssertVersions($"{consumer}.data.packages");
+            // Which target was published: the asset the restore chose (a key in the assets file, as in net11), and
+            // the runtime each native binary says it is.
+            var other = framework == LowFramework ? HighFramework : LowFramework;
+            var runtime = framework["net".Length..].Split('.')[0];
+            foreach (var (assets, satellite, binary) in ((string, string, string)[])[
+                         ($"{consumer}.assets", "CodoMetis.TypeKit.AspNetCore", "web"),
+                         ($"{consumer}.data.assets", "CodoMetis.TypeKit.EntityFrameworkCore", "data")])
+            {
+                AssertContains($"\"lib/{framework}/{satellite}.dll\": {{", assets, $"the restore chose the {framework} asset of {satellite}");
+                AssertNotContains($"\"lib/{other}/{satellite}.dll\": {{", assets, $"and not the {other} one");
+                AssertContains($"runtime-{binary}={runtime}\n", $"{consumer}.out", $"and the native binary is .NET {runtime}");
+            }
+            var warnings = Read($"{consumer}.warnings");
             if (warnings.Length > 0)
             {
                 Console.WriteLine("  FAIL: trim or AOT warnings from the packages or the woven code");
@@ -579,61 +616,61 @@ namespace ConsumerSmokeTest
                 Console.WriteLine("  ok: no trim or AOT warning names a package or a woven value object");
             }
             AssertContains("""json={"Id":"0199aaaa-bbbb-7ccc-8ddd-eeeeeeeeeeee","Code":"ABC","Name":"n","Quantity":3,"Amount":1.5,"Link":"https://x.test/a","Weekday":5,"ByQuantity":{"7":1},"ByDay":{"Monday":2}}""",
-                           "aot.out", "every JSON strategy writes through a context that lists no wrapped type");
-            AssertContains("json-roundtrip=True", "aot.out", "and reads back what it wrote");
-            AssertContains("json-refused=THREW JsonException: Code refused the JSON value (NotUpperCase)", "aot.out", "the generated JSON converter applies Create");
-            AssertContains("json-number-handling=\"2.5\"", "aot.out", "the options' number handling applies to a wrapped number");
-            AssertContains("stored=abc", "aot.out", "StoredJsonConverterFactory reads without the rules");
-            AssertContains("""decimal-string="7.8" True string""", "aot.out", "a decimal converter reaches a value object through a context that lists no decimal, and describes it");
-            AssertContains("""decimal-factory="7.8" string {"Price":"7.8"} string string""", "aot.out", "a factory in the options and one a property names are asked for the converter they make, and the stored-JSON factory keeps the generated description");
-            AssertContains("openapi-decimal=\"string\" \"decimal\"", "aot.out", "the document describes a value object over a decimal as the described converter writes it");
-            AssertContains("option-refused=THREW NotSupportedException: Option<Int32> is not a wire type", "aot.out", "Option refuses JSON with its own message");
-            AssertContains("arithmetic=7.0 42 OverflowException", "aot.out", "the operators a value object declares are the wrapped type's, through generic code and in a checked context");
-            AssertContains("parse=42 Monday https://p.test/ 2026-09-27", "aot.out", "the generated Parse, including through a TypeConverter");
-            AssertContains("parse-after-lookup=True 2026-09-27T12:00:00Z", "aot.out", "and after TypeDescriptor described the wrapped type unregistered");
-            AssertContains("tryparse-refused=False", "aot.out", "the generated TryParse applies Create");
-            AssertContains("openapi=200", "aot.out", "the OpenAPI document is generated");
-            AssertContains("""openapi-component={"type":"string","format":"uuid"}""", "aot.out", "OrderId is a uuid component");
-            AssertContains("""openapi-parameter={"type":"string","format":"uuid"}""", "aot.out", "the route parameter is a uuid");
-            AssertContains("""openapi-items={"$ref":"#/components/schemas/Quantity"}""", "aot.out", "a list of value objects keeps its items");
-            AssertContains("""openapi-set={"enum":["Open","Shipped"],"type":"string"}""", "aot.out", "a closed set is a string enum of its members' names");
-            AssertContains("bound=200", "aot.out", "a route parameter binds through the generated TryParse");
-            AssertContains("result-success=\"ABC\"", "aot.out", "ToHttpResult answers a success with its value");
-            AssertContains("result-fault=422 application/problem+json NotUpperCase", "aot.out", "and a fault as problem details with its mapped status");
-            AssertContains("result-responses=200,400,422", "aot.out", "the document lists the value and each mapped status");
-            AssertContains("fault-kind=404 NotFound The account does not exist. ACC-NotFound", "aot.out", "a fault set is answered by its kind, its description the detail, the host's extension from the fault feature");
-            AssertContains("fault-strict=422 EmailTaken - ACC-EmailTaken", "aot.out", "an endpoint's status replaces the kind's");
-            AssertContains("fault-detail=409 EmailTaken In use since 3 May. ACC-EmailTaken", "aot.out", "a Fault's detail reaches the problem");
-            AssertContains("fault-rule=409 Billing.Rule.Reserved", "aot.out", "a nested enum's rule is named after its nesting chain under Native AOT");
-            AssertContains("fault-rule-set=409 OrderStatus.Shipped", "aot.out", "a closed set's rule is its qualified name");
-            AssertContains("fault-created=201 /accounts/a1", "aot.out", "the endpoint's own success, with its Location");
-            AssertContains("fault-responses=200,404,422", "aot.out", "the document lists the endpoint's status in place of the kind's");
-            AssertContains("composed-shared=422 NotUpperCase - ACC-NotUpperCase", "aot.out", "a fault of the second type is answered as its type is mapped");
-            AssertContains("composed-own=409 EmailTaken In use since 3 May. ACC-EmailTaken", "aot.out", "and one of the first, with its detail");
-            AssertContains("composed-responses=204,400,409,422", "aot.out", "the document lists both types' statuses, ascending, without the member the route leaves out");
-            AssertContains("malformed=400", "aot.out", "a malformed route parameter is a 400");
-            AssertContains("patch=Value(ABC) Null", "aot.out", "a Patch<T> reads a value object and a null through the context under Native AOT");
-            AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", "aot.out", "a closed set writes its name through the context, as a value and as a dictionary key");
-            AssertContains("set-json-read=True 2", "aot.out", "and reads the members themselves back");
-            AssertContains("patch-refused=400", "aot.out", "a value object a patch wraps still refuses");
-            AssertContains("""openapi-patch={"type":["null","string"],"description":"A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."} required=none""", "aot.out", "a patch property is its wrapped type's schema, inlined and nullable, and not required");
-            AssertContains("ef-insert=1", "aot.out", "EF Core writes value objects through the compiled model");
-            AssertContains("ef-value=2", "aot.out", ".Value translates in a precompiled query");
-            AssertContains("ef-arithmetic=6 4", "aot.out", "a generated operator translates in a precompiled query, with another operand and between two value objects");
-            AssertContains("ef-parameter=ABC", "aot.out", "a value-object parameter is mapped at run time");
-            AssertContains("ef-stored=lower", "aot.out", "a stored value the rules refuse is read without them");
-            AssertContains("ef-identity=1,2", "aot.out", "a key over an integer is generated by the database");
-            AssertContains("""ef-set-stored=Shipped {"Quantity":3,"Status":"Open"}""", "aot.out", "a closed set is its name in a column and in a JSON column, through the compiled model");
-            AssertContains("ef-set-parameter=Shipped", "aot.out", "a closed-set parameter is mapped at run time");
-            AssertContains("ef-json-column=Open 3", "aot.out", "a JSON column reads a closed set and a value object back in a precompiled query");
-            AssertContains("ef-first-or-none=THREW InvalidOperationException: Query wasn't precompiled", "aot.out", "a query helper is not precompiled, as the docs say: the base package's FirstOrNone on a query");
-            AssertContains("ef-first-or-none-async=THREW InvalidOperationException: Query wasn't precompiled", "aot.out", "and the EF satellite's FirstOrNoneAsync");
-            AssertContains("ef-first-or-none-written=True", "aot.out", "the docs' workaround, the operators written at the call site, runs");
+                           $"{consumer}.out", "every JSON strategy writes through a context that lists no wrapped type");
+            AssertContains("json-roundtrip=True", $"{consumer}.out", "and reads back what it wrote");
+            AssertContains("json-refused=THREW JsonException: Code refused the JSON value (NotUpperCase)", $"{consumer}.out", "the generated JSON converter applies Create");
+            AssertContains("json-number-handling=\"2.5\"", $"{consumer}.out", "the options' number handling applies to a wrapped number");
+            AssertContains("stored=abc", $"{consumer}.out", "StoredJsonConverterFactory reads without the rules");
+            AssertContains("""decimal-string="7.8" True string""", $"{consumer}.out", "a decimal converter reaches a value object through a context that lists no decimal, and describes it");
+            AssertContains("""decimal-factory="7.8" string {"Price":"7.8"} string string""", $"{consumer}.out", "a factory in the options and one a property names are asked for the converter they make, and the stored-JSON factory keeps the generated description");
+            AssertContains("openapi-decimal=\"string\" \"decimal\"", $"{consumer}.out", "the document describes a value object over a decimal as the described converter writes it");
+            AssertContains("option-refused=THREW NotSupportedException: Option<Int32> is not a wire type", $"{consumer}.out", "Option refuses JSON with its own message");
+            AssertContains("arithmetic=7.0 42 OverflowException", $"{consumer}.out", "the operators a value object declares are the wrapped type's, through generic code and in a checked context");
+            AssertContains("parse=42 Monday https://p.test/ 2026-09-27", $"{consumer}.out", "the generated Parse, including through a TypeConverter");
+            AssertContains("parse-after-lookup=True 2026-09-27T12:00:00Z", $"{consumer}.out", "and after TypeDescriptor described the wrapped type unregistered");
+            AssertContains("tryparse-refused=False", $"{consumer}.out", "the generated TryParse applies Create");
+            AssertContains("openapi=200", $"{consumer}.out", "the OpenAPI document is generated");
+            AssertContains("""openapi-component={"type":"string","format":"uuid"}""", $"{consumer}.out", "OrderId is a uuid component");
+            AssertContains("""openapi-parameter={"type":"string","format":"uuid"}""", $"{consumer}.out", "the route parameter is a uuid");
+            AssertContains("""openapi-items={"$ref":"#/components/schemas/Quantity"}""", $"{consumer}.out", "a list of value objects keeps its items");
+            AssertContains("""openapi-set={"enum":["Open","Shipped"],"type":"string"}""", $"{consumer}.out", "a closed set is a string enum of its members' names");
+            AssertContains("bound=200", $"{consumer}.out", "a route parameter binds through the generated TryParse");
+            AssertContains("result-success=\"ABC\"", $"{consumer}.out", "ToHttpResult answers a success with its value");
+            AssertContains("result-fault=422 application/problem+json NotUpperCase", $"{consumer}.out", "and a fault as problem details with its mapped status");
+            AssertContains("result-responses=200,400,422", $"{consumer}.out", "the document lists the value and each mapped status");
+            AssertContains("fault-kind=404 NotFound The account does not exist. ACC-NotFound", $"{consumer}.out", "a fault set is answered by its kind, its description the detail, the host's extension from the fault feature");
+            AssertContains("fault-strict=422 EmailTaken - ACC-EmailTaken", $"{consumer}.out", "an endpoint's status replaces the kind's");
+            AssertContains("fault-detail=409 EmailTaken In use since 3 May. ACC-EmailTaken", $"{consumer}.out", "a Fault's detail reaches the problem");
+            AssertContains("fault-rule=409 Billing.Rule.Reserved", $"{consumer}.out", "a nested enum's rule is named after its nesting chain under Native AOT");
+            AssertContains("fault-rule-set=409 OrderStatus.Shipped", $"{consumer}.out", "a closed set's rule is its qualified name");
+            AssertContains("fault-created=201 /accounts/a1", $"{consumer}.out", "the endpoint's own success, with its Location");
+            AssertContains("fault-responses=200,404,422", $"{consumer}.out", "the document lists the endpoint's status in place of the kind's");
+            AssertContains("composed-shared=422 NotUpperCase - ACC-NotUpperCase", $"{consumer}.out", "a fault of the second type is answered as its type is mapped");
+            AssertContains("composed-own=409 EmailTaken In use since 3 May. ACC-EmailTaken", $"{consumer}.out", "and one of the first, with its detail");
+            AssertContains("composed-responses=204,400,409,422", $"{consumer}.out", "the document lists both types' statuses, ascending, without the member the route leaves out");
+            AssertContains("malformed=400", $"{consumer}.out", "a malformed route parameter is a 400");
+            AssertContains("patch=Value(ABC) Null", $"{consumer}.out", "a Patch<T> reads a value object and a null through the context under Native AOT");
+            AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", $"{consumer}.out", "a closed set writes its name through the context, as a value and as a dictionary key");
+            AssertContains("set-json-read=True 2", $"{consumer}.out", "and reads the members themselves back");
+            AssertContains("patch-refused=400", $"{consumer}.out", "a value object a patch wraps still refuses");
+            AssertContains("""openapi-patch={"type":["null","string"],"description":"A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."} required=none""", $"{consumer}.out", "a patch property is its wrapped type's schema, inlined and nullable, and not required");
+            AssertContains("ef-insert=1", $"{consumer}.out", "EF Core writes value objects through the compiled model");
+            AssertContains("ef-value=2", $"{consumer}.out", ".Value translates in a precompiled query");
+            AssertContains("ef-arithmetic=6 4", $"{consumer}.out", "a generated operator translates in a precompiled query, with another operand and between two value objects");
+            AssertContains("ef-parameter=ABC", $"{consumer}.out", "a value-object parameter is mapped at run time");
+            AssertContains("ef-stored=lower", $"{consumer}.out", "a stored value the rules refuse is read without them");
+            AssertContains("ef-identity=1,2", $"{consumer}.out", "a key over an integer is generated by the database");
+            AssertContains("""ef-set-stored=Shipped {"Quantity":3,"Status":"Open"}""", $"{consumer}.out", "a closed set is its name in a column and in a JSON column, through the compiled model");
+            AssertContains("ef-set-parameter=Shipped", $"{consumer}.out", "a closed-set parameter is mapped at run time");
+            AssertContains("ef-json-column=Open 3", $"{consumer}.out", "a JSON column reads a closed set and a value object back in a precompiled query");
+            AssertContains("ef-first-or-none=THREW InvalidOperationException: Query wasn't precompiled", $"{consumer}.out", "a query helper is not precompiled, as the docs say: the base package's FirstOrNone on a query");
+            AssertContains("ef-first-or-none-async=THREW InvalidOperationException: Query wasn't precompiled", $"{consumer}.out", "and the EF satellite's FirstOrNoneAsync");
+            AssertContains("ef-first-or-none-written=True", $"{consumer}.out", "the docs' workaround, the operators written at the call site, runs");
         }
 
-        private void AotProject(string template, string path, params string[] packages)
+        private void AotProject(string framework, string template, string path, params string[] packages)
         {
-            NewProject(template, path, packages);
+            NewProject(framework, template, path, packages);
             Run("dotnet", "add", "reference", "../Domain/Domain.csproj");
             // PublishAot, the interceptors EF's precompiled queries are, and itemised package warnings.
             var project = Path.Combine(_cwd, $"{Path.GetFileName(path)}.csproj");
@@ -644,14 +681,14 @@ namespace ConsumerSmokeTest
         }
 
         // Publishes, keeps the warnings that name a package or a woven value object, runs the native binary.
-        private void AotPublishAndRun(string name)
+        private void AotPublishAndRun(string consumer, string name)
         {
-            var output = Path.Combine(Work, "aot", $"{name}.out");
+            var output = Path.Combine(Work, consumer, $"{name}.out");
             var publish = Run("dotnet", "publish", "-c", "Release", "-o", output);
-            Save($"aot.{name}.publish", publish);
+            Save($"{consumer}.{name}.publish", publish);
             var warnings = SplitLines(publish).Where(line => IlWarning().IsMatch(line) && PackageOrWoven().IsMatch(line))
                                              .Distinct(StringComparer.Ordinal).Order(StringComparer.Ordinal);
-            File.AppendAllLines(Path.Combine(Work, "aot.warnings"), warnings);
+            File.AppendAllLines(Path.Combine(Work, $"{consumer}.warnings"), warnings);
 
             var native = Path.Combine(output, OperatingSystem.IsWindows() ? $"{name}.exe" : name);
             var executable = File.Exists(native) && (OperatingSystem.IsWindows() || File.GetUnixFileMode(native).HasFlag(UnixFileMode.UserExecute));
@@ -664,7 +701,7 @@ namespace ConsumerSmokeTest
                 Console.WriteLine($"  FAIL: {name} was not published as a native executable");
                 _failed = true;
             }
-            File.AppendAllText(Path.Combine(Work, "aot.out"), Run(native) + "\n");
+            File.AppendAllText(Path.Combine(Work, $"{consumer}.out"), Run(native) + "\n");
         }
 
         // ── walkthrough: the orders service of docs/walkthrough.md ─────────────────────────────────────
@@ -789,6 +826,121 @@ namespace ConsumerSmokeTest
             }
         }
 
+        // ── floors: a net11.0 application that holds the 10 line of EF Core and OpenAPI ────────────────
+        //
+        // On net11.0 the satellites require the 11 line of what they integrate with (decision 120, its first rule),
+        // and the changelog's "Changed" says who that reaches and both ways out. This is the application it reaches:
+        // the host of `net11`, with the references it had on 2.3.x. Each step is one sentence of the changelog, so a
+        // step that stops holding means the sentence is wrong, and the sentence is what gets corrected.
+        //
+        // What it found when it was written (2026-11-29, NuGet of SDK 11.0.100): NU1605 is the answer for a package
+        // the project references itself, Microsoft.AspNetCore.OpenApi, Microsoft.EntityFrameworkCore or its
+        // Relational package. A project that references only Microsoft's provider for EF Core 10 gets no error at
+        // all: the provider's own dependency is a floor with no ceiling, so EF Core 11 is restored under it, the
+        // build passes, and the first use of the provider throws MissingMethodException. That is the step between.
+        //
+        // The paths of NU1605 are read, not its sentence: NuGet translates the sentence.
+
+        private void Floors()
+        {
+            const string framework = HighFramework;
+            const string efCore = "Microsoft.EntityFrameworkCore", relational = "Microsoft.EntityFrameworkCore.Relational";
+            const string provider = "Microsoft.EntityFrameworkCore.Sqlite", openApi = "Microsoft.AspNetCore.OpenApi";
+            var lowEf = CentralVersion(relational);
+            var lowOpenApi = CentralVersion(openApi);
+            var highEf = CentralVersion(relational, framework);
+            var highOpenApi = CentralVersion(openApi, framework);
+
+            Console.WriteLine($"==> floors: Domain references CodoMetis.TypeKit.Generators, on {framework}");
+            NewProject(framework, "classlib", "floors/Domain", ["CodoMetis.TypeKit.Generators"]);
+            Write("Shop.cs", "layered/Domain/Shop.cs");
+
+            Console.WriteLine($"==> floors: Host has the satellites, and holds EF Core {lowEf} and OpenAPI {lowOpenApi} as it did on {PublishedVersion}");
+            NewProject(framework, "web", "floors/Host", ["CodoMetis.TypeKit.EntityFrameworkCore", "CodoMetis.TypeKit.AspNetCore"]);
+            Run("dotnet", "add", "reference", "../Domain/Domain.csproj");
+            Write("Program.cs", "host/Program.cs");
+
+            Reference((provider, lowEf), (openApi, lowOpenApi));
+            Save("floors.held.restore", Lines(RunFailing("dotnet", "restore"), "NU1"));
+            Console.WriteLine("  the provider and OpenAPI held:");
+            AssertDowngrade("floors.held.restore", openApi, $"Host -> CodoMetis.TypeKit.AspNetCore {_version} -> {openApi} (>= {highOpenApi})", lowOpenApi);
+            AssertNotContains(efCore, "floors.held.restore", "and the restore says nothing of EF Core, which the project references through its provider only");
+
+            // One at a time: with both, NuGet reports the nearer one and never walks to the other.
+            Reference((openApi, highOpenApi));
+            foreach (var (id, requiring) in ((string Id, string Requiring)[])[
+                         (relational, $"Host -> CodoMetis.TypeKit.EntityFrameworkCore {_version} -> {relational} (>= {highEf})"),
+                         (efCore, $"Host -> CodoMetis.TypeKit.EntityFrameworkCore {_version} -> {relational} {highEf} -> {efCore} (>= {highEf}")])
+            {
+                Reference((efCore, null), (relational, null), (id, lowEf));
+                Save("floors.direct.restore", Lines(RunFailing("dotnet", "restore"), "NU1"));
+                Console.WriteLine($"  {id} referenced by the project itself:");
+                AssertDowngrade("floors.direct.restore", id, requiring, lowEf);
+            }
+
+            // The step between: nothing fails until the application runs.
+            Reference((efCore, null), (relational, null));
+            Run("dotnet", "build");
+            ListPackages("floors.mixed.packages");
+            var (code, crashed) = Exec("dotnet", ["run", "--no-build", "--no-launch-profile"]);
+            Save("floors.mixed.out", crashed);
+            Console.WriteLine($"  the provider alone on {lowEf}:");
+            AssertMatches($@"> {Regex.Escape(provider)} +{Regex.Escape(lowEf)} ", "floors.mixed.packages", $"the project restores and builds with its provider on {lowEf}");
+            AssertMatches($@"> {Regex.Escape(relational)} +{Regex.Escape(highEf)} ", "floors.mixed.packages", $"over EF Core {highEf}, which the satellite brought");
+            AssertContains("malformed=400", "floors.mixed.out", "the application starts, and answers until it reaches EF Core");
+            AssertContains("System.MissingMethodException: Method not found: 'Void Microsoft.EntityFrameworkCore.", "floors.mixed.out", $"where the {lowEf} provider calls a member EF Core {highEf} no longer has");
+            AssertNotContains("found=", "floors.mixed.out", "and no query ran");
+            if (code == 0)
+            {
+                Console.WriteLine("  FAIL: the application exited with 0");
+                _failed = true;
+            }
+
+            Console.WriteLine($"==> floors: the first way out, the references raised to EF Core {highEf} and OpenAPI {highOpenApi}");
+            Reference((provider, highEf), (openApi, highOpenApi));
+            BuildAndRun("floors.raised");
+            AssertRanAsHost("floors.raised");
+            foreach (var satellite in (string[])["CodoMetis.TypeKit.AspNetCore", "CodoMetis.TypeKit.EntityFrameworkCore"])
+                AssertContains($"\"lib/{framework}/{satellite}.dll\": {{", "floors.raised.assets", $"on the {framework} asset of {satellite}");
+
+            // The second way out, on the packages nuget.org has. The generators stay in the domain project
+            // (PrivateAssets), as the changelog's "Fixed" tells a 2.3.x web project on SDK 11: Metalama 2026.1 does
+            // not compile the host, so this builds whatever SDKs are installed beside SDK 11.
+            Console.WriteLine($"==> floors: the second way out, the published {PublishedVersion} packages with EF Core {lowEf} and OpenAPI {lowOpenApi}, on {framework}");
+            NewProjectIn(Path.Combine(Published(), "floors", "Domain"), framework, "classlib");
+            Write("Shop.cs", "layered/Domain/Shop.cs");
+            Reference(("CodoMetis.TypeKit.Generators", PublishedVersion));
+            var domain = Path.Combine(_cwd, "Domain.csproj");
+            File.WriteAllText(domain, File.ReadAllText(domain).Replace($"Version=\"{PublishedVersion}\" />", $"Version=\"{PublishedVersion}\" PrivateAssets=\"all\" />", StringComparison.Ordinal));
+            NewProjectIn(Path.Combine(Published(), "floors", "Host"), framework, "web");
+            Reference(("CodoMetis.TypeKit.EntityFrameworkCore", PublishedVersion), ("CodoMetis.TypeKit.AspNetCore", PublishedVersion), (provider, lowEf), (openApi, lowOpenApi));
+            Run("dotnet", "add", "reference", "../Domain/Domain.csproj");
+            Write("Program.cs", "host/Program.cs");
+            BuildAndRun("floors.stayed");
+            AssertRanAsHost("floors.stayed");
+            foreach (var satellite in (string[])["CodoMetis.TypeKit.AspNetCore", "CodoMetis.TypeKit.EntityFrameworkCore"])
+                AssertMatches($@"> {Regex.Escape(satellite)} +{Regex.Escape(PublishedVersion)} ", "floors.stayed.packages", $"on {satellite} {PublishedVersion}");
+            AssertMatches($@"> {Regex.Escape(relational)} +{Regex.Escape(lowEf)} ", "floors.stayed.packages", $"over EF Core {lowEf}");
+            AssertMatches($@"> {Regex.Escape(openApi)} +{Regex.Escape(lowOpenApi)} ", "floors.stayed.packages", $"and OpenAPI {lowOpenApi}");
+        }
+
+        // NU1605 for one package: the path that requires the higher version, and the project's own lower reference.
+        private void AssertDowngrade(string file, string id, string requiring, string held)
+        {
+            AssertContains("error NU1605", file, "the restore fails with NU1605");
+            AssertContains(requiring, file, $"for {id}, which the satellite requires at the higher version");
+            AssertContains($"Host -> {id} (>= {held})", file, $"and the project references at {held}");
+        }
+
+        // What `host` prints, on whatever versions the project has.
+        private void AssertRanAsHost(string consumer)
+        {
+            AssertContains("""openapi-component={"type":"string","format":"uuid"}""", $"{consumer}.out", "OrderId is a uuid component in the document");
+            AssertContains("bound=200", $"{consumer}.out", "a route parameter binds through the generated TryParse");
+            AssertContains("\"o\".\"Code\" LIKE", $"{consumer}.out", ".Value in a query translates to the bare column");
+            AssertContains("found=ABC:2", $"{consumer}.out", "value objects round-trip through the database");
+        }
+
         // Builds and runs the project in the current directory, and keeps the build's output, the package graph,
         // the assets file and what the run printed, each under the consumer's name.
         private void BuildAndRun(string consumer)
@@ -840,7 +992,14 @@ namespace ConsumerSmokeTest
         // target is what a consumer there does. The first restore is `dotnet add package`'s, on that target.
         private void NewProject(string framework, string template, string path, string[] packages)
         {
-            _cwd = Path.Combine(Work, path.Replace('/', Path.DirectorySeparatorChar));
+            NewProjectIn(Path.Combine(Work, path.Replace('/', Path.DirectorySeparatorChar)), framework, template);
+            foreach (var package in packages) Run("dotnet", "add", "package", package, "--version", _version);
+        }
+
+        // The same in any directory, with no package: what `floors` writes its references into by hand.
+        private void NewProjectIn(string directory, string framework, string template)
+        {
+            _cwd = directory;
             Directory.CreateDirectory(_cwd);
             Run("dotnet", "new", template, "--no-restore", "--output", ".");
             Delete("Class1.cs");
@@ -854,8 +1013,23 @@ namespace ConsumerSmokeTest
                 throw new Stop();
             }
             File.WriteAllText(project, TargetFrameworkElement().Replace(created, $"<TargetFramework>{framework}</TargetFramework>"));
+        }
 
-            foreach (var package in packages) Run("dotnet", "add", "package", package, "--version", _version);
+        // Writes the project's package references into its file: each id once, at this version, or gone for a null
+        // one. `dotnet add package` restores first and writes nothing when the restore fails, so it cannot make the
+        // project whose restore is the subject.
+        private void Reference(params (string Id, string? Version)[] packages)
+        {
+            var project = Path.Combine(_cwd, $"{Path.GetFileName(_cwd)}.csproj");
+            var text = File.ReadAllText(project);
+            foreach (var (id, version) in packages)
+            {
+                text = Regex.Replace(text, $@"[ \t]*<PackageReference Include=""{Regex.Escape(id)}""[^>]*/>\r?\n", "");
+                if (version is null) continue;
+                var closing = text.LastIndexOf("</Project>", StringComparison.Ordinal);
+                text = text.Insert(closing, $"  <ItemGroup>\n    <PackageReference Include=\"{id}\" Version=\"{version}\" />\n  </ItemGroup>\n");
+            }
+            File.WriteAllText(project, text);
         }
 
         private void ListPackages(string file) => Save(file, Run("dotnet", "list", "package", "--include-transitive"));
@@ -873,6 +1047,9 @@ namespace ConsumerSmokeTest
             Console.WriteLine($"FAILED: no central version for {id}{(framework is null ? "" : $" on {framework}")} in Directory.Packages.props");
             throw new Stop();
         }
+
+        // The version a consumer on that target installs: the target's own where its group raises it.
+        private string VersionOn(string framework, string id) => CentralVersion(id, framework == LowFramework ? null : framework);
 
         // Quiet while it works, but never silent when it does not: swallowing this output once hid an
         // NU1101 behind a bare "exit code 1" in a sibling repository's CI.
