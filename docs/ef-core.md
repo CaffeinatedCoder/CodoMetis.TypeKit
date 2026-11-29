@@ -130,11 +130,15 @@ A composite key of value objects is `HasKey(x => new { x.Order, x.Line })`, as f
 
 - **A key over `char` is always yours to assign**, on every provider, since none generates one. A
   default `'\0'` is stored as it is, so assign a meaningful character.
-- **Under Native AOT, a key over `ulong` needs `ValueGeneratedNever()` on SQL Server and PostgreSQL.**
+- **On EF Core 10 under Native AOT, a key over `ulong` needs `ValueGeneratedNever()` on SQL Server and PostgreSQL.**
   Their column is a `decimal`, and in a compiled model made with `--nativeaot`, adding the entity with
   the key's default value throws `OverflowException` at `Add`. The same goes for a key you configure
   with `ValueObjectConverter` yourself. Configure `ValueGeneratedNever()` and assign the key.
-  Otherwise it gets a temporary value, as a plain `ulong` key does.
+  Otherwise it gets a temporary value, as a plain `ulong` key does. On EF Core 11 it gets one in
+  those two cases as well.
+- **On EF Core 11, a key over `ulong` with SQL Server's HiLo needs one more line.** HiLo isn't chosen
+  until you clear the generator factory TypeKit sets on the key. The
+  [package README](../src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys) has the line.
 - **Inheritance hierarchies.** The root of a TPH or TPT hierarchy is generated too. Under TPC, as for
   an `int` key, it's generated only where the provider has a sequence for the hierarchy (PostgreSQL,
   SQL Server), not on SQLite.
@@ -273,7 +277,8 @@ types makes a round trip through a real PostgreSQL and a real SQL Server.
 
 - **A struct value object is stored as it is, or a class one fails the model.** The provider has no
   relational type mapping. EF's in-memory provider does that, so use SQLite.
-- **NU1605 on restore.** You reference an EF Core package below 10.0.12 directly. Raise it.
+- **NU1605 on restore.** You reference an EF Core package directly, below 10.0.12 on .NET 10 or below
+  11.0.0 on .NET 11. Raise it.
 - **A convention doesn't reach a value object.** It was configured by the underlying type. Configure
   it by the value object's type.
 - **Every migration repeats an `AlterColumn` on SQLite.** An integer key is missing

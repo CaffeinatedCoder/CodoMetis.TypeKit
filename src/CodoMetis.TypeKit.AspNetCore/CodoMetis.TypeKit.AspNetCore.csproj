@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <!-- Both lines: net10.0 on Microsoft.AspNetCore.OpenApi 10, net11.0 on 11 (decision 120). The singular property comes from Directory.Build.props. -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
 
     <!-- Works at run time against the CodoMetis.TypeKit interfaces; never references .Generators. -->
     <PropertyGroup>

@@ -20,6 +20,9 @@ section is the GitHub release's notes.
 
 ### Changed
 
+- Generators: the package requires Metalama 2027.0, a preview until Metalama releases it (`2027.0.9-preview`), where 2.3.x requires 2026.1.30. So 2.4.0 is a preview until then, and isn't for production. A project that references `Metalama.Framework` 2026.1 itself fails to restore with NU1605: raise that reference, or stay on 2.3.x.
+- EF Core: the package has a `net11.0` asset that requires `Microsoft.EntityFrameworkCore.Relational` 11.0.0, where `net10.0` still requires 10.0.12. A `net11.0` project that references EF Core 10 itself fails to restore with NU1605: raise that reference, or stay on 2.3.x with EF Core 10. On EF Core 11, SQL Server's HiLo isn't chosen for a key over `ulong` until you clear the generator factory on it ([Keys](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys)).
+- ASP.NET Core: the package has a `net11.0` asset that requires `Microsoft.AspNetCore.OpenApi` 11.0.0, where `net10.0` still requires 10.0.12. A `net11.0` project that references the 10 line itself fails to restore with NU1605: raise that reference, or stay on 2.3.x with the 10 line.
 - Packages: the public surface is checked against 2.3.1's, so nothing 2.3.1 ships is removed or changed in 2.4.0.
 - Analyzers: CMTK0005 now also warns at `CollectionsMarshal.SetCount(ids, count)` on a `List<OrderId>`, which makes room for `count` items without putting one there, as `new OrderId[count]` does; a constant count of zero isn't reported. In a build that treats warnings as errors, that can report code that built before ([CMTK0005](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005)).
 
@@ -27,6 +30,9 @@ section is the GitHub release's notes.
 
 ### Fixed
 
+- EF Core: on EF Core 11 the package threw `MissingMethodException` for the first value object EF mapped, because EF Core 11 removed a constructor it called. The `net11.0` asset is built against EF Core 11, and there a default key over `ulong` gets its temporary value in a `--nativeaot` compiled model and with `ValueObjectConverter` named by hand too ([#285](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/285)).
+- ASP.NET Core: with `Microsoft.AspNetCore.OpenApi` 11 the OpenAPI document answered 500, a `MissingMethodException` from the fault responses, because `Microsoft.OpenApi` 3 changed the type of a response's content. The `net11.0` asset is built against it ([#286](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/286)).
+- EF Core: a value object over a `Guid` or a `string` that is declared generated and is no key, `ValueGeneratedOnUpdate()` or `ValueGeneratedOnAdd()` on a column a trigger fills, is no longer given a Guid at insert. It is left as the plain property is: EF generates a value only for a key ([#288](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/288)).
 - Generators: an overload that differs from a generated member only by a nullable value type, such as a base record's `TryFrom(int?)` over an `int` or a closed set's `Parse(string, bool?)`, a base record's method named as a generated property, such as `MinValue()`, and an overload of a private entry point are kept beside the generated member, where the build failed with CMTK1011 ([Write your own members](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/src/CodoMetis.TypeKit.Generators/README.md#write-your-own-members)).
 - EF Core: a query that uses an arithmetic or bitwise operator a value object declares by hand, `&&` and `||` included, throws, naming the value object, where the database ran its own arithmetic and skipped the operator; a query filter fails when the model is built ([Queries](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#queries)).
 

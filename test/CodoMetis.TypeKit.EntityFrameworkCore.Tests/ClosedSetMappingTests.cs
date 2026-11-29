@@ -13,7 +13,7 @@ public sealed class ClosedSetMappingTests : IDisposable
 
     public void Dispose() => _connection.Dispose();
 
-    private DbContextOptions<SetDb> Options => new DbContextOptionsBuilder<SetDb>().UseSqlite(_connection).UseTypeKit().Options;
+    private DbContextOptions<SetDb> Options => TestOptions.For<SetDb>().UseSqlite(_connection).UseTypeKit().Options;
 
     [Fact]
     public void A_closed_set_property_is_a_text_column_of_the_member_s_name()
@@ -112,7 +112,7 @@ public sealed class ClosedSetMappingTests : IDisposable
     [InlineData(nameof(FacetRow.Tier), "character varying(7)")]
     public void A_configured_column_facet_of_a_closed_set_is_kept_on_PostgreSQL(string property, string storeType)
     {
-        using var db = new FacetDb(new DbContextOptionsBuilder<FacetDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        using var db = new FacetDb(TestOptions.For<FacetDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
         var column = db.Model.FindEntityType(typeof(FacetRow))!.FindProperty(property)!;
 
         column.GetRelationalTypeMapping().StoreType.ShouldBe(storeType);

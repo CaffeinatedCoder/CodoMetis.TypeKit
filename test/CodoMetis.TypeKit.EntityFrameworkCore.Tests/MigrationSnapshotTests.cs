@@ -37,7 +37,7 @@ public sealed class MigrationSnapshotTests : IDisposable
     [Fact]
     public void On_PostgreSQL_integer_keys_match_their_snapshot_as_they_are()
     {
-        using var db = new PostgreSqlKeysDb(new DbContextOptionsBuilder<PostgreSqlKeysDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
+        using var db = new PostgreSqlKeysDb(TestOptions.For<PostgreSqlKeysDb>().UseNpgsql("Host=localhost;Database=none").UseTypeKit().Options);
 
         Snapshots.DifferencesFromItsSnapshot(db).ShouldBeEmpty();
     }
@@ -46,7 +46,7 @@ public sealed class MigrationSnapshotTests : IDisposable
     [Fact]
     public void On_SQLite_integer_keys_with_UseAutoincrement_match_their_snapshot()
     {
-        using var db = new SqliteAutoincrementKeysDb(new DbContextOptionsBuilder<SqliteAutoincrementKeysDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new SqliteAutoincrementKeysDb(TestOptions.For<SqliteAutoincrementKeysDb>().UseSqlite(_connection).UseTypeKit().Options);
 
         Snapshots.DifferencesFromItsSnapshot(db).ShouldBeEmpty();
         foreach (var key in db.Model.GetEntityTypes().Select(entity => entity.FindPrimaryKey()!.Properties.Single()))
@@ -61,7 +61,7 @@ public sealed class MigrationSnapshotTests : IDisposable
     [Fact]
     public void On_SQLite_integer_keys_without_UseAutoincrement_differ_from_their_snapshot()
     {
-        using var db = new SqliteKeysDb(new DbContextOptionsBuilder<SqliteKeysDb>().UseSqlite(_connection).UseTypeKit().Options);
+        using var db = new SqliteKeysDb(TestOptions.For<SqliteKeysDb>().UseSqlite(_connection).UseTypeKit().Options);
 
         Snapshots.DifferencesFromItsSnapshot(db).ShouldBe(
             ["AlterColumn Parcels.Id", "AlterColumn Shipments.Id"], ignoreOrder: true,

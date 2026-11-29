@@ -135,7 +135,7 @@ public sealed class FacetDb(DbContextOptions<FacetDb> options, Type value, Facet
     /// <summary>On Npgsql without a server, as <see cref="TestDb.NpgsqlWithoutServer"/>: the model and the script never open the connection.</summary>
     public static FacetDb Create(Type value, Facet facet, FacetSite site, bool typeKit)
     {
-        var builder = new DbContextOptionsBuilder<FacetDb>().ReplaceService<IModelCacheKeyFactory, FacetModelCacheKey>().UseNpgsql("Host=localhost;Database=none");
+        var builder = TestOptions.For<FacetDb>().ReplaceService<IModelCacheKeyFactory, FacetModelCacheKey>().UseNpgsql("Host=localhost;Database=none");
         if (typeKit) builder = builder.UseTypeKit();
 
         return new FacetDb(builder.Options, value, facet, site);

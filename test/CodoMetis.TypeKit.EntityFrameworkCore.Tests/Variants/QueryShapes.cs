@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Linq.Expressions;
+using System.Reflection;
 using System.Runtime.CompilerServices;
 using CodoMetis.TypeKit.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -782,21 +783,18 @@ public sealed class QueryDb(DbContextOptions<QueryDb> options, QueryModel model)
     }
 
     public static QueryDb Create(QueryModel model, Microsoft.Data.Sqlite.SqliteConnection connection) =>
-        Create(model, new DbContextOptionsBuilder<QueryDb>().UseSqlite(connection));
+        Create(model, TestOptions.For<QueryDb>().UseSqlite(connection));
 
     /// <summary>For SQL text only: <c>ToQueryString</c> translates without opening the connection.</summary>
     public static QueryDb OnPostgreSql(QueryModel model) =>
-        Create(model, new DbContextOptionsBuilder<QueryDb>().UseNpgsql("Host=localhost;Database=none"));
+        Create(model, TestOptions.For<QueryDb>().UseNpgsql("Host=localhost;Database=none"));
 
-    /// <summary>
-    /// On SQL Server, at EF's default compatibility level or at <paramref name="compatibilityLevel"/>. The suite's
-    /// models need more than the twenty internal service providers EF warns about, all in one process.
-    /// </summary>
+    /// <summary>On SQL Server, at EF's default compatibility level or at <paramref name="compatibilityLevel"/>.</summary>
     public static QueryDb OnSqlServer(QueryModel model, string connectionString, int? compatibilityLevel = null) =>
-        Create(model, new DbContextOptionsBuilder<QueryDb>().UseSqlServer(connectionString, sql =>
+        Create(model, TestOptions.For<QueryDb>().UseSqlServer(connectionString, sql =>
         {
             if (compatibilityLevel is { } level) sql.UseCompatibilityLevel(level);
-        }).ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning)));
+        }));
 
     private static QueryDb Create(QueryModel model, DbContextOptionsBuilder<QueryDb> provider)
     {
@@ -819,8 +817,16 @@ public static class PrefixedText
     public static Type ConverterType(WrappedKind kind) => typeof(PrefixedTextConverter<,>).MakeGenericType(kind.ValueObject, kind.Wrapped);
 
     public static ValueConverter Converter(WrappedKind kind) =>
-        (ValueConverter)Activator.CreateInstance(typeof(ValueConverter<,>).MakeGenericType(kind.ValueObject, typeof(string)),
-                                                 Expressions(kind.ValueObject, kind.Wrapped, out var fromProvider), fromProvider, null)!;
+        (ValueConverter)typeof(PrefixedText).GetMethod(nameof(Typed), BindingFlags.NonPublic | BindingFlags.Static)!
+                                            .MakeGenericMethod(kind.ValueObject)
+                                            .Invoke(null, [Expressions(kind.ValueObject, kind.Wrapped, out var fromProvider), fromProvider])!;
+
+    /// <summary>
+    /// The compiler picks the constructor: by reflection, a <see langword="null"/> for the mapping hints is ambiguous
+    /// between the constructors of EF Core 11's <see cref="ValueConverter{TModel,TProvider}"/>.
+    /// </summary>
+    private static ValueConverter Typed<TValueObject>(LambdaExpression toProvider, LambdaExpression fromProvider) =>
+        new ValueConverter<TValueObject, string>((Expression<Func<TValueObject, string>>)toProvider, (Expression<Func<string, TValueObject>>)fromProvider);
 
     internal static LambdaExpression Expressions(Type valueObject, Type wrapped, out LambdaExpression fromProvider)
     {

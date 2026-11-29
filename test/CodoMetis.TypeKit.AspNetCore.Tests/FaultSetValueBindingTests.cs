@@ -24,13 +24,18 @@ public sealed class FaultSetValueBindingTests
     /// <summary>
     /// What a 400 says is ASP.NET's, as for a value over an enum fault (the AspNetCore README's Binding
     /// section): a minimal API writes no detail, MVC's query binding quotes the value in its own sentence,
-    /// and MVC's body reading passes the converter's message on, which names the member. A fault set's
-    /// description, a sentence for a client, is in none of them.
+    /// and MVC's body reading passes the converter's message on, which names the member, as a minimal API's
+    /// does on ASP.NET Core 11. A fault set's description, a sentence for a client, is in none of them.
     /// </summary>
     [Theory]
     [InlineData("GET", "/minimal/route/" + Refused, null, false, false)]
     [InlineData("GET", "/minimal/query?sku=" + Refused, null, false, false)]
+#if NET11_0_OR_GREATER
+    // ASP.NET Core 11 passes the converter's message on from a minimal API's body too, as MVC does (KB-062).
+    [InlineData("POST", "/minimal/body", $$"""{"sku":"{{Refused}}"}""", true, false)]
+#else
     [InlineData("POST", "/minimal/body", $$"""{"sku":"{{Refused}}"}""", false, false)]
+#endif
     [InlineData("GET", "/mvc/query?sku=" + Refused, null, false, true)]
     [InlineData("POST", "/mvc/body", $$"""{"sku":"{{Refused}}"}""", true, false)]
     public async Task A_value_its_fault_set_refuses_is_a_400_that_says_what_ASP_NET_says_for_an_enum_fault(

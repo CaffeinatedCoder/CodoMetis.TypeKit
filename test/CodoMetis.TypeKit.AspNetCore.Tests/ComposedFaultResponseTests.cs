@@ -175,7 +175,12 @@ public sealed class ComposedFaultResponseTests
 
         var document = await DocumentAsync(withTypeKit);
         document["paths"]!["/plain"]!["get"]!.ToJsonString().ShouldBe((await DocumentAsync(without))["paths"]!["/plain"]!["get"]!.ToJsonString());
+#if NET11_0_OR_GREATER
+        // ASP.NET Core 11 writes an operation's statuses ascending itself (KB-061), so only the comparison above tells.
+        Statuses(document, "/plain", "get").ShouldBe(["200", "202", "404", "409"], "ascending, which is ASP.NET Core 11's order");
+#else
         Statuses(document, "/plain", "get").ShouldBe(["200", "409", "404", "202"], "as declared, which is ASP.NET's order");
+#endif
         Statuses(document, "/declared/{id}", "get").ShouldBe(["200", "404", "409", "412"], "the control: the other operation is sorted");
     }
 

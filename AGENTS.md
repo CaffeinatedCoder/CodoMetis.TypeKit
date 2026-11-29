@@ -21,7 +21,7 @@ This file is the canonical agent guide. There is no CLAUDE.md, on purpose.
 ## Stack
 .NET 10 and 11 (SDK 11) · C# 14 · Metalama 2027.0, a preview until it is stable (compile-time generation;
 [decision 130](design/adr/0130-2-4-0-is-published-as-previews-on-the-current-metalama-2027-preview.md)) · Roslyn
-analyzers (netstandard2.0) · EF Core 10 and 11 · Microsoft.AspNetCore.OpenApi 10
+analyzers (netstandard2.0) · EF Core 10 and 11 · Microsoft.AspNetCore.OpenApi 10 and 11
 
 ## Packages
 | Package | Role |

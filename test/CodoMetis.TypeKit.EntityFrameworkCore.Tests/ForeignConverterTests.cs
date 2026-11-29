@@ -89,7 +89,7 @@ public sealed class ForeignConverterTests : IDisposable
         using var design = Seeded(ForeignConversion.Lambda);
         var compiled = DesignTime.CompiledModel(design);
         using var db = new ForeignConvertersDb(
-            new DbContextOptionsBuilder<ForeignConvertersDb>().UseSqlite(_connection).UseTypeKit().UseModel(compiled).Options, ForeignConversion.Lambda);
+            TestOptions.For<ForeignConvertersDb>().UseSqlite(_connection).UseTypeKit().UseModel(compiled).Options, ForeignConversion.Lambda);
 
         db.Model.ShouldBeSameAs(compiled);
         db.Coded.Count(c => c.Label.Value == "abc").ShouldBe(1);
@@ -103,7 +103,7 @@ public sealed class ForeignConverterTests : IDisposable
     private ForeignConvertersDb Seeded(ForeignConversion conversion)
     {
         _connection.Open();
-        var db = new ForeignConvertersDb(new DbContextOptionsBuilder<ForeignConvertersDb>().UseSqlite(_connection).UseTypeKit()
+        var db = new ForeignConvertersDb(TestOptions.For<ForeignConvertersDb>().UseSqlite(_connection).UseTypeKit()
                                                                                   .ReplaceService<IModelCacheKeyFactory, ModelPerConversion>()
                                                                                   .Options, conversion);
         db.Database.EnsureCreated();

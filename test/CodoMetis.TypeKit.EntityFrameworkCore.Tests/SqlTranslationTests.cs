@@ -64,8 +64,14 @@ public sealed class SqlTranslationTests
     /// collection's element mapping, and the query failed to translate. Such a column is converted.
     /// </summary>
     [Fact]
+#if NET11_0_OR_GREATER
+    // EF Core 11 leaves out a cast that changes nothing, here the element's to text, which it is already.
+    public void Value_on_the_element_of_a_primitive_collection_is_converted() =>
+        Sql(o => o.Tags.Any(t => t.Value == "x")).ShouldContain("FROM unnest(o.\"Tags\") AS t(value)\n    WHERE t.value = 'x')");
+#else
     public void Value_on_the_element_of_a_primitive_collection_is_converted() =>
         Sql(o => o.Tags.Any(t => t.Value == "x")).ShouldContain("FROM unnest(o.\"Tags\") AS t(value)\n    WHERE t.value::text = 'x')");
+#endif
 
     /// <summary>Only a value object's <c>Value</c> is translated; <c>Nullable&lt;int&gt;.Value</c> stays EF's.</summary>
     [Fact]

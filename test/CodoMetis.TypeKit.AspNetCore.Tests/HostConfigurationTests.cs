@@ -237,17 +237,22 @@ public sealed class HostConfigurationTests
     }
 
     /// <summary>
-    /// What the README's "Binding" says of a minimal API refusing a body: an empty 400 with
+    /// What the README's "Binding" says of a minimal API refusing a body. On ASP.NET Core 10: an empty 400 with
     /// <c>AddProblemDetails()</c> too, a generic problem only with <c>UseStatusCodePages()</c>, and the
-    /// input in neither (spikes/ValidationFaults). A value object inside a <see cref="Patch{T}"/> refuses alike, as
-    /// the merge-patches page says.
+    /// input in neither (spikes/ValidationFaults). On ASP.NET Core 11: a validation problem with the converter's
+    /// message, as MVC writes, and the input not in it. A value object inside a <see cref="Patch{T}"/> refuses alike,
+    /// as the merge-patches page says.
     /// </summary>
     [Theory]
     [InlineData(false, "/codes")]
     [InlineData(true, "/codes")]
     [InlineData(false, "/patches")]
     [InlineData(true, "/patches")]
+#if NET11_0_OR_GREATER
+    public async Task On_ASP_NET_Core_11_a_minimal_API_answers_a_refused_body_with_a_validation_problem(bool statusCodePages, string path)
+#else
     public async Task A_minimal_API_answers_a_refused_body_with_a_bare_400(bool statusCodePages, string path)
+#endif
     {
         var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Production });
         builder.WebHost.UseTestServer();
@@ -265,6 +270,17 @@ public sealed class HostConfigurationTests
         var body = await response.Content.ReadAsStringAsync(TestContext.Current.CancellationToken);
 
         response.StatusCode.ShouldBe(HttpStatusCode.BadRequest);
+#if NET11_0_OR_GREATER
+        // With AddProblemDetails(), ASP.NET Core 11 answers a body it could not read as MVC does, with or without
+        // UseStatusCodePages(): a validation problem that passes the converter's message on under the property's path
+        // (KB-062). The message names the value object and the rule, and the input is in neither.
+        var validation = JsonNode.Parse(body)!.AsObject();
+        validation["title"]!.GetValue<string>().ShouldBe("One or more validation errors occurred.");
+        var said = validation["errors"]!["$.code"]!.AsArray().Single()!.GetValue<string>();
+        said.ShouldContain(nameof(ProbeCode));
+        said.ShouldContain(nameof(ProbeCodeFault.NotUpperCase));
+        body.ShouldNotContain("lower");
+#else
         if (!statusCodePages)
         {
             body.ShouldBeEmpty();
@@ -276,6 +292,7 @@ public sealed class HostConfigurationTests
         problem.ContainsKey("errors").ShouldBeFalse();
         body.ShouldNotContain("lower");
         body.ShouldNotContain(nameof(ProbeCodeFault.NotUpperCase));
+#endif
     }
 
     private sealed record CodeHolder(ProbeCode Code);

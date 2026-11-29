@@ -535,11 +535,22 @@ public sealed class DescribedSchemaTests
         ["a description in the options"] = (options => options.Converters.Add(new JsonSchemaDescriptions().Describe<ProbeAmount>(JsonSchemaDescription.Of(new JsonObject { ["type"] = "number", ["minimum"] = 0 }))), "\"100\""),
         ["a stored-JSON factory"] = (options => options.Converters.Add(new StoredJsonConverterFactory()), "true"),
         ["a resolver's described converter"] = (options => options.TypeInfoResolverChain.Insert(0, new CentsResolver()), "7.8"),
+#if NET11_0_OR_GREATER
+        // On ASP.NET Core 11 the options' converter writes a decimal in a host with AddOpenApi(), the plain one and the
+        // value object's alike: its OpenAPI JSON context comes first in the chain and answers for decimal, where on
+        // ASP.NET Core 10 it leaves decimal to the resolver after it (KB-063). So the string is written, and a number is not.
+        ["a resolver's decimal converter over the options'"] = (options =>
+        {
+            options.Converters.Add(new DecimalStringJsonConverter());
+            options.TypeInfoResolverChain.Insert(0, new ResolverOf<decimal>(new DecimalNumberJsonConverter()));
+        }, "7.8"),
+#else
         ["a resolver's decimal converter over the options'"] = (options =>
         {
             options.Converters.Add(new DecimalStringJsonConverter());
             options.TypeInfoResolverChain.Insert(0, new ResolverOf<decimal>(new DecimalNumberJsonConverter()));
         }, "\"7.8\""),
+#endif
     };
 
     /// <summary>A resolver that puts one converter in charge of one type, before the rest of the chain and the options' converters.</summary>

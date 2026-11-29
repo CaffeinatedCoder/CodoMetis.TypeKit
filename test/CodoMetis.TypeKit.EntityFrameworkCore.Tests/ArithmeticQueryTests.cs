@@ -256,7 +256,7 @@ public sealed class ArithmeticQueryTests : IDisposable
     private async Task<ArithmeticQueries.PricedDb> Seeded()
     {
         _connection.Open();
-        var db = new ArithmeticQueries.PricedDb(new DbContextOptionsBuilder<ArithmeticQueries.PricedDb>().UseSqlite(_connection).UseTypeKit().Options);
+        var db = new ArithmeticQueries.PricedDb(TestOptions.For<ArithmeticQueries.PricedDb>().UseSqlite(_connection).UseTypeKit().Options);
         await ArithmeticQueries.Seed(db);
         return db;
     }
@@ -271,7 +271,7 @@ public sealed class ArithmeticQueryFilterTests : IDisposable
     public async Task Named_query_filters_with_an_operator_answer_as_memory()
     {
         _connection.Open();
-        await using var db = new FilteredDb(new DbContextOptionsBuilder<FilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
+        await using var db = new FilteredDb(TestOptions.For<FilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
         await ArithmeticQueries.Seed(db);
 
         var memory = ArithmeticQueries.Rows().Items.Where(p => p.Price * 2m > ProbeMoney.From(5m) && p.Tax / p.Price < 0.3m).Select(p => p.Id);
@@ -283,7 +283,7 @@ public sealed class ArithmeticQueryFilterTests : IDisposable
     public async Task An_anonymous_query_filter_with_an_operator_answers_as_memory()
     {
         _connection.Open();
-        await using var db = new AnonymousFilteredDb(new DbContextOptionsBuilder<AnonymousFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
+        await using var db = new AnonymousFilteredDb(TestOptions.For<AnonymousFilteredDb>().UseSqlite(_connection).UseTypeKit().Options);
         await ArithmeticQueries.Seed(db);
 
         var memory = ArithmeticQueries.Rows().Items.Where(p => p.Optional * 2m > ProbeMoney.From(4m)).Select(p => p.Id);
@@ -339,7 +339,7 @@ public sealed class PostgreSqlArithmeticQueryTests(PostgreSqlArithmeticQueryTest
             await _container.StartAsync();
 
             var connectionString = new NpgsqlConnectionStringBuilder(_container.GetConnectionString()) { Database = "typekit_arithmetic" }.ConnectionString;
-            _options = new DbContextOptionsBuilder<ArithmeticQueries.PricedDb>().UseNpgsql(connectionString).UseTypeKit().Options;
+            _options = TestOptions.For<ArithmeticQueries.PricedDb>().UseNpgsql(connectionString).UseTypeKit().Options;
 
             await using var db = Create();
             await ArithmeticQueries.Seed(db);
@@ -368,9 +368,7 @@ public sealed class SqlServerArithmeticQueryTests(SqlServer server)
 
     private async Task<ArithmeticQueries.PricedDb> CreateAsync()
     {
-        var options = new DbContextOptionsBuilder<ArithmeticQueries.PricedDb>().UseSqlServer(await server.DatabaseAsync("typekit_arithmetic")).UseTypeKit()
-                                                                              .ConfigureWarnings(warnings => warnings.Ignore(CoreEventId.ManyServiceProvidersCreatedWarning))
-                                                                              .Options;
+        var options = TestOptions.For<ArithmeticQueries.PricedDb>().UseSqlServer(await server.DatabaseAsync("typekit_arithmetic")).UseTypeKit().Options;
         var db = new ArithmeticQueries.PricedDb(options);
 
         await Seeding.WaitAsync(TestContext.Current.CancellationToken);
@@ -410,7 +408,7 @@ public sealed class ForeignConvertedArithmeticTests : IDisposable
     public async Task An_operator_over_a_column_another_converter_stores_is_not_translated()
     {
         _connection.Open();
-        await using var db = new ForeignDb(new DbContextOptionsBuilder<ForeignDb>().UseSqlite(_connection).UseTypeKit().Options);
+        await using var db = new ForeignDb(TestOptions.For<ForeignDb>().UseSqlite(_connection).UseTypeKit().Options);
         await ArithmeticQueries.Seed(db);
 
         foreach (var query in new Func<object>[]
@@ -435,7 +433,7 @@ public sealed class ForeignConvertedArithmeticTests : IDisposable
     public async Task Computed_in_memory_an_operator_over_an_optional_one_answers_null_as_memory_does()
     {
         _connection.Open();
-        await using var db = new ForeignDb(new DbContextOptionsBuilder<ForeignDb>().UseSqlite(_connection).UseTypeKit().Options);
+        await using var db = new ForeignDb(TestOptions.For<ForeignDb>().UseSqlite(_connection).UseTypeKit().Options);
         await ArithmeticQueries.Seed(db);
         var items = ArithmeticQueries.Rows().Items.AsQueryable();
 

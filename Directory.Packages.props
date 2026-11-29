@@ -73,6 +73,24 @@
         -->
     <PackageVersion Include="System.Security.Cryptography.Pkcs" Version="9.0.21" />
   </ItemGroup>
+  <!--
+      The net11.0 assets and test runs (decision 120): the satellites require the 11 line of what they integrate
+      with, and their tests run on it. A higher floor on one target is named in the changelog's "Changed".
+    -->
+  <ItemGroup Condition="'$(TargetFramework)' == 'net11.0'">
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Relational" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.AspNetCore.OpenApi" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.AspNetCore.TestHost" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Sqlite" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.Design" Version="11.0.0" />
+    <PackageVersion Update="Npgsql.EntityFrameworkCore.PostgreSQL" Version="11.0.0" />
+    <PackageVersion Update="Microsoft.EntityFrameworkCore.SqlServer" Version="11.0.0" />
+    <!-- Test-only on this target: Microsoft.EntityFrameworkCore.Design 11.0.0 requires Roslyn 5.9.0 exactly (NU1107 beside 5.0.0). The analyzers are netstandard2.0 and keep their floor. -->
+    <PackageVersion Update="Microsoft.CodeAnalysis.CSharp" Version="5.9.0" />
+    <PackageVersion Update="Microsoft.CodeAnalysis.CSharp.Workspaces" Version="5.9.0" />
+    <!-- Test-only: SQL Server's provider 11.0.0 asks for 10.0.13 or later, and the 9.0.21 pin above would be a downgrade (NU1605). -->
+    <PackageVersion Update="System.Security.Cryptography.Pkcs" Version="10.0.13" />
+  </ItemGroup>
   <!-- Benchmarks only (benchmarks/), never a shipping or test dependency. -->
   <ItemGroup>
     <PackageVersion Include="BenchmarkDotNet" Version="0.15.8" />

@@ -3,6 +3,7 @@ using System.Linq.Expressions;
 using System.Reflection;
 using CodoMetis.TypeKit.CompilerServices;
 using CodoMetis.TypeKit.ValueObjects;
+using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.Metadata;
 using Microsoft.EntityFrameworkCore.Query;
 using Microsoft.EntityFrameworkCore.ValueGeneration;
@@ -63,6 +64,9 @@ internal abstract class ValueObjectMapping
     /// </remarks>
     public abstract bool StoresTheWrappedValue(ValueConverter converter, ValueConverter? wrappedConverter);
 
+    /// <summary>The generator the provider gives a key of the wrapped type generated on add (<see cref="WrappedTypeValueGenerator.ProviderGenerator{T}"/>).</summary>
+    public abstract ValueGenerator WrappedTypeGenerator(DbContext context);
+
     public RelationalTypeMapping ComposeOnto(RelationalTypeMapping wrapped) =>
         (RelationalTypeMapping)wrapped.WithComposedConverter(Converter, jsonValueReaderWriter: ReaderWriterOver(wrapped.JsonValueReaderWriter));
 
@@ -70,13 +74,24 @@ internal abstract class ValueObjectMapping
         where TValueObject : IValueObject<TValueObject, T>, IValueObjectMaterializer<TValueObject, T>
         where T : notnull
     {
+#if NET11_0_OR_GREATER
+        public Of() =>
+            Converter = new ValueConverter<TValueObject, T>(
+                ValueObjectConverter<TValueObject, T>.ToProvider,
+                ValueObjectConverter<TValueObject, T>.FromProvider);
+#else
         public Of() =>
             Converter = new ValueConverter<TValueObject, T>(
                 ValueObjectConverter<TValueObject, T>.ToProvider,
                 ValueObjectConverter<TValueObject, T>.FromProvider,
                 IsTemporaryNumber ? new ConverterMappingHints(valueGeneratorFactory: TemporaryNumber) : null);
+#endif
 
         public override ValueConverter Converter { get; }
+
+        public override ValueGenerator WrappedTypeGenerator(DbContext context) => WrappedTypeValueGenerator.ProviderGenerator<T>(context);
+
+#if !NET11_0_OR_GREATER
 
         /// <summary>
         /// The types EF gives a generated property a temporary number of (<c>RelationalValueGeneratorSelector.FindForType</c>
@@ -99,6 +114,7 @@ internal abstract class ValueObjectMapping
             property.GetTypeMapping().Converter?.ProviderClrType == typeof(T)
                 ? new WrappedTypeValueGenerator(Converter, new TemporaryNumberValueGeneratorFactory().Create(property, entityType))
                 : new WrappedTypeValueGenerator(Converter, WrappedTypeValueGenerator.ProviderGenerator<T>);
+#endif
 
         private static readonly MethodInfo ProviderValue = ((MethodCallExpression)ValueObjectConverter<TValueObject, T>.ToProvider.Body).Method;
 

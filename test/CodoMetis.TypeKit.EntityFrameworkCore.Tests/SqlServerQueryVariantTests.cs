@@ -79,12 +79,16 @@ public sealed class SqlServerQueryVariantTests(SqlServer server)
     {
         Answer Rows(params string[] rows) => new(rows, null, null);
 
-        QueryShapes.All().Select(@case => Known(@case, Rows("0"), Rows("1"))).OfType<string>().Distinct().ShouldBe([TextCollation, GuidOrder, TimeUnderADay], ignoreOrder: true);
+        QueryShapes.All().Select(@case => Known(@case, Rows("0"), Rows("1"))).OfType<string>().Distinct().ShouldBe([TextCollation, GuidOrder, TimeUnderADay, NullOrderedFirst], ignoreOrder: true);
         var decimals = QueryShapes.All().Where(@case => @case.Kind == WrappedKinds.Decimal).ToList();
         decimals.Any(@case => Known(@case, Rows("10.00"), Rows("10")) == DecimalScale).ShouldBeTrue("a decimal read back at another scale");
         decimals.All(@case => Known(@case, Rows("10.01"), Rows("10")) is null).ShouldBeTrue("a decimal read back as another number is no difference of scale");
         var refused = new Answer(null, null, new InvalidOperationException("Operand data type bit is invalid for max operator."));
         QueryShapes.All().Where(@case => @case.Kind == WrappedKinds.Boolean).Any(@case => Known(@case, refused, Rows("1")) == BitAggregate).ShouldBeTrue("a refused MAX of a bit");
+        QueryShapes.All().Any(@case => Known(@case, Rows("7", "7"), Rows("7", "<null>")) == NullLeftOut).ShouldBeTrue("a Greatest or Least over a row without a value");
+        QueryShapes.All().All(@case => Known(@case, Rows("7", "<null>"), Rows("7", "7")) != NullLeftOut).ShouldBeTrue("a value SQL Server lost is no NULL left out");
+        QueryShapes.All().Where(@case => Known(@case, Rows("#2"), Rows("#3")) == NullOrderedFirst)
+                   .ShouldAllBe(@case => @case.Op == Op.MinBy && @case.Site == Site.Nullable, "only a MinBy over a row without a value, of a kind SQLite does not order");
     }
 
     private const string TextCollation = "KB-048: SQL Server compares and orders text by the database's collation, case-insensitive by default";
@@ -97,6 +101,10 @@ public sealed class SqlServerQueryVariantTests(SqlServer server)
 
     private const string BitAggregate = "KB-052: SQL Server takes neither MAX nor MIN of a bit";
 
+    private const string NullLeftOut = "KB-064: SQL Server's GREATEST and LEAST leave a NULL argument out, so a row without a value answers the other argument";
+
+    private const string NullOrderedFirst = "KB-065: SQL Server orders NULL before every value, so the first row by a nullable value is the one without it";
+
     /// <summary>
     /// The differences from memory that are SQL Server's own, each pinned in design/knowledge with a test of plain
     /// EF Core there (<c>test/CodoMetis.TypeKit.Facts</c>); null for any other.
@@ -107,10 +115,21 @@ public sealed class SqlServerQueryVariantTests(SqlServer server)
         if ((wrapped == typeof(string) || wrapped == typeof(char)) && @case.Orders && answer.Refusal is null) return TextCollation;
         if (wrapped == typeof(Guid) && @case.Orders && answer.Refusal is null) return GuidOrder;
         if (wrapped == typeof(decimal) && answer.Rows is { } rows && memory.Rows is { } expected && rows.Length == expected.Length
-         && rows.Zip(expected).All(pair => pair.First == pair.Second || decimal.TryParse(pair.First, CultureInfo.InvariantCulture, out var read) && read == decimal.Parse(pair.Second, CultureInfo.InvariantCulture)))
+         && rows.Zip(expected).All(pair => pair.First == pair.Second || decimal.TryParse(pair.First, CultureInfo.InvariantCulture, out var read) && decimal.TryParse(pair.Second, CultureInfo.InvariantCulture, out var written) && read == written))
             return DecimalScale;
         if (wrapped == typeof(TimeSpan) && (answer.Refusal is DbUpdateException || @case.Site is Site.JsonProperty or Site.CollectionElement)) return TimeUnderADay;
         if (wrapped == typeof(bool) && answer.Refusal?.Message.Contains("Operand data type bit is invalid", StringComparison.Ordinal) == true) return BitAggregate;
+
+        // What EF Core 11 translates and EF Core 10 refused, so that only there the answers meet memory's: a row
+        // without a value, which memory answers with none.
+        if (@case.Site == Site.Nullable && answer.Rows is { } answered && memory.Rows is { } remembered && answered.Length == remembered.Length)
+        {
+            var fewerNulls = answered.Count(row => row == "<null>") < remembered.Count(row => row == "<null>");
+            if (@case.Op is Op.Greatest or Op.Least && fewerNulls) return NullLeftOut;
+            // SQLite orders NULL first too and seconds SQL Server for the other kinds; these two it does not order.
+            if (@case.Op is Op.MinBy && (wrapped == typeof(ulong) || wrapped == typeof(DateTimeOffset)) && !answered.SequenceEqual(remembered)) return NullOrderedFirst;
+        }
+
         return null;
     }
 

@@ -1,4 +1,9 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <!-- Both lines: net10.0 on EF Core 10, net11.0 on EF Core 11 (decision 120). The singular property comes from Directory.Build.props. -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
 
     <!--
       The EF satellite against value objects the real generators wove: the probes, and the model's own

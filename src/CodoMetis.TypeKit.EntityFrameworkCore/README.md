@@ -1,7 +1,7 @@
 # CodoMetis.TypeKit.EntityFrameworkCore
 
 Use [CodoMetis.TypeKit](https://www.nuget.org/packages/CodoMetis.TypeKit) value objects in EF Core
-10 with one line of setup. Every value object is stored in a plain column of its underlying type,
+10 or 11 with one line of setup. Every value object is stored in a plain column of its underlying type,
 with nothing to register per type, and `.Value` works in a LINQ query the way it does in memory.
 
 ```bash
@@ -13,9 +13,10 @@ This page is the reference for the package. For a walk through a whole model, re
 
 **Good to know**
 
-- **It needs EF Core 10.0.12 or later.** A project that references `Microsoft.EntityFrameworkCore`
-  or `Microsoft.EntityFrameworkCore.Relational` directly at an earlier version fails to restore with
-  NU1605 (a package downgrade). Keep the EF Core packages at 10.0.12 or later.
+- **It needs EF Core 10.0.12 or later on .NET 10, and EF Core 11.0.0 or later on .NET 11.** A project
+  that references `Microsoft.EntityFrameworkCore` or `Microsoft.EntityFrameworkCore.Relational`
+  directly at an earlier version fails to restore with NU1605 (a package downgrade). Raise the EF Core
+  packages to that version or later.
 - **The generators stay in your domain project.** This package recognises a value object at run time
   by the attribute the generators put on it. So the project that hosts the `DbContext` needs only
   this package and the base package. The domain project that declares the value objects references
@@ -89,7 +90,7 @@ On PostgreSQL, for example, a `ulong` is a `numeric(20,0)`, which can't be an id
 
 At `Add`, a key that is generated gets the same temporary value a plain key of the underlying type
 gets, also where the column is of another type, such as the `decimal` that holds a `ulong`. HiLo and a
-value generator of your own still come first. There are two exceptions:
+value generator of your own still come first. There are three exceptions:
 
 - **A key over `char` is yours to assign.** It's never generated, on any provider, because none
   generates a `char` key. PostgreSQL rejects an identity on `character(1)`, SQLite an `AUTOINCREMENT`
@@ -98,13 +99,20 @@ value generator of your own still come first. There are two exceptions:
   value, but it doesn't check that you set a meaningful one. A default key, `'\0'`, is stored as it
   is, and a second such row fails on the primary key. `ValueGeneratedOnAdd()` or a value generator of
   your own on the property still applies.
-- **A default key over `ulong` can still throw at `Add`** where the column is a `decimal` (SQL
+- **On EF Core 10, a default key over `ulong` can still throw at `Add`** where the column is a `decimal` (SQL
   Server, PostgreSQL), in two cases. One is a compiled model made with `dotnet ef dbcontext optimize
   --nativeaot`, which writes each column's mapping out as code and loses what gives the key a
   temporary `ulong`. The other is a key you configure with `ValueObjectConverter` yourself. EF's
   temporary value for the column is then a negative `decimal`, and converting it back throws
   `OverflowException`. Otherwise the key gets a temporary `ulong`, as a plain one does. In those two
-  cases, configure `ValueGeneratedNever()` on the key and assign it.
+  cases, configure `ValueGeneratedNever()` on the key and assign it. On EF Core 11 neither case
+  throws: the key gets its temporary `ulong` in both.
+- **On EF Core 11, SQL Server's HiLo isn't chosen for a key over `ulong`.** EF Core 11 leaves TypeKit
+  one place to give that key its temporary `ulong`, a generator factory on the property, and SQL
+  Server takes such a factory before HiLo. `SaveChanges` then fails, because the column has no
+  identity. Clear the factory on the key and HiLo is chosen again:
+  `Property(o => o.Id).Metadata.SetValueGeneratorFactory((Type?)null)`. On EF Core 10 you need
+  nothing: HiLo comes first there.
 
 A key over a `Guid` is yours to assign, `Id = OrderId.New()` (a version 7 Guid, which sorts by
 creation time), and EF inserts it as given. To have EF generate it instead, configure
@@ -170,6 +178,9 @@ db.Orders.Where(o => o.Tags.Contains(tag));                  // WHERE @tag = ANY
 db.Orders.Where(o => o.Tags.Any(t => t.Value == "x"));       // WHERE EXISTS (SELECT 1 FROM unnest(o."Tags") AS t(value) WHERE t.value::text = 'x')
 db.Orders.OrderBy(o => o.PlacedAt);
 ```
+
+The comments are the SQL EF Core 10 writes. EF Core 11 leaves out a cast that changes nothing, so
+there the query over `Tags` ends in `WHERE t.value = 'x'`.
 
 `.Value`, `GetValue()` and `ValueOrNull()` translate to the column itself. So the underlying type's own
 operations work on it: `StartsWith`, arithmetic, comparisons. Use `ValueOrNull()` for an optional
