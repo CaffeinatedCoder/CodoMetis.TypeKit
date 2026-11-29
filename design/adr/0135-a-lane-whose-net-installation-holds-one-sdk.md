@@ -145,8 +145,17 @@ the fix, on macOS, over the three installations the question has:
 | `Microsoft.NETCore.App` 10.0.15, the job's shape | before the fix it fails at `host`'s run as the job did; after it, passes, 60 assertions: `layered` built and run, `host` and `walkthrough` built |
 | `Microsoft.NETCore.App` and `Microsoft.AspNetCore.App` 10.0.15 | passes, 90 assertions: every consumer built and run |
 
-Not measured here: the job passing on a hosted runner, which the run after this fix is the first to show; Windows
-and macOS runners; and a `net10.0` web application built where the SDK is alone, run on .NET 10 in CI.
+The hosted runner again, with the fix: pull request 295 at 70b31df, run 46308528636, the same image. The image's
+installation lists the same twelve SDKs and the job's own the same SDK and runtimes.
+
+| Step | Result |
+|---|---|
+| the control | `LAMA0625` for the Razor compiler, "Installed SDKs found: 11.0.100." |
+| `consumer-smoke-test.dll --sdk-alone`, packing its own feed | passes, 60 assertions, 2 min 59 s: `layered`, `net11.host` and `net11.web` built and run; `host` and `walkthrough` built, "the installation has no Microsoft.AspNetCore.App for net10.0" |
+| the job | passes, 3 min 16 s, where Pack takes 5 min 41 s and the Linux test leg 12 min 18 s. Every job of the run passes |
+
+Not measured here: Windows and macOS runners, and a `net10.0` web application built where the SDK is alone, run on
+.NET 10 in CI.
 
 ## Consequences
 
@@ -163,5 +172,5 @@ and macOS runners; and a `net10.0` web application built where the SDK is alone,
   whether it is a web project.
 - What the job runs on .NET 10 follows what the action installs. When .NET 12 is the LTS release, its base runtime
   is the one beside the SDK, and `layered` is built there and not run.
-- #281 closes when the job has passed on a hosted runner. The stable tag's condition is the same job on the SDK
-  `global.json` then pins.
+- The job has passed on a hosted runner, which is what #281 waited for. The stable tag's condition is the same job
+  on the SDK `global.json` then pins.
