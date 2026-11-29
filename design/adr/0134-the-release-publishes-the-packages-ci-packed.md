@@ -118,16 +118,35 @@ Measured 2026-11-29 on macOS arm64, SDK 11.0.100, `release/2.4.0` at 4a68930:
   it passes with the baseline at 2.3.1. As the tests stood, the first asked for `## Release 2.4.0-preview.1`,
   which cannot build, and the second for a baseline of `2.4.0-preview.1`.
 
-Read, not run: that a job of the caller downloads an artifact a job of the called workflow uploaded in the same
-run, that an artifact's name is taken once per run, that `workflow_call` takes a boolean input, and that
-`gh release create` takes `--prerelease` with `--latest=false` (GitHub's documentation of artifacts and reusable
-workflows, and gh 2.106.0's flags and source). The dry run of #247 shows the first and the third; no workflow was
-run for this record.
+The dry run, `workflow_dispatch` with `dry_run: true` on the branch at fcf21cf (run 46264459029, 2026-11-29):
+
+| Job | Time |
+|---|---|
+| `preflight` | 20 s: 7 s to evaluate `Version`, 7 s to build the check, 1 s to run it |
+| `ci`, every lane | 18 min 14 s: Linux 17 min 30 s, Windows 17 min 15 s, macOS 13 min 43 s, Pack 7 min 27 s, Consumer 6 min 56 s |
+| `verify` | 17 s, 10 of them the build of the check |
+| Dispatch to the end of `verify`, where the approval is asked for | 18 min 57 s |
+
+- `ci` started when `preflight` had passed. `verify` downloaded the `nupkg` artifact the call's Pack job had
+  uploaded, and the check passed on it: seven packages at 2.4.0-preview.1, packed from fcf21cf, `net10.0, net11.0`
+  for the EF Core and ASP.NET Core packages. So a caller's job reads a called workflow's artifact, and the
+  boolean input is taken.
+- The run has one package artifact, `nupkg`, beside the three legs' test results. The solution was built once, in
+  Pack; `verify` ran `dotnet build tools/ReleaseCheck` and the check, and nothing else.
+- No step of any job uses a cache action, and the Pack job's log shows none restored. `dotnet.yml` has no cache
+  step yet, so this is true by absence until #249 adds one.
+- `publish` and `release` were skipped, as in every dry run.
+
+Not shown by a dry run, and read only: that `gh release create` takes `--prerelease` with `--latest=false` (gh
+2.106.0's flags and source), and that an artifact's name is taken once per run (GitHub's documentation). A tag's
+refusal was run locally and not on GitHub: the preflight answers exit 1 for `refs/tags/v2.4.0` against
+2.4.0-preview.1, in the step that took 1 s above.
 
 ## Consequences
 
-- A tag reaches the approval after the preflight, CI and a check of its artifact: CI's 14 to 18 minutes and about
-  two more, where it took 30 to 39. The first dry run and the first tag are measured in #247.
+- A tag reaches the approval after the preflight, CI and a check of its artifact: 19 minutes in the dry run, under
+  one of them outside CI, where v2.3.1 took 30 and v2.3.0 took 39. CI itself is slower than it was then,
+  since the tests now run on two targets. The first tag is measured in #247.
 - A release has one pack, in a job that also runs on pull requests. A change to the Pack job is now a change to
   what is published, and `ReleaseWiringTests` reads it as one.
 - The Pack job's steps carry no condition, but the job runs only when the pack lane is selected. Every run that
