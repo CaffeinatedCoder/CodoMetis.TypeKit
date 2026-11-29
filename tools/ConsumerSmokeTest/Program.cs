@@ -38,10 +38,19 @@
 // the SDK by one from an older SDK installed beside it. Where SDK 11 is the only SDK there is nothing to replace
 // it with, and the same build fails with LAMA0625. A runner has several SDKs, so the warning is what it can see.
 //
+// --sdk-alone is the run for a .NET installation that holds one SDK and nothing beside it, which is where that
+// search has nothing to find (design/adr/0135-a-lane-whose-net-installation-holds-one-sdk.md). It refuses any other
+// installation, shows that this one is alone as Metalama searches it (the control: a web project on the published
+// 2.3.1 packages, on Metalama 2026.1, fails with LAMA0625 naming the one SDK), and then builds the consumers Metalama
+// compiles: layered, host, walkthrough and net11. A consumer runs where the installation has its target's runtime,
+// so net11 is built and run and the net10.0 ones are built: SDK 11 brings no .NET 10 runtime, and their runs are
+// the runs without --sdk-alone. core has no Metalama, and aot stops there at `dotnet ef` 10, after its web
+// application is published and run as native code; neither is part of it.
+//
 // Native AOT needs the platform linker: clang (and zlib on Linux), which the workflows install, or
 // MSVC's C++ build tools on Windows.
 //
-// Usage: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll [feed-directory] [--only <consumer>]
+// Usage: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll [feed-directory] [--only <consumer>] [--sdk-alone]
 //   With no argument the packages are packed fresh. Pass a directory of existing .nupkg files (the
 //   release workflow passes its pack output) to test exactly the artifacts being shipped. --only runs one
 //   consumer, for a local check: CI runs them all.
@@ -57,25 +66,51 @@ if (SourceFingerprint.Difference(root) is { } stale)
     Console.Error.WriteLine($"consumer-smoke-test: this dll was built from other sources than the checkout holds ({stale}). Run `{SourceFingerprint.RebuildCommand}`.");
     return SourceFingerprint.StaleExitCode;
 }
-var at = Array.IndexOf(args, "--only");
-var only = at >= 0 && at + 1 < args.Length ? args[at + 1] : null;
-string[] positional = at >= 0 ? [.. args[..at], .. args[Math.Min(at + 2, args.Length)..]] : args;
-if (positional.Length > 1 || (at >= 0 && only is not ("core" or "layered" or "host" or "aot" or "walkthrough" or "net11")))
+string? only = null;
+var alone = false;
+var usage = false;
+var positional = new List<string>();
+for (var i = 0; i < args.Length; i++)
 {
-    Console.Error.WriteLine("Usage: consumer-smoke-test.dll [feed-directory] [--only core|layered|host|aot|walkthrough|net11]");
+    if (args[i] == "--sdk-alone" && !alone) alone = true;
+    else if (args[i] == "--only" && only is null && i + 1 < args.Length) only = args[++i];
+    else if (args[i].StartsWith("--", StringComparison.Ordinal)) usage = true;
+    else positional.Add(args[i]);
+}
+if (usage || positional.Count > 1 || (only is not null && !(alone ? ConsumerSmokeTest.Smoke.Woven : ConsumerSmokeTest.Smoke.Consumers).Contains(only)))
+{
+    Console.Error.WriteLine($"Usage: consumer-smoke-test.dll [feed-directory] [--only {string.Join('|', ConsumerSmokeTest.Smoke.Consumers)}] [--sdk-alone]");
+    Console.Error.WriteLine($"       --sdk-alone runs {string.Join(", ", ConsumerSmokeTest.Smoke.Woven)}, and --only one of them.");
     return 2;
 }
-return new ConsumerSmokeTest.Smoke(root!, positional.FirstOrDefault(), only).Run();
+return new ConsumerSmokeTest.Smoke(root!, positional.FirstOrDefault(), only, alone).Run();
 
 namespace ConsumerSmokeTest
 {
     /// <summary>A command that failed where it had to succeed, or the reverse: the run stops, as the script's <c>set -e</c> did.</summary>
     internal sealed class Stop : Exception;
 
-    internal sealed partial class Smoke(string repoRoot, string? givenFeed, string? only)
+    internal sealed partial class Smoke(string repoRoot, string? givenFeed, string? only, bool alone)
     {
+        /// <summary>The consumers, in the order they run.</summary>
+        internal static readonly string[] Consumers = ["core", "layered", "host", "aot", "walkthrough", "net11"];
+
+        /// <summary>The consumers Metalama compiles and no Native AOT publish is part of: what --sdk-alone runs.</summary>
+        internal static readonly string[] Woven = ["layered", "host", "walkthrough", "net11"];
+
+        /// <summary>The target of every consumer but net11.</summary>
+        private const string LowFramework = "net10.0";
+
+        /// <summary>The last version on Metalama 2026.1, as nuget.org has it: the control of --sdk-alone.</summary>
+        private const string ControlVersion = "2.3.1";
+
         private readonly DirectoryInfo _created = Directory.CreateTempSubdirectory("consumer-smoke-test-");
+        private DirectoryInfo? _control;
         private string Work => _created.FullName;
+        private string _sdk = "";
+        private List<string> _runtimes = [];
+        private readonly List<string> _ran = [];
+        private readonly List<string> _notRun = [];
         private string _cwd = "";
         private string _dotnet = "dotnet";
         private string _version = "";
@@ -93,7 +128,9 @@ namespace ConsumerSmokeTest
                     return 1;
                 }
                 Console.WriteLine();
-                Console.WriteLine($"consumer smoke test passed ({_version})");
+                Console.WriteLine(alone
+                    ? $"consumer smoke test passed ({_version}; SDK {_sdk} alone in its installation; built and run: {List(_ran)}; built, not run: {List(_notRun)})"
+                    : $"consumer smoke test passed ({_version})");
                 return 0;
             }
             catch (Stop)
@@ -102,7 +139,10 @@ namespace ConsumerSmokeTest
             }
             finally
             {
-                try { _created.Delete(recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                foreach (var directory in (DirectoryInfo?[])[_created, _control])
+                {
+                    try { directory?.Delete(recursive: true); } catch (IOException) { } catch (UnauthorizedAccessException) { }
+                }
             }
         }
 
@@ -129,6 +169,7 @@ namespace ConsumerSmokeTest
                 Environment.SetEnvironmentVariable("DOTNET_ROOT", dotnetDirectory);
                 Console.WriteLine($"note: the dotnet on PATH cannot satisfy global.json; using {dotnet}");
             }
+            if (alone) Installation(dotnetDirectory);
 
             _version = Run("dotnet", "msbuild", Path.Combine(repoRoot, "src", "CodoMetis.TypeKit", "CodoMetis.TypeKit.csproj"), "-getProperty:Version").Trim();
 
@@ -201,14 +242,107 @@ namespace ConsumerSmokeTest
                 """);
             File.Copy(Path.Combine(repoRoot, "global.json"), Path.Combine(Work, "global.json"));
 
+            if (alone) Control();
+
             // host builds on layered's Domain project, so it brings layered along.
-            if (only is null or "core") Core();
-            if (only is null or "layered" or "host") Layered();
-            if (only is null or "host") Host();
-            if (only is null or "aot") Aot();
-            if (only is null or "walkthrough") Walkthrough();
-            if (only is null or "net11") Net11();
+            if (Selected("core")) Core();
+            if (Selected("layered") || only == "host") Layered();
+            if (Selected("host")) Host();
+            if (Selected("aot")) Aot();
+            if (Selected("walkthrough")) Walkthrough();
+            if (Selected("net11")) Net11();
         }
+
+        private bool Selected(string consumer) => only is null ? !alone || Woven.Contains(consumer) : only == consumer;
+
+        // ── sdk-alone: the installation, and the control that shows it is alone ────────────────────────
+        //
+        // The lane chooses the installation: the workflow gives setup-dotnet a directory of its own, since a hosted
+        // runner's default one holds several SDKs. This reads what that made and refuses anything but one SDK, so an
+        // image or an action that starts putting SDKs side by side fails the lane, and never turns it into a second
+        // run of the Consumer job.
+
+        private void Installation(string? fallback)
+        {
+            Console.WriteLine("==> sdk-alone: the .NET installation");
+            if (fallback is not null)
+            {
+                Console.WriteLine($"FAILED: --sdk-alone measures the installation of the dotnet on PATH, which cannot satisfy global.json; {fallback} is another one");
+                throw new Stop();
+            }
+            var sdks = SplitLines(Run("dotnet", "--list-sdks")).ToList();
+            _runtimes = [.. SplitLines(Run("dotnet", "--list-runtimes"))];
+            foreach (var sdk in sdks) Console.WriteLine($"    SDK      {sdk}");
+            foreach (var runtime in _runtimes) Console.WriteLine($"    runtime  {runtime}");
+            if (sdks.Count != 1)
+            {
+                Console.WriteLine($"FAILED: --sdk-alone needs a .NET installation that holds one SDK, and this one holds {sdks.Count}");
+                throw new Stop();
+            }
+            _sdk = sdks[0].Split(' ')[0];
+        }
+
+        // `dotnet --list-sdks` is what the host finds; what decides a build is what Metalama's search finds, which
+        // nothing documents. So the control asks Metalama: a web project on the published 2.3.1 packages, whose
+        // Metalama 2026.1 compiles with an older Roslyn than SDK 11's Razor compiler needs. Beside an older SDK it
+        // builds, with LAMA0617 for the Razor compiler it took from there; alone it fails with LAMA0625, which lists
+        // the SDKs the search found (KB-066). A control that builds says the lane below could not show the failure
+        // it exists for. Created as a consumer creates it, outside the work directory: its packages are nuget.org's.
+        private void Control()
+        {
+            Console.WriteLine($"==> sdk-alone: the control, a web project on the published {ControlVersion} packages (Metalama 2026.1)");
+            _control = Directory.CreateTempSubdirectory("consumer-smoke-test-control-");
+            File.WriteAllText(Path.Combine(_control.FullName, "nuget.config"), """
+                <?xml version="1.0" encoding="utf-8"?>
+                <configuration>
+                  <packageSources>
+                    <clear />
+                    <add key="nuget.org" value="https://api.nuget.org/v3/index.json" />
+                  </packageSources>
+                </configuration>
+
+                """);
+            File.Copy(Path.Combine(repoRoot, "global.json"), Path.Combine(_control.FullName, "global.json"));
+            _cwd = Path.Combine(_control.FullName, "web");
+            Directory.CreateDirectory(_cwd);
+            Run("dotnet", "new", "web", "--no-restore", "--output", ".");
+            Run("dotnet", "add", "package", "CodoMetis.TypeKit.Generators", "--version", ControlVersion);
+
+            var (code, output) = Exec("dotnet", ["build"]);
+            Save("control.build", output);
+            if (code == 0)
+            {
+                Console.WriteLine($"FAILED: the control built. Metalama 2026.1 builds a web project on SDK {_sdk} only with an analyzer from an older SDK, so its search found one, and no build below could fail the way this run is for:");
+                foreach (var line in SplitLines(output).Where(line => line.Contains("LAMA", StringComparison.Ordinal)).Distinct(StringComparer.Ordinal).Take(10)) Console.WriteLine("    " + line);
+                throw new Stop();
+            }
+            AssertContains("error LAMA0625: Analyzer 'Microsoft.CodeAnalysis.Razor.Compiler.dll'", "control.build", "the control fails with LAMA0625 for the SDK's Razor compiler");
+            AssertContains($"Installed SDKs found: {_sdk}.", "control.build", $"and Metalama's search found SDK {_sdk} and no other");
+        }
+
+        // Whether the installation can run a project of this target. Every run but --sdk-alone's needs it to.
+        private bool HasRuntime(string framework) =>
+            !alone || _runtimes.Any(runtime => runtime.StartsWith($"Microsoft.NETCore.App {framework["net".Length..].Split('.')[0]}.", StringComparison.Ordinal));
+
+        // Runs the project in the current directory and keeps what it printed as {consumer}.out. Under --sdk-alone a
+        // project whose target's runtime the installation lacks is built and not run. It is not run on the newer
+        // runtime either: DOTNET_ROLL_FORWARD would start a net10.0 application on ASP.NET Core 11, which answers
+        // differently (KB-061, KB-062), and no consumer deploys that.
+        private bool RunBuilt(string consumer, string framework = LowFramework)
+        {
+            if (!HasRuntime(framework))
+            {
+                Console.WriteLine($"    built, not run: the installation has no runtime for {framework}");
+                _notRun.Add(consumer);
+                return false;
+            }
+            Save($"{consumer}.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
+            Print($"{consumer}.out");
+            _ran.Add(consumer);
+            return true;
+        }
+
+        private static string List(List<string> consumers) => consumers.Count == 0 ? "none" : string.Join(", ", consumers);
 
         // ── core: the base package alone ───────────────────────────────────────────────────────────────
 
@@ -273,22 +407,24 @@ namespace ConsumerSmokeTest
 
             Run("dotnet", "build");
             ListPackages("layered.packages");
-            Save("layered.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
-            Print("layered.out");
+            var ran = RunBuilt("layered");
 
             Console.WriteLine("==> layered: asserting");
             AssertContains("> CodoMetis.TypeKit.Generators ", "layered.packages", "the generators reach the app through Domain");
             AssertContains("> CodoMetis.TypeKit.Analyzers ", "layered.packages", "so do the analyzers");
-            AssertVersions("layered.packages");
-            AssertContains("guid-version=7", "layered.out", "OrderId.New() is a version 7 Guid");
-            AssertContains("""json={"Code":"ABC","Quantity":3}""", "layered.out", "value objects serialize as the value they wrap");
-            AssertContains("tryfrom=refused", "layered.out", "TryFrom applies Create");
-            AssertContains("json-read=refused, names the rule: True", "layered.out", "the generated JSON converter applies Create");
-            AssertContains("parsed=42", "layered.out", "the generated Parse");
-            AssertContains("local=X-1", "layered.out", "the transitive fabric generates a value object the app declares");
             AssertContains("> CodoMetis.TypeKit.Serilog ", "layered.packages", "the Serilog satellite resolved from the feed");
-            AssertContains("""serilog=Held { Secret: "***", Quantity: "3" }""", "layered.out", "Serilog logs value objects as what they print");
-            AssertNotContains("hunter2", "layered.out", "a masked value object is never logged through its Value");
+            AssertVersions("layered.packages");
+            if (ran)
+            {
+                AssertContains("guid-version=7", "layered.out", "OrderId.New() is a version 7 Guid");
+                AssertContains("""json={"Code":"ABC","Quantity":3}""", "layered.out", "value objects serialize as the value they wrap");
+                AssertContains("tryfrom=refused", "layered.out", "TryFrom applies Create");
+                AssertContains("json-read=refused, names the rule: True", "layered.out", "the generated JSON converter applies Create");
+                AssertContains("parsed=42", "layered.out", "the generated Parse");
+                AssertContains("local=X-1", "layered.out", "the transitive fabric generates a value object the app declares");
+                AssertContains("""serilog=Held { Secret: "***", Quantity: "3" }""", "layered.out", "Serilog logs value objects as what they print");
+                AssertNotContains("hunter2", "layered.out", "a masked value object is never logged through its Value");
+            }
 
             Write("Guard.cs", "layered/App/Guard.cs");
             Save("layered.guard", RunFailing("dotnet", "build", "--no-incremental"));
@@ -335,14 +471,14 @@ namespace ConsumerSmokeTest
 
             Save("host.build", Run("dotnet", "build"));
             ListPackages("host.packages");
-            Save("host.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
-            Print("host.out");
+            var ran = RunBuilt("host");
 
             Console.WriteLine("==> host: asserting");
             AssertNoBorrowedAnalyzer("host.build");
             AssertContains("> CodoMetis.TypeKit.EntityFrameworkCore ", "host.packages", "the EF Core satellite resolved from the feed");
             AssertContains("> CodoMetis.TypeKit.AspNetCore ", "host.packages", "the OpenAPI satellite resolved from the feed");
             AssertVersions("host.packages");
+            if (!ran) return;
             AssertContains("""openapi-component={"type":"string","format":"uuid"}""", "host.out", "OrderId is a uuid component in the document");
             AssertContains("""openapi-parameter={"type":"string","format":"uuid"}""", "host.out", "the route parameter is a uuid");
             AssertContains("""openapi-items={"$ref":"#/components/schemas/Quantity"}""", "host.out", "a list of value objects keeps its items");
@@ -534,14 +670,14 @@ namespace ConsumerSmokeTest
 
             Save("walkthrough.build", Run("dotnet", "build"));
             ListPackages("walkthrough.packages");
-            Save("walkthrough.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
-            Print("walkthrough.out");
+            var ran = RunBuilt("walkthrough");
 
             Console.WriteLine("==> walkthrough: asserting against docs/walkthrough.md");
             AssertNoBorrowedAnalyzer("walkthrough.build");
             AssertContains("> CodoMetis.TypeKit.Generators ", "walkthrough.packages", "the generators resolved from the feed");
             AssertContains("> CodoMetis.TypeKit.Serilog ", "walkthrough.packages", "the Serilog package resolved from the feed");
             AssertVersions("walkthrough.packages");
+            if (!ran) return;
 
             var page = File.ReadAllText(Path.Combine(repoRoot, WalkthroughPage.Path));
             var lines = SplitLines(Read("walkthrough.out")).ToList();
@@ -645,6 +781,7 @@ namespace ConsumerSmokeTest
             Save($"{consumer}.assets", File.ReadAllText(Path.Combine(_cwd, "obj", "project.assets.json")));
             Save($"{consumer}.out", Run("dotnet", "run", "--no-build", "--no-launch-profile"));
             Print($"{consumer}.out");
+            _ran.Add(consumer);
         }
 
         // What the page states for the fragment holds; a page that no longer states it fails too.
@@ -678,14 +815,29 @@ namespace ConsumerSmokeTest
         // Creates a project from a template under the work directory and installs packages into it. No
         // --source flag on `dotnet add package`: it would override the mapping in nuget.config and restrict
         // the whole restore, transitive dependencies included, to the local feed.
-        private void NewProject(string template, string path, params string[] packages) => NewProject("net10.0", template, path, packages);
+        private void NewProject(string template, string path, params string[] packages) => NewProject(LowFramework, template, path, packages);
 
+        // The template as the SDK has it, then the consumer's target written into the project file. `--framework`
+        // offers the targets of the SDKs in the installation, so where SDK 11 is alone `--framework net10.0` is
+        // refused (KB-066), and one consumer would be created two ways, by what else the machine has. Writing the
+        // target is what a consumer there does. The first restore is `dotnet add package`'s, on that target.
         private void NewProject(string framework, string template, string path, string[] packages)
         {
             _cwd = Path.Combine(Work, path.Replace('/', Path.DirectorySeparatorChar));
             Directory.CreateDirectory(_cwd);
-            Run("dotnet", "new", template, "--framework", framework, "--output", ".");
+            Run("dotnet", "new", template, "--no-restore", "--output", ".");
             Delete("Class1.cs");
+
+            var project = Path.Combine(_cwd, $"{Path.GetFileName(_cwd)}.csproj");
+            var created = File.Exists(project) ? File.ReadAllText(project) : "";
+            if (TargetFrameworkElement().Count(created) != 1)
+            {
+                Console.WriteLine($"FAILED: `dotnet new {template}` did not write {project} with one <TargetFramework>, so the consumer's target cannot be set to {framework}");
+                foreach (var line in SplitLines(created)) Console.WriteLine("    " + line);
+                throw new Stop();
+            }
+            File.WriteAllText(project, TargetFrameworkElement().Replace(created, $"<TargetFramework>{framework}</TargetFramework>"));
+
             foreach (var package in packages) Run("dotnet", "add", "package", package, "--version", _version);
         }
 
@@ -855,6 +1007,9 @@ namespace ConsumerSmokeTest
             }
             return null;
         }
+
+        [GeneratedRegex(@"<TargetFramework>[^<]*</TargetFramework>")]
+        private static partial Regex TargetFrameworkElement();
 
         [GeneratedRegex(@"warning IL[0-9]{4}")]
         private static partial Regex IlWarning();
