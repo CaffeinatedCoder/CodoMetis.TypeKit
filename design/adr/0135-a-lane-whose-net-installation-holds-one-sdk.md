@@ -19,7 +19,9 @@ which the 2.3.1 packages give a web project on SDK 11, #275) passes with a warni
 **The installation is a directory of its own on a hosted runner.** The `sdk-alone` job of `dotnet.yml` writes
 `DOTNET_INSTALL_DIR=$RUNNER_TEMP/dotnet-alone` to the job's environment before `actions/setup-dotnet`, which
 installs the SDK of `global.json` there, puts the directory first on `PATH` and sets `DOTNET_ROOT` to it. The version
-is `global.json`'s, as in every other job.
+is `global.json`'s, as in every other job. The action also puts the base runtime of the LTS release there, .NET
+10.0.15 today, before the SDK it is asked for (KB-068). That is a runtime and no SDK: it has no analyzer for Metalama
+to take, and the control below fails with it there as without it.
 
 **The smoke test refuses an installation it cannot vouch for.** Its `--sdk-alone` run reads `dotnet --list-sdks` and
 stops unless it lists one SDK, and stops when the `dotnet` on `PATH` cannot satisfy `global.json`, where every other
@@ -35,13 +37,17 @@ SDKs found: 11.0.100."). If it builds, Metalama found an older SDK, and the run 
 the way the job is there for. This is the seed issue #281 names, "it fails on the packages as 2.3.1 ships them", kept
 as a standing part of the job.
 
-**It builds the consumers Metalama compiles, and runs those whose runtime the installation has.** `layered`
-(with its Razor component), `host`, `walkthrough` and `net11`. The `net11` consumers, a host over a domain project
-and one web project with everything, are built and run, and held to the assertions of any other run. The `net10.0`
-ones are built, and their package graphs and the `LAMA0617` reading are asserted. They are not run: SDK 11 brings the
-.NET 11 runtime and no other. Their runs are the Pack and Consumer jobs', on a runner that has a .NET 10 runtime,
-where the same build is read for `LAMA0617`. `core` has no Metalama, and `aot` stops there at `dotnet ef` 10, after
-its web application is published and run as native code; neither is part of the run.
+**It builds the consumers Metalama compiles, and runs those whose shared frameworks the installation has.**
+`layered` (with its Razor component), `host`, `walkthrough` and `net11`. The `net11` consumers, a host over a domain
+project and one web project with everything, are built and run, and held to the assertions of any other run. The
+`net10.0` ones are built, and their package graphs and the `LAMA0617` reading are asserted. Whether one is run is
+asked of `dotnet --list-runtimes` by name, `Microsoft.NETCore.App` for every project and `Microsoft.AspNetCore.App`
+too for a web project, each at the target's major version. SDK 11 brings the .NET 11 runtimes and no other, so where
+it is installed by itself none of the `net10.0` consumers is run. In the job the action's .NET 10 base runtime is
+there and ASP.NET Core 10 is not: `layered`, a console application, is run, and the web consumers `host` and
+`walkthrough` are not. Their runs are the Pack and Consumer jobs', on a runner that has ASP.NET Core 10, where the
+same build is read for `LAMA0617`. `core` has no Metalama, and `aot` stops there at `dotnet ef` 10, after its web
+application is published and run as native code; neither is part of the run.
 
 **A job of the pack lane, not a lane of its own.** It needs the changes job alone, runs when `pack` is selected,
 starts beside the test legs, and the gate judges it as it judges Pack and Consumer. The paths that can change its
@@ -52,7 +58,8 @@ its own feed, as the Consumer job does, so the solution is built in that install
 **Every consumer is created from the SDK's template, with its target written into the project file.** `dotnet new
 --framework` offers the targets of the SDKs in the installation, so one consumer was created two ways, by what else
 the machine has. And the tool's project sets `RollForward` to `Major`, so its `net10.0` dll starts on the next major
-runtime where there is no .NET 10.
+runtime where there is no .NET 10. In the job there is one, the action's, and the dll starts on it; the setting is
+for an installation made without the action, and for the day the LTS release is no longer the tool's target.
 
 Refused:
 
@@ -72,8 +79,11 @@ Refused:
 - **Running the `net10.0` consumers on the .NET 11 runtime by roll-forward.** Measured: `host` passes, and
   `walkthrough` answers three refused bodies as ASP.NET Core 11 does (KB-062). That is no .NET 10 run, and no
   consumer deploys it.
-- **A .NET 10 runtime installed into the installation.** It then holds more than decision 129 asks for, and the
-  runs it would add are already the other jobs'.
+- **ASP.NET Core 10 added to the installation, so that the `net10.0` web consumers run there.** The action
+  installs it only with an SDK 10, which is the SDK the job is there to be without, and the other way is an install
+  script fetched beside the pinned actions. The runs it would add are already the other jobs'.
+- **An installation made without `actions/setup-dotnet`, to have no .NET 10 base runtime in it.** The same script,
+  for a runtime that changes no build: the control fails with it there as without it.
 - **Seeding CI with a commit that breaks the packages.** The control shows the failure on every run without one.
 
 ## Evidence
@@ -111,8 +121,32 @@ SDK 11.0.100 put into `/opt/dotnet-alone` by Microsoft's install script and `PAT
 outside `$RUNNER_TEMP`, one named after `setup-dotnet`, a typed `dotnet-version`, a second `setup-dotnet`, the job
 outside the CI job's `needs`, the job under `always()`, and `Gate.Jobs` without the job.
 
-Not measured here: a hosted runner, which the pull request's run is the first to show, with what its image lists;
-Windows and macOS runners; and a `net10.0` binary built where the SDK is alone, run on .NET 10.
+A hosted runner, the job's first run: pull request 295 at 9d85d31, run 46305813748, image `ubuntu-26.04`
+20261122.9.1, x64.
+
+| Step | Result |
+|---|---|
+| `dotnet --list-sdks` before the action | twelve SDKs in `/usr/share/dotnet`: 8.0.134, 8.0.206, 8.0.319, 8.0.428, 9.0.124, 9.0.205, 9.0.321, 10.0.115, 10.0.204, 10.0.303, 10.0.404 and 11.0.100 |
+| `actions/setup-dotnet` with `DOTNET_INSTALL_DIR=/home/runner/work/_temp/dotnet-alone` | two installs into that directory: `--runtime dotnet --channel LTS`, which is 10.0.15, then `--channel 11.0.1xx`, which is 11.0.100 |
+| the installation, as the run prints it | SDK 11.0.100; `Microsoft.NETCore.App` 10.0.15 and 11.0.0; `Microsoft.AspNetCore.App` 11.0.0 |
+| `dotnet build tools/ConsumerSmokeTest -c Release` | builds, 5 s |
+| the control | `LAMA0625` for the Razor compiler, "Installed SDKs found: 11.0.100." |
+| `layered` | built, and run on .NET 10.0.15; every assertion passes, `CMTK0001` in its Razor component among them |
+| `host` | built, and then run, which fails: "Framework: 'Microsoft.AspNetCore.App', version '10.0.0'", found 11.0.0. The job fails after 3 min |
+
+That failure was this change's own defect, fixed in it: the run asked for `Microsoft.NETCore.App` 10 alone before
+running a `net10.0` consumer, which is the question for `layered` and not for a web project. The local runs above
+did not show it, because their installations were made by the install script, with no runtime beside the SDK's. With
+the fix, on macOS, over the three installations the question has:
+
+| Beside SDK 11.0.100 and its runtimes | `--sdk-alone`, the packed feed |
+|---|---|
+| nothing (`~/.dotnet-sdk11-ga`) | passes, 52 assertions: `layered`, `host` and `walkthrough` built |
+| `Microsoft.NETCore.App` 10.0.15, the job's shape | before the fix it fails at `host`'s run as the job did; after it, passes, 60 assertions: `layered` built and run, `host` and `walkthrough` built |
+| `Microsoft.NETCore.App` and `Microsoft.AspNetCore.App` 10.0.15 | passes, 90 assertions: every consumer built and run |
+
+Not measured here: the job passing on a hosted runner, which the run after this fix is the first to show; Windows
+and macOS runners; and a `net10.0` web application built where the SDK is alone, run on .NET 10 in CI.
 
 ## Consequences
 
@@ -124,7 +158,10 @@ Windows and macOS runners; and a `net10.0` binary built where the SDK is alone, 
 - The control reads nuget.org for 2.3.1 and Metalama 2026.1.30's message. Both are fixed. When the pinned SDK's
   Razor compiler no longer needs a newer Roslyn than Metalama 2026.1 has, or 2.3.1 fails there for another reason,
   the control is replaced by a record that names what then shows the installation is alone.
-- A consumer whose target has no runtime in the installation is built and reported as "built, not run", in the
-  run's last line. A new consumer on `net10.0` joins that list without an edit.
+- A consumer the installation lacks a shared framework for is built and reported as "built, not run", in the
+  run's last line, so what a run covered is read there and not assumed. A new consumer says, where it is run,
+  whether it is a web project.
+- What the job runs on .NET 10 follows what the action installs. When .NET 12 is the LTS release, its base runtime
+  is the one beside the SDK, and `layered` is built there and not run.
 - #281 closes when the job has passed on a hosted runner. The stable tag's condition is the same job on the SDK
   `global.json` then pins.

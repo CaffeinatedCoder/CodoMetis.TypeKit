@@ -4,7 +4,7 @@ pins:
   - external .NET-SDK 11.0.100
   - external Metalama.Framework 2026.1.30
   - external setup-dotnet 5.4.0
-source: measured 2026-11-29 with a `dotnet new web` project on the published CodoMetis.TypeKit.Generators 2.3.1, on macOS arm64 (SDK 9.0.321, 10.0.404 and 11.0.100 in /usr/local/share/dotnet, SDK 11.0.100 alone in ~/.dotnet-sdk11-ga) and in a Linux arm64 container of mcr.microsoft.com/dotnet/sdk:10.0 (SDK 10.0.404 in /usr/share/dotnet, SDK 11.0.100 put into /opt/dotnet-alone by dotnet-install.sh); actions/setup-dotnet's README and src/installer.ts at 26b0ec1 (v5.4.0), read the same day
+source: measured 2026-11-29 with a `dotnet new web` project on the published CodoMetis.TypeKit.Generators 2.3.1, on macOS arm64 (SDK 9.0.321, 10.0.404 and 11.0.100 in /usr/local/share/dotnet, SDK 11.0.100 alone in ~/.dotnet-sdk11-ga) and in a Linux arm64 container of mcr.microsoft.com/dotnet/sdk:10.0 (SDK 10.0.404 in /usr/share/dotnet, SDK 11.0.100 put into /opt/dotnet-alone by dotnet-install.sh); actions/setup-dotnet's README and src/installer.ts at 26b0ec1 (v5.4.0), read the same day; the log of the sdk-alone job's first run on a hosted runner (pull request 295, run 46305813748, image ubuntu-26.04 20261122.9.1, x64)
 turned-on: decision 135 (the sdk-alone job gives setup-dotnet a directory of its own, and its control asks Metalama)
 test: none, a measurement of .NET installations; the consumer smoke test's --sdk-alone control repeats it on every run of the pack lane
 ---
@@ -23,10 +23,20 @@ builds, with `LAMA0617` (KB-066). So what the message lists is what `dotnet --li
 lists.
 
 **`actions/setup-dotnet` 5.4.0 installs into `DOTNET_INSTALL_DIR`**, adds that directory to `PATH` and exports
-`DOTNET_ROOT`. Its default on Ubuntu is `/usr/share/dotnet`, the installation of the runner's image. With the
-variable set before the action, the SDK it installs is alone in its installation.
+`DOTNET_ROOT`. Its default on Ubuntu is `/usr/share/dotnet`, the installation of the runner's image, which on
+`ubuntu-26.04` lists twelve SDKs from 8.0.134 to 11.0.100. With the variable set before the action, the SDK it
+installs is alone in its installation, and on the hosted runner the same project fails there the same way:
+`LAMA0625`, "Installed SDKs found: 11.0.100."
 
-**An installation with SDK 11 alone builds this repository and runs none of its `net10.0` output.** The solution
+**The action installs the LTS release's base runtime first, into the same directory.** Its log shows two runs of the
+install script: `--runtime dotnet --channel LTS`, which today is .NET 10.0.15, and then the SDK asked for,
+`--channel 11.0.1xx`. So the installation lists `Microsoft.NETCore.App` 10.0.15 and 11.0.0 and
+`Microsoft.AspNetCore.App` 11.0.0 alone: a `net10.0` console application starts there, and a `net10.0` web
+application does not ("Framework: 'Microsoft.AspNetCore.App', version '10.0.0'", found 11.0.0). A runtime is no SDK
+and has no analyzers, and Metalama's message lists none for it.
+
+**An installation with SDK 11 and no runtime beside its own builds this repository and runs none of its `net10.0`
+output.** That is one made by the install script, not by the action. The solution
 builds and packs there, the `net10.0` targets from the targeting packs NuGet restores. A `net10.0` dll exits 150,
 "You must install or update .NET", unless its runtime configuration rolls forward (`RollForward` `Major`), and then
 it runs on .NET 11.
@@ -36,5 +46,5 @@ orders service of `docs/walkthrough.md`, built for `net10.0` and started with `D
 only runtime is 11.0.0, answers a body its value objects refuse with a validation problem that carries the
 converter's message, which is KB-062's answer for ASP.NET Core 11, not the 400 problem the page states for 10.
 
-Not measured: Windows, a hosted runner (the sdk-alone job is the first run there), and the search of Metalama 2027,
-which takes nothing from another SDK on SDK 11.0.100 (KB-066).
+Not measured: Windows, and the search of Metalama 2027, which takes nothing from another SDK on SDK 11.0.100
+(KB-066).
