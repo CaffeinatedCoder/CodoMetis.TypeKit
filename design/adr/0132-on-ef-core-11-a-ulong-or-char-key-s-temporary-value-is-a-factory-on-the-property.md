@@ -26,6 +26,9 @@ convention's level, as a value object over a `Guid` or a `string` already does. 
 asks the provider, at the first value, for the generator of a key of the wrapped type in a model of its own, and
 converts its values. So the temporary values are the plain key's, by construction.
 
+- **Only where EF generates the wrapped type's property**: generated on add, part of a key, and no foreign key
+  but EF's own exceptions (`RequiresValueGenerator`, without its "or it has a factory"). A factory on a property
+  makes EF generate for it, key or not, so a value object that is no key gets none (#288, below).
 - A number keeps the factory beside a default or computed SQL value, where a `Guid` or a `string` is left to EF:
   a plain `ulong` key gets a temporary number there too, and a TPC key's sequence is such a default.
 - The other numbers get no factory. EF's choice by the provider type is the plain key's wherever the column is
@@ -72,6 +75,15 @@ opened for the generator tests, as in decision 114.
 - With the factory, all of them pass, and three tests changed their answer, which are the three differences above.
   With the factory withheld beside a default SQL value, the two TPC shapes of `SqlServerKeyVariantTests` still
   throw.
+- The HiLo case on a database (Azure SQL Edge, 2026-11-29): the key's value at `Add` is temporary, and `SaveChanges`
+  throws `DbUpdateException`, "Cannot insert the value NULL into column 'Id' ... column does not allow nulls". The
+  plain `ulong` key is stored as 1, and so is the value object's on the `net10.0` asset.
+- The weaving review of 2026-11-29 found the factory on every generated property, as the convention had it for a
+  `Guid` and a `string` since 2.2.0. A value object over `ulong` that is no key, declared
+  `ValueGeneratedOnUpdate()`, was stored as `9223372036854776809` on SQL Server where the plain property is stored
+  as 0, with 0 on the entity; over `char`, as U+FF9A (#288). `GeneratedPropertyTests` holds a generated property
+  that is no key to its plain twin on both targets, stored on SQLite: with the rule taken out again, 24 of its 70
+  cases fail, 6 of them on `net10.0` (a `Guid` and a `string`).
 - `KeyGenerationTests` holds each difference per target: HiLo pinned as not chosen on `net11.0` and chosen once
   the factory is cleared, the Native AOT compiled model and the converter named by hand as temporary values on
   `net11.0` and as throwing on `net10.0`. The key-generation classes pass on both targets (1226).

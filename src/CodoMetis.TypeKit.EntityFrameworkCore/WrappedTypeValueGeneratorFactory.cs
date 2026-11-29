@@ -15,8 +15,10 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore;
 /// </summary>
 /// <remarks>
 /// <para>
-/// <c>UseTypeKit()</c> sets it on a value object over a <see cref="Guid"/> or a <see cref="string"/> that
-/// EF generates on add, so it only needs to be named by the code EF's compiled model generates. PostgreSQL's
+/// <c>UseTypeKit()</c> sets it on a key over a <see cref="Guid"/> or a <see cref="string"/> that EF generates on
+/// add, and on EF Core 11 on one over a <see cref="ulong"/> or a <see cref="char"/>, so it only needs to be named
+/// by the code EF's compiled model generates. Never on a property that is no key: EF generates a value for every
+/// property with a factory, and the wrapped type's property has none. PostgreSQL's
 /// and SQL Server's providers choose a key's generator by the property's CLR type, not by its column: a
 /// <see cref="Guid"/> key gets a version 7 Guid on PostgreSQL and a Guid sequential in SQL Server's order,
 /// while a value object over one got EF's random Guid on both (measured with Npgsql 10.0.3 and EF Core
@@ -34,7 +36,7 @@ public sealed class WrappedTypeValueGeneratorFactory : ValueGeneratorFactory
     /// <param name="property">A value-object property generated on add.</param>
     /// <param name="typeBase">The type it is generated for.</param>
     /// <returns>A generator that answers the provider's values for the wrapped type, as the value object.</returns>
-    /// <exception cref="InvalidOperationException">The property is no value object over a <see cref="Guid"/> or a <see cref="string"/>.</exception>
+    /// <exception cref="InvalidOperationException">The property is no value object over a type whose generator is the provider's: a <see cref="Guid"/> or a <see cref="string"/>, and on EF Core 11 a <see cref="ulong"/> or a <see cref="char"/>.</exception>
     public override ValueGenerator Create(IProperty property, ITypeBase typeBase)
     {
         ArgumentNullException.ThrowIfNull(property);

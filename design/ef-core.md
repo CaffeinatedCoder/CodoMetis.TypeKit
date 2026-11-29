@@ -130,6 +130,17 @@
       ([KB-047](knowledge/KB-047-a-converter-s-hints-factory-comes-after-hilo.md)). The same reaches a `char`
       key configured on add, which got a character of a GUID string on SQL Server. `--nativeaot` writes the
       mappings out as code without the factory, so there a default `ulong` key still throws, and a test pins it.
+    - **On EF Core 11 that factory is on the property ([decision 132](adr/0132-on-ef-core-11-a-ulong-or-char-key-s-temporary-value-is-a-factory-on-the-property.md)).**
+      EF Core 11 removed the factory of a converter's hints, so the `net11.0` asset gives a key over `ulong` or `char`
+      that EF generates on add `WrappedTypeValueGeneratorFactory`, as a key over a `Guid` or a `string` has it on both
+      assets. A factory on the property comes before SQL Server's HiLo, which then is not chosen for a `ulong` key
+      until the application clears the factory, and it reaches a `--nativeaot` compiled model and a converter named
+      by hand, which the hints did not.
+    - **A factory only where EF generates the wrapped type's property (#288).** EF generates a value at `Add` for a
+      generated key, or for any property with a factory. So the convention sets the factory only for a property
+      that is generated on add and part of a key, by EF's own rule for a foreign key; a value object declared
+      generated that is no key (a column a trigger or `ValueGeneratedOnUpdate()` fills) is left as the plain
+      property is. From 2.2.0 to 2.3.1 such a `Guid` or `string` was stored with a generated Guid.
 - **Conventions for the wrapped type do not reach a value object.** `ConfigureConventions`
   (`Properties<decimal>()`) matches the property's CLR type; the README says to configure the value
   object (`Properties<Amount>()`). Measured 2026-09-28 for precision, maximum length, column type and

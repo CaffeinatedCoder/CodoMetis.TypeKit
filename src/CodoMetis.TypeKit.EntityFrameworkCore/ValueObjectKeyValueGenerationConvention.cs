@@ -118,7 +118,9 @@ internal sealed class ValueObjectTpcKeyValueGenerationConvention : IModelFinaliz
 
 /// <summary>
 /// A value object over a <see cref="Guid"/> or a <see cref="string"/> that EF generates on add gets its values
-/// from the generator the provider gives a property of that type (<see cref="WrappedTypeValueGeneratorFactory"/>).
+/// from the generator the provider gives a property of that type (<see cref="WrappedTypeValueGeneratorFactory"/>),
+/// and so, on EF Core 11, does one over a <see cref="ulong"/> or a <see cref="char"/> (decision 132). Only where EF
+/// generates the wrapped type's property: a key, never a property that is none.
 /// </summary>
 /// <remarks>
 /// <para>
@@ -143,7 +145,7 @@ internal sealed class ValueObjectValueGeneratorConvention : IModelFinalizingConv
         foreach (var entityType in modelBuilder.Metadata.GetEntityTypes())
         foreach (var property in entityType.GetDeclaredProperties())
         {
-            if (property.ValueGenerated == ValueGenerated.Never || property.GetValueGeneratorFactory() is not null) continue;
+            if (property.GetValueGeneratorFactory() is not null || !IsGeneratedByEf(property)) continue;
 
             if (ValueObjectTypes.Describe(Nullable.GetUnderlyingType(property.ClrType) ?? property.ClrType) is not { WrappedType: var wrapped }
              || !WrappedTypeValueGenerator.Generates(wrapped))
@@ -157,5 +159,34 @@ internal sealed class ValueObjectValueGeneratorConvention : IModelFinalizingConv
 
             property.Builder.HasValueGeneratorFactory(typeof(WrappedTypeValueGeneratorFactory));
         }
+    }
+
+    /// <summary>
+    /// Whether EF generates a value for the property at <c>Add</c> without a factory, as it does for the wrapped type's:
+    /// generated on add and part of a key, and no foreign key but one to itself or one a nullable property shares.
+    /// </summary>
+    /// <remarks>
+    /// EF's own rule (<c>RequiresValueGenerator</c> and <c>IsForeignKeyToSelf</c> in EF Core 10 and 11, internal), whose
+    /// other half is "or it has a factory": a factory on a property that is no key made EF generate where it does not
+    /// for the wrapped type. A value object declared <c>ValueGeneratedOnUpdate()</c> was then stored with a generated
+    /// Guid, or on EF Core 11 with a temporary number, where the plain property is stored as it is (#288).
+    /// </remarks>
+    private static bool IsGeneratedByEf(IConventionProperty property)
+    {
+        if ((property.ValueGenerated & ValueGenerated.OnAdd) == 0 || !property.IsKey()) return false;
+        if (!property.IsForeignKey()) return true;
+
+        var foreignKeys = property.GetContainingForeignKeys().ToList();
+
+        return foreignKeys.Any(foreignKey => Position(foreignKey.Properties, property) == Position(foreignKey.PrincipalKey.Properties, property))
+            || foreignKeys.All(foreignKey => foreignKey.Properties.Any(other => other != property && other.IsNullable));
+    }
+
+    private static int Position(IReadOnlyList<IConventionProperty> properties, IConventionProperty property)
+    {
+        for (var index = 0; index < properties.Count; index++)
+            if (properties[index] == property) return index;
+
+        return -1;
     }
 }
