@@ -667,6 +667,44 @@ error ends with a link to this table. CMTK1023 is the one warning:
 The analyzers that come with the base package add CMTK0001 to CMTK0014. See
 [CodoMetis.TypeKit.Analyzers](https://www.nuget.org/packages/CodoMetis.TypeKit.Analyzers).
 
+### LAMA0625 in a web project
+
+From version 2.4.0 on, previews included, you don't get this error. Versions up to 2.3.x build on
+Metalama 2026.1, and its compiler is older than the .NET 11 SDK. A web project then fails to build
+(LAMA0625) in two cases:
+
+- **The .NET 11 SDK is the only SDK installed,** as in a .NET 11 container image. The error names
+  `Microsoft.CodeAnalysis.Razor.Compiler.dll`. A `net10.0` project fails too.
+- **The project references `Microsoft.AspNetCore.OpenApi` 11.** The error names
+  `Microsoft.AspNetCore.OpenApi.SourceGenerators.dll`, whatever SDKs you have installed.
+
+A web project that only references your domain project fails as well, because the generators come
+along with that reference.
+
+Move to 2.4.0 if you can. To stay on 2.3.x, do one of these:
+
+- **Keep the generators in the domain project.** Put `PrivateAssets="all"` on its reference to this
+  package. This works when the web project declares no value object of its own.
+
+  ```xml
+  <PackageReference Include="CodoMetis.TypeKit.Generators" Version="2.3.1" PrivateAssets="all" />
+  ```
+
+- **Reference Metalama 2027 yourself,** in the project that references this package.
+
+  ```xml
+  <PackageReference Include="Metalama.Framework" Version="2027.0.9-preview" />
+  ```
+
+**Good to know**
+
+- **A .NET 10 SDK beside the .NET 11 SDK fixes the first case only.** Metalama then takes the Razor
+  compiler from the .NET 10 SDK and warns (LAMA0617). No SDK has an older OpenAPI generator, so the
+  second case still fails.
+- **With `Microsoft.AspNetCore.OpenApi` 11, move to 2.4.0.** On 2.3.x either fix makes the project
+  build, and the OpenAPI document then answers 500
+  ([#286](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/286)).
+
 ## Reading the generated code
 
 Set `<MetalamaEmitCompilerTransformedFiles>true</MetalamaEmitCompilerTransformedFiles>` in the project,

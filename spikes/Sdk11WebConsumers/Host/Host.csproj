@@ -1,0 +1,24 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <!--
+      The host of that layout: OpenAPI and the ASP.NET Core satellite, no generators of its own, and the value
+      object from Domain. Tfm, TypeKit and OpenApi as in OneProject.csproj.
+  -->
+  <PropertyGroup>
+    <Tfm Condition="'$(Tfm)' == ''">net11.0</Tfm>
+    <TypeKit Condition="'$(TypeKit)' == ''">2.4.0-preview.1</TypeKit>
+    <OpenApi Condition="'$(OpenApi)' == '' and '$(Tfm)' == 'net10.0'">10.0.12</OpenApi>
+    <OpenApi Condition="'$(OpenApi)' == ''">11.0.0</OpenApi>
+    <TargetFramework>$(Tfm)</TargetFramework>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <UseSharedCompilation>false</UseSharedCompilation>
+    <NoWarn>$(NoWarn);ASP0020</NoWarn>
+    <DefineConstants>$(DefineConstants);OPENAPI</DefineConstants>
+  </PropertyGroup>
+  <ItemGroup>
+    <Compile Include="../src/Program.cs" />
+    <PackageReference Include="CodoMetis.TypeKit.AspNetCore" Version="$(TypeKit)" />
+    <PackageReference Include="Microsoft.AspNetCore.OpenApi" Version="$(OpenApi)" />
+    <ProjectReference Include="../Domain/Domain.csproj" />
+  </ItemGroup>
+</Project>
