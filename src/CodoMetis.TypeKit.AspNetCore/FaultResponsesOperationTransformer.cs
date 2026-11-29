@@ -180,20 +180,35 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
     /// <see cref="ProblemDetails"/>'s gets them from <see cref="ProblemSchemaAsync"/> as well. A <c>$ref</c> under
     /// <c>application/problem+json</c> to a type that is no problem is left alone. Null where no content is a problem.
     /// </summary>
+    /// <remarks>
+    /// ASP.NET Core 11 keeps every type an endpoint declares for a status, where ASP.NET Core 10 keeps the last, and
+    /// writes several under one media type as an <c>anyOf</c> of them. The problem is then an alternative of it: the
+    /// <c>anyOf</c> itself is no problem, and <c>fault</c> on it would be said of the other types too (issue 299).
+    /// </remarks>
     private static List<IOpenApiSchema>? DeclaredProblems(OpenApiOperationTransformerContext context, int status, IDictionary<string, MediaType> content)
     {
-        var problems = context.Description.SupportedResponseTypes
-                              .Where(declared => declared.StatusCode == status && declared.Type is { } type && typeof(ProblemDetails).IsAssignableFrom(type))
-                              .ToList();
+        var declaredTypes = context.Description.SupportedResponseTypes
+                                   .Where(declared => declared.StatusCode == status && declared.Type is { } type && type != typeof(void))
+                                   .ToList();
+        var problems = declaredTypes.Where(declared => typeof(ProblemDetails).IsAssignableFrom(declared.Type)).ToList();
         List<IOpenApiSchema>? schemas = null;
 
         foreach (var (mediaType, media) in content)
         {
-            var declaresProblem = problems.Any(declared => declared.ApiResponseFormats.Count == 0
-                                                        || declared.ApiResponseFormats.Any(format => string.Equals(format.MediaType, mediaType, StringComparison.OrdinalIgnoreCase)));
+            bool Under(Microsoft.AspNetCore.Mvc.ApiExplorer.ApiResponseType declared) =>
+                declared.ApiResponseFormats.Count == 0
+             || declared.ApiResponseFormats.Any(format => string.Equals(format.MediaType, mediaType, StringComparison.OrdinalIgnoreCase));
+
+            var declaresProblem = problems.Any(Under);
             if (!declaresProblem && mediaType != "application/problem+json") continue;
 
             schemas ??= [];
+            if (media.Schema is OpenApiSchema { AnyOf: { Count: > 0 } alternatives } && declaredTypes.Count(Under) > 1)
+            {
+                schemas.AddRange(alternatives.Select(alternative => ProblemAmong(context, alternative, problems.Where(Under))).OfType<IOpenApiSchema>());
+                continue;
+            }
+
             if (media.Schema is OpenApiSchema inline) schemas.Add(inline);
             else if (declaresProblem && media.Schema is OpenApiSchemaReference { Reference.Id: { } id }
                   && context.Document?.Components?.Schemas?.TryGetValue(id, out var component) == true && component is not null)
@@ -201,6 +216,34 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
         }
 
         return schemas;
+    }
+
+    /// <summary>
+    /// The schema to describe a problem on where <paramref name="alternative"/> is one of the declared problem
+    /// types' among several types: the component a reference to it names, or the inline schema that holds
+    /// <see cref="ProblemDetails"/>'s members as the host writes them, where the host inlines problems. Null for
+    /// another type's.
+    /// </summary>
+    private static IOpenApiSchema? ProblemAmong(
+        OpenApiOperationTransformerContext context, IOpenApiSchema alternative, IEnumerable<Microsoft.AspNetCore.Mvc.ApiExplorer.ApiResponseType> problems)
+    {
+        var services = context.ApplicationServices;
+        var json = services.GetRequiredService<IOptions<HttpJsonOptions>>().Value.SerializerOptions;
+
+        if (alternative is OpenApiSchemaReference { Reference.Id: { } id })
+        {
+            var options = services.GetRequiredService<IOptionsMonitor<OpenApiOptions>>().Get(context.DocumentName);
+
+            return problems.Any(problem => options.CreateSchemaReferenceId(json.GetTypeInfo(problem.Type!)) == id)
+                && context.Document?.Components?.Schemas?.TryGetValue(id, out var component) == true
+                       ? component
+                       : null;
+        }
+
+        return alternative is OpenApiSchema { Properties: { } properties } inline
+            && json.GetTypeInfo(typeof(ProblemDetails)).Properties.All(member => member.IsExtensionData || properties.ContainsKey(member.Name))
+                   ? inline
+                   : null;
     }
 
     /// <summary>
