@@ -216,7 +216,7 @@ The packages share one version and are released together, only through
    milestone, `Closes #<epic>`), and merge it with a merge commit. Tag that
    merge commit and push the tag: `git tag v1.0.0 && git push origin v1.0.0`. The workflow first checks
    the tag against `Version` and the dated heading, in under a minute. Then it runs every lane of the
-   build workflow (Linux, Windows and macOS, the pack and both smoke tests), checks the packages that
+   build workflow (Linux, Windows and macOS, the pack and the three smoke tests), checks the packages that
    run's Pack job packed against the version and the commit, and waits for approval in the `nuget`
    environment before pushing those same packages; it builds nothing a second time
    ([decision 134](design/adr/0134-the-release-publishes-the-packages-ci-packed.md)). The `verify` job's

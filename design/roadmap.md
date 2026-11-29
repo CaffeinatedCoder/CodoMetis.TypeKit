@@ -66,7 +66,7 @@ Small, each closable in a minor version. Found by the reviews named.
   project that references `Metalama.Framework` 2026.1 directly gets NU1605 and stays on TypeKit 2.3.x or raises its
   reference, and a woven `net11.0` project moves from C# 14 to 15. Its conditions: a build with no Metalama license
   passes in CI and a clean container on 2027 (#170), a CI and smoke-test lane with only SDK 11 installed builds a web
-  consumer (#281), the weaving review and the smoke test run on it, the changelog and the Generators README name the
+  consumer (#281, [decision 135](adr/0135-a-lane-whose-net-installation-holds-one-sdk.md)), the weaving review and the smoke test run on it, the changelog and the Generators README name the
   ceiling, the language-version change, the supported IDEs and what Metalama 2027 drops, and the release notes say
   whether 2.3.x is patched. `[Durable]` returns to the `_value` placeholder with it.
 - A `net11.0` target beside `net10.0`, in a 2.x minor when a feature needs it ([decision 44](adr/0044-2-0-0-net10-0-metalama.md)),
