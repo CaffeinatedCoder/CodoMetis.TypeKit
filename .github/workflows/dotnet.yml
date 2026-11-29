@@ -1,6 +1,6 @@
 # Build, test and pack on every push to main or a release branch and every PR into one, in lanes: the Linux
-# test leg always, the Windows leg and the pack (Pack and Consumer) when the change can affect them, and the
-# macOS leg only in a run that selects nothing.
+# test leg always, the Windows leg and the pack (Pack, Consumer and the smoke test where the SDK is alone) when
+# the change can affect them, and the macOS leg only in a run that selects nothing.
 # tools/CiLanes selects them from the changed paths in the changes job, and the CI job judges the run: every
 # selected job passed and every other was skipped (design/adr/0113-ci-runs-the-lanes-a-change-can-affect.md).
 # A PR into main, a push to main, a dispatch, the nightly run (nightly.yml) and the release (release.yml calls
@@ -239,6 +239,44 @@ jobs:
       - name: Consumer smoke test, packing its own feed
         run: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll
 
+  # The consumers Metalama compiles, built in a .NET installation that holds the pinned SDK and no other
+  # (design/adr/0135-a-lane-whose-net-installation-holds-one-sdk.md). Where Metalama's compiler has an older Roslyn than an
+  # analyzer of the SDK needs, it takes that analyzer from an older SDK in the same installation, and fails with
+  # LAMA0625 where there is none: the 2.3.1 packages do so on SDK 11 (#275). A hosted runner's installation holds
+  # several SDKs and setup-dotnet adds the pinned one to them, so no other job can show that failure. This one gives
+  # setup-dotnet a directory of its own. The smoke test refuses an installation that lists more than one SDK, and its
+  # control shows that Metalama's search finds no other: a web project on the published 2.3.1 packages fails there.
+  # A job of the pack lane, beside Consumer and packing its own feed as it does, so the solution is built there too.
+  sdk-alone:
+    name: Consumer smoke test (SDK alone)
+    runs-on: ubuntu-latest
+    needs: [ changes ]
+    if: needs.changes.outputs.pack == 'true'
+
+    steps:
+      - uses: actions/checkout@d23441a48e516b6c34aea4fa41551a30e30af803 # v6.1.0
+
+      # For the log: the SDKs of the image's own installation, which the directory below keeps this job out of.
+      - name: The SDKs the runner's image has
+        run: dotnet --list-sdks || echo "no dotnet on PATH"
+
+      # Read by setup-dotnet, which installs there, puts it first on PATH and points DOTNET_ROOT at it.
+      - name: A .NET installation directory of its own
+        run: echo "DOTNET_INSTALL_DIR=$RUNNER_TEMP/dotnet-alone" >> "$GITHUB_ENV"
+
+      - name: Setup .NET
+        uses: actions/setup-dotnet@26b0ec14cb23fa6904739307f278c14f94c95bf1 # v5.4.0
+        with:
+          global-json-file: global.json
+
+      # The smoke test is a tool project, run as its built dll (design/adr/0092). It targets net10.0 and starts on
+      # the installation's .NET 11 runtime, the only one there (RollForward in its project file).
+      - name: Build the consumer smoke test
+        run: dotnet build tools/ConsumerSmokeTest -c Release
+
+      - name: Consumer smoke test where the SDK is alone, packing its own feed
+        run: dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll --sdk-alone
+
   # The one required build check: every job the changes job selected succeeded and every other was skipped
   # (tools/CiLanes gate, design/adr/0113). A skipped job reads as a passing required check, so the legs
   # themselves cannot be required once they may be skipped (KB-043). Under always(), so a failed selection or a
@@ -247,7 +285,7 @@ jobs:
     name: CI
     runs-on: ubuntu-latest
     timeout-minutes: 10
-    needs: [ changes, test, pack, consumer ]
+    needs: [ changes, test, pack, consumer, sdk-alone ]
     if: always()
 
     steps:
