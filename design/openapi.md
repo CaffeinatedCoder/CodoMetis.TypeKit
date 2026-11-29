@@ -93,6 +93,23 @@ position, and the change lands in the hoisted component.
   and an operation without a fault response keeps ASP.NET's order; a member the endpoint
   leaves out (`WithoutFaults`) gives it no status and no problem type
   ([decision 78](adr/0078-fault-sets-compose-side-by-side.md)).
+- **ASP.NET Core 11** (the `net11.0` asset, on Microsoft.AspNetCore.OpenApi 11 and Microsoft.OpenApi 3; measured
+  2026-11-29, issue 214):
+  - *OpenAPI 3.2 is the document a host gets unless it names another version*, and its schemas are 3.1's
+    ([KB-072](knowledge/KB-072-asp-net-core-11-writes-openapi-3-2-by-default.md)). No transformer has code for 3.2:
+    the described-schema check takes a version from 3.1 on as 3.1. The tests' version axis is `OpenApiVersions`, with
+    3.2 on `net11.0`, and a test that names no version runs under the target's default.
+  - *A server-sent events response* is described by one event's schema, whose `data` is the payload's own schema
+    ([KB-071](knowledge/KB-071-asp-net-core-11-describes-a-server-sent-event-by-its-item-schema.md)). The schema
+    transformers reach the payload as they reach any schema, so a value object there is its component, or inline
+    with `InlineValueObjects`; the event around it is ASP.NET's (`ServerSentEventsTests`).
+  - *Several types declared for one status* are all kept, and under one media type they are an `anyOf`
+    ([KB-070](knowledge/KB-070-asp-net-core-11-keeps-every-type-declared-for-a-status.md)). Where a fault answers
+    that status, `fault` and `rule` go on the alternative that is a declared problem type, its component or its
+    inline schema, and never on the `anyOf` (issue 299).
+  - *A null* is ASP.NET's to add around a nullable body or response there, where the transformer added it on
+    ASP.NET Core 10; an operation's statuses are written ascending
+    ([KB-061](knowledge/KB-061-asp-net-core-11-writes-an-operation-s-statuses-ascending.md)).
 - **Known gaps, documented rather than fixed:** a validation attribute on a value-object property
   lands in the shared component, as ASP.NET does for any referenced schema (rules belong in `Create`);
   a property absent from a request body stays `default`, since System.Text.Json calls no converter

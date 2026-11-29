@@ -33,7 +33,7 @@ public sealed class SchemaTests
     public static TheoryData<string, OpenApiSpecVersion, bool> WrappedTypeFamilies()
     {
         var data = new TheoryData<string, OpenApiSpecVersion, bool>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var inline in new[] { false, true })
         foreach (var property in inline ? [.. Properties, .. InlineOnlyProperties] : Properties)
             data.Add(property, version, inline);
@@ -133,7 +133,7 @@ public sealed class SchemaTests
     public static TheoryData<string, string, OpenApiSpecVersion> ContainersOfOptionalValueObjects()
     {
         var data = new TheoryData<string, string, OpenApiSpecVersion>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0 })
+        foreach (var version in OpenApiVersions.V3)
         {
             data.Add("maybeCounts", "items", version);
             data.Add("maybeCountArray", "items", version);

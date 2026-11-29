@@ -20,7 +20,7 @@ public sealed class ParameterTests
     public static TheoryData<string, string, string, string, OpenApiSpecVersion> Parameters()
     {
         var data = new TheoryData<string, string, string, string, OpenApiSpecVersion>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0 })
+        foreach (var version in OpenApiVersions.V3)
         foreach (var (probe, control, name) in new[]
                  {
                      ("/probes/{id}", "/controls/{id}", "id"),                     // minimal API, route
@@ -85,6 +85,9 @@ public sealed class ParameterTests
     /// the same way are still described.
     /// </summary>
     [Theory]
+#if NET11_0_OR_GREATER
+    [InlineData(OpenApiSpecVersion.OpenApi3_2)]
+#endif
     [InlineData(OpenApiSpecVersion.OpenApi3_1)]
     [InlineData(OpenApiSpecVersion.OpenApi3_0)]
     [InlineData(OpenApiSpecVersion.OpenApi2_0)]

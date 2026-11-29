@@ -26,7 +26,7 @@ public sealed class ClosedSetSchemaTests
 {
     public sealed record Ticket(ProbeStatus Status, ProbeTier Tier);
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
     [Theory]
     [MemberData(nameof(Versions))]

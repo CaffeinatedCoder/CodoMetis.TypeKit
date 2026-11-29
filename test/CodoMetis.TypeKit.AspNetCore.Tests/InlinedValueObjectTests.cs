@@ -25,7 +25,7 @@ public sealed class InlinedValueObjectTests
     public static TheoryData<string, OpenApiSpecVersion, bool> PropertiesInEveryPosition()
     {
         var data = new TheoryData<string, OpenApiSpecVersion, bool>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0 })
+        foreach (var version in OpenApiVersions.V3)
         {
             foreach (var property in new[]
                      {
@@ -67,7 +67,7 @@ public sealed class InlinedValueObjectTests
     public static TheoryData<string, OpenApiSpecVersion, bool> EnumProperties()
     {
         var data = new TheoryData<string, OpenApiSpecVersion, bool>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0 })
+        foreach (var version in OpenApiVersions.V3)
         foreach (var property in new[] { "maybeWeekday", "weekday" })
         foreach (var enumsByName in new[] { false, true })
             data.Add(property, version, enumsByName);

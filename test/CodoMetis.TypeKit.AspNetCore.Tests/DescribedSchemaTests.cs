@@ -80,7 +80,7 @@ public sealed class DescribedSchemaTests
 
     public sealed record Priced([property: JsonConverter(typeof(CentsConverter))] ProbeAmount Price, ProbeAmount Plain);
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
     private static void Endpoints(WebApplication app)
     {
@@ -143,7 +143,7 @@ public sealed class DescribedSchemaTests
     private static void ShouldBeDecimalStringOrNull(JsonNode schema, OpenApiSpecVersion version, string where)
     {
         var copy = JsonNode.Parse(schema.ToJsonString())!.AsObject();
-        if (version == OpenApiSpecVersion.OpenApi3_1)
+        if (OpenApiVersions.NullIsAType(version))
         {
             copy["type"]!.AsArray().Select(t => t!.GetValue<string>()).ShouldBe(["null", "string"], ignoreOrder: true, where);
             copy["type"] = "string";
@@ -209,7 +209,7 @@ public sealed class DescribedSchemaTests
     {
         var data = new TheoryData<string, OpenApiSpecVersion, bool, bool>();
         foreach (var path in ParameterPaths.Keys)
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var strict in new[] { false, true })
         foreach (var converter in new[] { true, false })
             data.Add(path, version, strict, converter);
@@ -403,7 +403,7 @@ public sealed class DescribedSchemaTests
         var document = await DocumentAsync(version, json: null);
 
         // 3.0 has no way to say a reference to a component is nullable, and ASP.NET writes the bare reference.
-        if (version == OpenApiSpecVersion.OpenApi3_1) AdmitsNull(document.Property(nameof(Labels), "optional")).ShouldBeTrue("a nullable property");
+        if (OpenApiVersions.NullIsAType(version)) AdmitsNull(document.Property(nameof(Labels), "optional")).ShouldBeTrue("a nullable property");
         AdmitsNull(document.Property(nameof(Labels), "described")["items"]!).ShouldBe(AdmitsNull(document.Property(nameof(Labels), "plain")["items"]!), "an element, as ASP.NET has a string?'s");
         AdmitsNull(document.Property(nameof(Labels), "describedNamed")["additionalProperties"]!).ShouldBe(AdmitsNull(document.Property(nameof(Labels), "plainNamed")["additionalProperties"]!), "a value, as ASP.NET has a string?'s");
     }
@@ -567,7 +567,7 @@ public sealed class DescribedSchemaTests
             type == typeof(ProbeAmount) ? System.Text.Json.Serialization.Metadata.JsonMetadataServices.CreateValueInfo<ProbeAmount>(options, new CentsConverter()) : null;
     }
 
-    public static TheoryData<string, OpenApiSpecVersion> WritersAndVersions => new(Writers.Keys.SelectMany(writer => new[] { (writer, OpenApiSpecVersion.OpenApi3_1), (writer, OpenApiSpecVersion.OpenApi3_0) }));
+    public static TheoryData<string, OpenApiSpecVersion> WritersAndVersions => new(Writers.Keys.SelectMany(writer => OpenApiVersions.V3.Select(version => (writer, version))));
 
     /// <summary>
     /// The matrix: whatever writes a value object, in whichever position and document version, each
@@ -714,7 +714,7 @@ public sealed class DescribedSchemaTests
         var data = new TheoryData<string, bool, OpenApiSpecVersion>();
         foreach (var how in new[] { "a decimal converter", "a resolver's nullable decimal converter", "a converter replacing the value object's", "a resolver's converter replacing the value object's" })
         foreach (var components in new[] { true, false })
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0 })
+        foreach (var version in OpenApiVersions.V3)
             data.Add(how, components, version);
         return data;
     }
@@ -767,14 +767,15 @@ public sealed class DescribedSchemaTests
     /// An <c>if</c> and its branches judge the whole value, so a conditional description admits null only in
     /// a branch beside it: in a nullable property and in a patch, judged by a validator.
     /// </summary>
-    [Fact]
-    public async Task A_conditional_description_admits_null_beside_its_branches()
+    [Theory]
+    [MemberData(nameof(JsonSchemaVersions))]
+    public async Task A_conditional_description_admits_null_beside_its_branches(OpenApiSpecVersion version)
     {
-        var document = await DocumentAsync(OpenApiSpecVersion.OpenApi3_1, json => json.SerializerOptions.Converters.Add(new JsonSchemaDescriptions().Describe<decimal>(JsonSchemaDescription.Of(Conditional))));
+        var document = await DocumentAsync(version, json => json.SerializerOptions.Converters.Add(new JsonSchemaDescriptions().Describe<decimal>(JsonSchemaDescription.Of(Conditional))));
 
         foreach (var property in new[] { "maybe", "change" })
         {
-            var valid = PatchSchemaTests.Validator(document, document.Property(nameof(Conditioned), property), OpenApiSpecVersion.OpenApi3_1);
+            var valid = PatchSchemaTests.Validator(document, document.Property(nameof(Conditioned), property), version);
             valid("null").ShouldBeTrue($"'{property}' admits null: {document.Property(nameof(Conditioned), property).ToJsonString()}");
             valid("1").ShouldBeTrue($"'{property}' admits what the condition admits");
             valid("-1").ShouldBeFalse($"'{property}' refuses what the condition refuses");
@@ -802,7 +803,7 @@ public sealed class DescribedSchemaTests
     {
         var described = JsonNode.Parse(schema)!.AsObject();
 
-        Should.NotThrow(() => DescribedSchemaTransformer.Parse(described, typeof(decimal), OpenApiSpecVersion.OpenApi3_1));
+        foreach (var version in JsonSchemaVersions) Should.NotThrow(() => DescribedSchemaTransformer.Parse(described, typeof(decimal), version), version.ToString());
         var refusal = Should.Throw<InvalidOperationException>(() => DescribedSchemaTransformer.Parse(described, typeof(decimal), OpenApiSpecVersion.OpenApi3_0));
         refusal.Message.ShouldContain("OpenAPI 3.0 document");
         refusal.Message.ShouldContain($"'{keyword}'");
@@ -822,7 +823,10 @@ public sealed class DescribedSchemaTests
     public void A_description_a_3_0_document_holds_in_its_own_spelling_is_kept(string schema) =>
         Should.NotThrow(() => DescribedSchemaTransformer.Parse(JsonNode.Parse(schema)!.AsObject(), typeof(decimal), OpenApiSpecVersion.OpenApi3_0));
 
-    /// <summary>The version checked is the document's: the same host, the same description, refused in 3.0 and served in 3.1.</summary>
+    /// <summary>The versions that are JSON Schema 2020-12, which hold every keyword a description may use: 3.1, and 3.2 on ASP.NET Core 11.</summary>
+    public static TheoryData<OpenApiSpecVersion> JsonSchemaVersions => [.. OpenApiVersions.V3.Where(OpenApiVersions.NullIsAType)];
+
+    /// <summary>The version checked is the document's: the same host, the same description, refused in 3.0 and served in 3.1 and later.</summary>
     [Fact]
     public async Task The_version_checked_is_the_document_s()
     {
@@ -833,7 +837,11 @@ public sealed class DescribedSchemaTests
         refusal.Message.ShouldContain("'/if'");
         refusal.Message.ShouldContain("3.0");
 
-        await Should.NotThrowAsync(() => DocumentAsync(OpenApiSpecVersion.OpenApi3_1, json));
+        foreach (var version in JsonSchemaVersions)
+        {
+            var document = await DocumentAsync(version, json);
+            document.Component(nameof(Conditioned)).ToJsonString().ShouldContain("\"if\":{\"type\":\"integer\"}", Case.Sensitive, $"{version}: the condition is written as described");
+        }
     }
 }
 

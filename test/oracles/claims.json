@@ -3130,6 +3130,21 @@
     ]
   },
   {
+    "id": "N01-openapi-3-2-and-server-sent-events",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "On ASP.NET Core 11 it holds in OpenAPI 3.2 too, which is the default there, and for the events of a server-sent events response.",
+    "claim": "On ASP.NET Core 11 it holds in OpenAPI 3.2 too, which is the default there, and for the events of a server-sent events response.",
+    "oracle": "differential",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "SchemaTests",
+      "NullablePositionTests",
+      "ServerSentEventsTests"
+    ]
+  },
+  {
     "id": "O01-default-is-none",
     "source": "docs/option.md#option",
     "quote": "An option that says it has a value always has one: `T` is `notnull`, `Option.Some(null)` throws, and a `default(Option<T>)` is `None`.",

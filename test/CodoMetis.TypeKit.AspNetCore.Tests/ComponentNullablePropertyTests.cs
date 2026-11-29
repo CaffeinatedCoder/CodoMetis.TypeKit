@@ -34,7 +34,7 @@ public sealed class ComponentNullablePropertyTests
     public static TheoryData<OpenApiSpecVersion, string, string> Positions()
     {
         var data = new TheoryData<OpenApiSpecVersion, string, string>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         {
             data.Add(version, "get-only", "GetOnlyTimeSpan");
             data.Add(version, "field", "FieldTimeSpan");
@@ -131,7 +131,7 @@ public sealed class ComponentNullablePropertyTests
     public static TheoryData<OpenApiSpecVersion, bool, bool, string> VariantRows()
     {
         var data = new TheoryData<OpenApiSpecVersion, bool, bool, string>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var components in new[] { true, false })
         foreach (var respectNullableAnnotations in new[] { false, true })
         foreach (var (name, _, _) in Variants)

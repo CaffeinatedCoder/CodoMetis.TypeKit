@@ -33,13 +33,13 @@ internal sealed class ProbeHost : IAsyncDisposable
     public IServiceProvider Services => _app.Services;
 
     /// <summary>The document with <c>AddTypeKit()</c> and nothing else configured, built once per version.</summary>
-    public static Task<OpenApiJson> DefaultDocumentAsync(OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1) =>
+    public static Task<OpenApiJson> DefaultDocumentAsync(OpenApiSpecVersion version = OpenApiVersions.Default) =>
         Defaults.GetOrAdd(version, static v => DocumentAsync(openApi => openApi.AddTypeKit(), version: v));
 
     public static async Task<OpenApiJson> DocumentAsync(
         Action<OpenApiOptions>? openApi = null,
         Action<JsonOptions>? json = null,
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         Action<WebApplication>? endpoints = null,
         Type[]? controllers = null,
         Action<IServiceCollection>? services = null)
@@ -51,7 +51,7 @@ internal sealed class ProbeHost : IAsyncDisposable
     public static async Task<ProbeHost> StartAsync(
         Action<OpenApiOptions>? openApi = null,
         Action<JsonOptions>? json = null,
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         Action<WebApplication>? endpoints = null,
         Type[]? controllers = null,
         Action<IServiceCollection>? services = null)

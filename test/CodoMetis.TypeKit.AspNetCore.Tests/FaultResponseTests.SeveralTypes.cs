@@ -11,7 +11,7 @@ namespace CodoMetis.TypeKit.AspNetCore.Tests;
 /// <summary>
 /// Several types declared for one status a fault answers. ASP.NET Core 10 keeps the last declaration; ASP.NET Core
 /// 11 keeps every one, each media type an entry of the response's content, and several types under one media type
-/// an <c>anyOf</c> of them. The transformer describes <c>fault</c> and <c>rule</c> on the problem among them and on
+/// an <c>anyOf</c> of them (KB-070). The transformer describes <c>fault</c> and <c>rule</c> on the problem among them and on
 /// nothing else, and the rest of the response is ASP.NET's.
 /// </summary>
 public sealed partial class FaultResponseTests
@@ -37,7 +37,7 @@ public sealed partial class FaultResponseTests
         var data = new TheoryData<string, string, OpenApiSpecVersion, bool>();
         foreach (var declared in SeveralAtOneStatus.Keys)
         foreach (var host in (string[])[Minimal, Mvc])
-        foreach (var version in (OpenApiSpecVersion[])[OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0])
+        foreach (var version in OpenApiVersions.Every)
         foreach (var inline in (bool[])[false, true])
             data.Add(declared, host, version, inline);
 
