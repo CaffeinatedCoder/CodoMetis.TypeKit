@@ -34,8 +34,10 @@
 
     <!--
         Package validation compares every pack with the last release on nuget.org, so ApiCompat
-        fails a pack that breaks the public surface of the last release. The baseline moves to each release as it
-        ships (CONTRIBUTING.md, "Releasing", step 4); a major version is the only one allowed to break it.
+        fails a pack that breaks the public surface of the last release. The baseline moves to each stable release
+        as it ships (CONTRIBUTING.md, "Releasing", step 5), never to a preview (design/adr/0134); a major version
+        is the only one allowed to break it. A package with two targets is also compared with itself: a member
+        its net10.0 assembly has and its net11.0 assembly lacks fails the pack (CP0002).
 
         GeneratePackageOnBuild is deliberately NOT set: it silently turns `dotnet pack` into a
         no-build pack of whatever happens to be in bin/ (see CodoMetis.ValueRanges).

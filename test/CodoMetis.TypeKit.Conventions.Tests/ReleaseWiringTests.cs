@@ -25,6 +25,12 @@ public sealed partial class ReleaseWiringTests
     private const string SmokeTestProject = "tools/ConsumerSmokeTest/ConsumerSmokeTest.csproj";
     private const string SmokeTest = "dotnet tools/ConsumerSmokeTest/bin/Release/net10.0/consumer-smoke-test.dll";
 
+    /// <summary>The release's own checks, a tool project (design/adr/0134), and the dll release.yml runs.</summary>
+    private const string ReleaseCheck = "dotnet tools/ReleaseCheck/bin/Release/net10.0/release-check.dll";
+
+    /// <summary>The condition every cache step of the build workflow carries: off in the run whose packages are published.</summary>
+    private const string NotPublishing = "${{ !inputs.publishing }}";
+
     private static string ReleaseWorkflow => Workflow(ReleaseWorkflowFileName);
 
     private static string BuildWorkflow => Workflow("dotnet.yml");
@@ -40,13 +46,18 @@ public sealed partial class ReleaseWiringTests
         Job(ReleaseWorkflow, "publish").ShouldMatch($@"(?m)^\s+environment:\s*{PublishEnvironment}\s*$",
             $"The publish job is not gated on the '{PublishEnvironment}' environment. The OIDC token carries it as a claim, and it is the approval gate.");
 
-    /// <summary>The split exists so that nothing running unattended can mint a publishing token, and no job can both publish and write to the repository.</summary>
+    /// <summary>
+    /// The split exists so that nothing running unattended can mint a publishing token, and no job can both publish and
+    /// write to the repository: only <c>publish</c> mints, only <c>release</c> writes, and the jobs that check
+    /// (<c>preflight</c>, <c>verify</c>) and the build workflow they frame (<c>ci</c>) do neither.
+    /// </summary>
     [Fact]
     public void Only_the_publish_job_may_mint_a_token()
     {
         var jobs = Jobs(ReleaseWorkflow);
 
-        jobs.Keys.ShouldBe(["ci", "verify", "publish", "release"], ignoreOrder: true, "The release workflow no longer has the ci/verify/publish/release split these tests assume.");
+        jobs.Keys.ShouldBe(["preflight", "ci", "verify", "publish", "release"], ignoreOrder: true,
+            "The release workflow no longer has the preflight/ci/verify/publish/release split these tests assume.");
 
         foreach (var (name, job) in jobs)
         {
@@ -54,10 +65,12 @@ public sealed partial class ReleaseWiringTests
 
             mintsToken.ShouldBe(name == "publish",
                 name == "publish" ? "The publish job does not request id-token: write, so OIDC login cannot work." : $"The {name} job may mint an OIDC token.");
-
-            if (mintsToken)
-                ContentsWrite().IsMatch(job).ShouldBeFalse("The publish job can both mint a token and write to the repository.");
+            ContentsWrite().IsMatch(job).ShouldBe(name == "release",
+                name == "release" ? "The release job cannot create the GitHub release without contents: write." : $"The {name} job may write to the repository.");
         }
+
+        Regex.IsMatch(ReleaseWorkflow[..ReleaseWorkflow.IndexOf("\njobs:", StringComparison.Ordinal)], @"(?m)^permissions:\s*\n  contents: read\s*\n(?!  )")
+             .ShouldBeTrue("release.yml's workflow-level permissions are no longer contents: read alone, so a job that names none gets more.");
     }
 
     /// <summary>
@@ -87,26 +100,62 @@ public sealed partial class ReleaseWiringTests
             "The symbol push names no --symbol-source, so a .snupkg NuGet resolves no symbol endpoint for is skipped without an error.");
     }
 
+    /// <summary>
+    /// The preflight job hands tools/ReleaseCheck the Version property as MSBuild evaluates it, the ref and the
+    /// changelog, and <c>ci</c> waits for it: a tag that is not <c>v&lt;Version&gt;</c> fails in under a minute, before
+    /// the lanes start. What the check refuses is held by its own tests (<c>PreflightTests</c>); this holds that the
+    /// workflow asks it, with nothing that could skip the question.
+    /// </summary>
     [Fact]
-    public void The_release_checks_the_tag_against_the_version_property() =>
-        Job(ReleaseWorkflow, "verify").ShouldContain("does not match Directory.Build.props",
-            Case.Sensitive, "The release does not verify the pushed tag against the Version property, so it would publish whatever was typed.");
+    public void The_release_checks_the_tag_and_the_changelog_before_CI_starts()
+    {
+        var preflight = Job(ReleaseWorkflow, "preflight");
+        var steps = Steps(preflight).ToList();
+
+        preflight.ShouldNotMatch(JobKey("if", ".*"), "release.yml:preflight carries a job-level condition, so a release can skip its tag and changelog check.");
+        preflight.ShouldNotMatch(JobKey("needs", ".*"), "release.yml:preflight waits for another job, so a mistyped tag no longer fails first.");
+
+        var resolve = steps.SingleOrDefault(step => Regex.IsMatch(step, @"(?m)^\s+id:\s*version\s*$"));
+        resolve.ShouldNotBeNull("release.yml:preflight has no step with id version.");
+        resolve.ShouldContain("dotnet msbuild src/CodoMetis.TypeKit/CodoMetis.TypeKit.csproj -getProperty:Version", Case.Sensitive,
+            "release.yml:preflight does not evaluate the Version property with MSBuild, so the tag is checked against something other than what the packages carry.");
+
+        var check = steps.SingleOrDefault(step => step.Contains($"{ReleaseCheck} preflight", StringComparison.Ordinal));
+        check.ShouldNotBeNull("release.yml:preflight does not run release-check preflight, so it would publish whatever was typed.");
+        check.ShouldNotMatch(@"(?m)^\s+if:", "release.yml:preflight's check carries a condition.");
+        check.ShouldMatch(@"(?m)^\s+id:\s*check\s*$", "release.yml:preflight's check is not the step with id check, whose outputs the job hands on.");
+        check.ShouldContain("VERSION: ${{ steps.version.outputs.version }}", Case.Sensitive, "The check is not given the version the step before it evaluated.");
+
+        // The publish job's own condition: the run that publishes is the run held to a dated heading.
+        var publishes = Regex.Match(Job(ReleaseWorkflow, "publish"), @"(?m)^    if:\s*\$\{\{\s*(?<condition>.+?)\s*\}\}\s*$").Groups["condition"].Value;
+        publishes.ShouldBe("github.event_name == 'push' || !inputs.dry_run", "release.yml:publish no longer runs on a tag's push or a dispatch with the dry run off.");
+        check.ShouldContain($"PUBLISHING: ${{{{ {publishes} }}}}", Case.Sensitive,
+            "The check's PUBLISHING is not the publish job's condition, so a run that publishes is not the run held to a dated changelog heading.");
+
+        foreach (var argument in new[] { @"--version ""$VERSION""", @"--ref ""$GITHUB_REF""", @"--publishing ""$PUBLISHING""", "--changelog CHANGELOG.md", @"--output ""$GITHUB_OUTPUT""" })
+            check.ShouldContain(argument, Case.Sensitive, $"release.yml:preflight does not pass {argument} to the check.");
+
+        preflight.ShouldMatch(@"(?m)^\s+run:\s*dotnet build tools/ReleaseCheck -c Release\s*$", "release.yml:preflight runs the check without building it in Release first.");
+        preflight.IndexOf("dotnet build tools/ReleaseCheck", StringComparison.Ordinal).ShouldBeLessThan(preflight.IndexOf($"{ReleaseCheck} preflight", StringComparison.Ordinal),
+            "release.yml:preflight builds the check after running it.");
+
+        foreach (var output in new[] { "version", "prerelease" })
+            preflight.ShouldMatch($@"(?m)^      {output}:\s*\$\{{\{{ steps\.check\.outputs\.{output} \}}\}}\s*$",
+                $"release.yml:preflight has no `{output}` output taken from the check's, so the jobs after it have nothing to read.");
+
+        Job(ReleaseWorkflow, "ci").ShouldMatch(JobKey("needs", @"(?:preflight|\[\s*preflight\s*\])"),
+            "release.yml:ci does not need preflight, so every lane runs before a mistyped tag fails.");
+    }
 
     [Fact]
-    public void The_release_refuses_a_version_the_changelog_has_not_dated() =>
-        Job(ReleaseWorkflow, "verify").ShouldMatch(@"(?m)^\s+- name: Verify the changelog dates this version\s*$",
-            "The release no longer checks that CHANGELOG.md dates the version it publishes.");
-
-    [Fact]
-    public void Both_workflows_run_the_consumer_smoke_test_against_the_packed_feed()
+    public void The_build_workflow_runs_the_consumer_smoke_test_in_both_modes()
     {
         File.Exists(Path.Combine(Repository.Root, SmokeTestProject)).ShouldBeTrue($"{SmokeTestProject} does not exist.");
 
-        foreach (var (workflow, text) in new[] { ("release.yml", ReleaseWorkflow), ("dotnet.yml", BuildWorkflow) })
-            text.ShouldMatch($@"(?m)^\s+run:\s*{Regex.Escape(SmokeTest)} dist\s*$", $"{workflow} does not run the smoke test against its packed feed.");
-
-        BuildWorkflow.ShouldMatch($@"(?m)^\s+run:\s*{Regex.Escape(SmokeTest)}\s*$",
-            "dotnet.yml does not run the smoke test in its other mode, packing its own feed.");
+        Job(BuildWorkflow, "pack").ShouldMatch($@"(?m)^\s+run:\s*{Regex.Escape(SmokeTest)} dist\s*$",
+            "dotnet.yml:pack does not run the smoke test against its packed feed, so the release publishes packages nothing installed.");
+        Job(BuildWorkflow, "consumer").ShouldMatch($@"(?m)^\s+run:\s*{Regex.Escape(SmokeTest)}\s*$",
+            "dotnet.yml:consumer does not run the smoke test in its other mode, packing its own feed.");
     }
 
     /// <summary>
@@ -121,7 +170,7 @@ public sealed partial class ReleaseWiringTests
                    .Where(job => SmokeTestStep().IsMatch(job.Text))
                    .ToList();
 
-        jobs.Count.ShouldBeGreaterThanOrEqualTo(3, "the release's verify job and the build workflow's pack and consumer jobs");
+        jobs.Select(job => job.Name).ShouldBe(["dotnet.yml:pack", "dotnet.yml:consumer"], ignoreOrder: true, "the build workflow's pack and consumer jobs, and no job of the release");
 
         foreach (var (name, text) in jobs)
         {
@@ -145,7 +194,7 @@ public sealed partial class ReleaseWiringTests
                    .Where(job => SmokeTestStep().IsMatch(job.Text))
                    .ToList();
 
-        jobs.Count.ShouldBeGreaterThanOrEqualTo(3, "the release's verify job and the build workflow's pack and consumer jobs");
+        jobs.Select(job => job.Name).ShouldBe(["dotnet.yml:pack", "dotnet.yml:consumer"], ignoreOrder: true, "the build workflow's pack and consumer jobs, and no job of the release");
 
         foreach (var (name, text) in jobs)
         {
@@ -249,14 +298,79 @@ public sealed partial class ReleaseWiringTests
 
     /// <summary>
     /// The release runs every lane of the build workflow before it verifies (#74): the Windows and macOS legs and the
-    /// smoke test's own-feed mode, which a pull request may have skipped.
+    /// smoke test's own-feed mode, which a pull request may have skipped, and the Pack job, whose packages it
+    /// publishes. <c>verify</c> waits for all of it, and <c>publish</c> for <c>verify</c>.
     /// </summary>
     [Fact]
     public void The_release_runs_the_build_workflow_before_it_verifies()
     {
         BuildWorkflow.ShouldMatch(@"(?m)^  workflow_call:\s*$", "dotnet.yml cannot be called: it has no workflow_call trigger.");
         Job(ReleaseWorkflow, "ci").ShouldMatch(JobKey("uses", Regex.Escape("./.github/workflows/dotnet.yml")), "release.yml:ci does not call dotnet.yml.");
-        Job(ReleaseWorkflow, "verify").ShouldMatch(JobKey("needs", @"(?:ci|\[\s*ci\s*\])"), "release.yml:verify does not need ci, so it packs without the full matrix.");
+        Needs(Job(ReleaseWorkflow, "verify")).ShouldContain("ci", "release.yml:verify does not need ci, so it reads the packages before the lanes have passed, or finds none.");
+        Needs(Job(ReleaseWorkflow, "publish")).ShouldContain("verify", "release.yml:publish does not need verify, so it pushes packages nothing checked.");
+        Needs(Job(ReleaseWorkflow, "release")).ShouldContain("publish", "release.yml:release does not need publish, so a GitHub release can name packages nuget.org never got.");
+
+        foreach (var name in new[] { "verify", "publish", "release" })
+            Needs(Job(ReleaseWorkflow, name)).ShouldContain("preflight", $"release.yml:{name} reads the version from preflight's outputs and does not need it, so it reads an empty one.");
+    }
+
+    /// <summary>
+    /// The run whose packages are published restores from nuget.org and from no cache (#249): NuGet checks a package's
+    /// signature as it extracts it, and a cache's contents skipped that check and can be written by any run on the
+    /// default branch. <c>release.yml</c> says so with <c>publishing: true</c>, and every cache step of the build
+    /// workflow is off under it. A <c>ref</c> check would miss a dispatch of the release from a branch.
+    /// </summary>
+    [Fact]
+    public void The_run_whose_packages_are_published_restores_no_cache()
+    {
+        Regex.IsMatch(BuildWorkflow, @"(?m)^  workflow_call:\s*\n    inputs:\s*\n(?:      #.*\n)*      publishing:\s*\n(?:        .*\n)*?        type:\s*boolean\s*\n")
+             .ShouldBeTrue("dotnet.yml's workflow_call has no boolean `publishing` input, so a caller cannot turn its caches off.");
+        Regex.IsMatch(Job(ReleaseWorkflow, "ci"), @"(?m)^    with:\s*\n      publishing:\s*true\s*$")
+             .ShouldBeTrue("release.yml:ci does not pass `publishing: true`, so the packages it publishes may be built from a cache.");
+
+        CachedWhilePublishing(BuildWorkflow).ShouldBeEmpty(
+            $"These steps of dotnet.yml restore or save a cache in the run whose packages are published. Give each `if: {NotPublishing}`.");
+        CachedWhilePublishing(ReleaseWorkflow.Replace(NotPublishing, "", StringComparison.Ordinal)).ShouldBeEmpty(
+            "release.yml caches. Every job of the release restores from nuget.org; `inputs.publishing` is the build workflow's, and says nothing here.");
+    }
+
+    /// <summary>The cache check itself, on steps of each shape: it must see a cache to refuse one, and dotnet.yml may hold none.</summary>
+    [Theory]
+    [InlineData("uses: actions/cache@0123456789abcdef0123456789abcdef01234567 # v5.0.0\n        with:\n          path: ~/.nuget/packages", true)]
+    [InlineData("uses: actions/cache/restore@0123456789abcdef0123456789abcdef01234567 # v5.0.0\n        with:\n          path: ~/.nuget/packages", true)]
+    [InlineData("uses: actions/cache/save@0123456789abcdef0123456789abcdef01234567 # v5.0.0", true)]
+    [InlineData("uses: actions/setup-dotnet@0123456789abcdef0123456789abcdef01234567 # v5.4.0\n        with:\n          global-json-file: global.json\n          cache: true", true)]
+    [InlineData("uses: actions/setup-dotnet@0123456789abcdef0123456789abcdef01234567 # v5.4.0\n        with:\n          cache-dependency-path: '**/packages.lock.json'", true)]
+    [InlineData("uses: actions/cache@0123456789abcdef0123456789abcdef01234567 # v5.0.0\n        if: github.event_name == 'pull_request'", true)]
+    [InlineData("uses: actions/cache@0123456789abcdef0123456789abcdef01234567 # v5.0.0\n        if: ${{ !inputs.publishing }}\n        with:\n          path: ~/.nuget/packages", false)]
+    [InlineData("if: ${{ !inputs.publishing }}\n        uses: actions/cache/restore@0123456789abcdef0123456789abcdef01234567 # v5.0.0", false)]
+    [InlineData("uses: actions/setup-dotnet@0123456789abcdef0123456789abcdef01234567 # v5.4.0\n        with:\n          global-json-file: global.json", false)]
+    [InlineData("run: dotnet restore --no-cache\n        # a cache: of nothing", false)]
+    public void A_cache_step_is_seen_unless_it_is_off_while_publishing(string step, bool refused)
+    {
+        var workflow = $"name: Sample\n\njobs:\n  build:\n    runs-on: ubuntu-latest\n    steps:\n      - name: Sample\n        {step}\n";
+
+        CachedWhilePublishing(workflow).Count.ShouldBe(refused ? 1 : 0, step);
+    }
+
+    /// <summary>
+    /// The steps that use a cache and do not carry <see cref="NotPublishing"/>: an <c>actions/cache</c> action, its
+    /// restore or save half, and a setup action told to cache.
+    /// </summary>
+    private static List<string> CachedWhilePublishing(string workflow) =>
+    [
+        .. Jobs(workflow).SelectMany(job => Steps(job.Value).Select(step => (Job: job.Key, Step: step)))
+                         .Where(entry => Regex.IsMatch(entry.Step, @"(?m)^\s*uses:\s*actions/cache(?:/[a-z]+)?@") || Regex.IsMatch(entry.Step, @"(?m)^\s+cache(?:-[a-z-]+)?:"))
+                         .Where(entry => !Regex.IsMatch(entry.Step, $@"(?m)^\s*if:\s*{Regex.Escape(NotPublishing)}\s*$"))
+                         .Select(entry => $"{entry.Job}: {entry.Step.Split('\n')[0].Trim()}")
+    ];
+
+    /// <summary>The jobs a job waits for, from its <c>needs</c> key, written as one name or as a list.</summary>
+    private static string[] Needs(string job)
+    {
+        var needs = Regex.Match(job, @"(?m)^    needs:\s*\[?(?<jobs>[^\]\n]*?)\]?\s*$");
+
+        return needs.Success ? needs.Groups["jobs"].Value.Split(',', StringSplitOptions.TrimEntries | StringSplitOptions.RemoveEmptyEntries) : [];
     }
 
     /// <summary>
@@ -291,19 +405,101 @@ public sealed partial class ReleaseWiringTests
     }
 
     /// <summary>
-    /// The release packs and smoke-tests always: the artifacts it publishes are the artifacts it tested, whatever
-    /// the tag's diff. Neither its verify job nor the pack or smoke test step carries a condition.
+    /// The release publishes the packages its own call of the build workflow packed (design/adr/0134): the artifacts
+    /// published are the artifacts the smoke test installed, whatever the tag's diff. So the Pack job's steps carry no
+    /// condition, <c>verify</c>, <c>publish</c> and <c>release</c> read the artifact that job uploads, by the name it
+    /// uploads it under, and <c>verify</c> holds it to the version, the commit and the shipping projects with
+    /// tools/ReleaseCheck (<c>PackagesTests</c> hold what that refuses).
     /// </summary>
     [Fact]
-    public void The_release_packs_and_smoke_tests_unconditionally()
+    public void The_release_publishes_the_packages_the_pack_job_packed()
     {
-        var job = Job(ReleaseWorkflow, "verify");
-        var steps = Steps(job).ToList();
+        var pack = Steps(Job(BuildWorkflow, "pack")).ToList();
 
-        job.ShouldNotMatch(JobKey("if", ".*"), "release.yml:verify carries a job-level condition; the release packs and smoke-tests every tag.");
+        var upload = pack.Single(step => step.Contains("actions/upload-artifact@", StringComparison.Ordinal));
+        var artifact = Regex.Match(upload, @"(?m)^\s+name:\s*(?<name>\S+)\s*$").Groups["name"].Value;
+        artifact.ShouldNotBeEmpty("dotnet.yml:pack's upload names no artifact.");
+        foreach (var glob in new[] { "dist/*.nupkg", "dist/*.snupkg", "dist/*.cdx.json" })
+            upload.ShouldMatch($@"(?m)^\s+{Regex.Escape(glob)}\s*$", $"dotnet.yml:pack does not upload {glob}, which the release publishes or attaches.");
 
-        foreach (var (what, step) in new[] { ("pack", steps.Single(candidate => candidate.Contains("dotnet pack", StringComparison.Ordinal))), ("smoke test", steps.Single(candidate => SmokeTestStep().IsMatch(candidate))) })
-            step.ShouldNotMatch(@"(?m)^\s+if:", $"release.yml:verify's {what} step carries a condition; the release packs and smoke-tests every tag.");
+        var steps = new[]
+        {
+            ("build", pack.Single(step => Regex.IsMatch(step, @"(?m)^\s+run:\s*dotnet build CodoMetis\.TypeKit\.slnx -c Release\s*$"))),
+            ("pack", pack.Single(step => Regex.IsMatch(step, @"(?m)^\s+run:\s*dotnet pack CodoMetis\.TypeKit\.slnx -c Release --no-build -o dist\s*$"))),
+            ("smoke test", pack.Single(step => SmokeTestStep().IsMatch(step))),
+            ("SBOM", pack.Single(step => step.Contains("dotnet cyclonedx", StringComparison.Ordinal))),
+            ("upload", upload),
+        };
+        foreach (var (what, step) in steps)
+            step.ShouldNotMatch(@"(?m)^\s+if:", $"dotnet.yml:pack's {what} step carries a condition; the release publishes what this job packs, smoke-tested, every time.");
+        steps.Select(step => pack.IndexOf(step.Item2)).ShouldBeInOrder(SortDirection.Ascending, "dotnet.yml:pack no longer builds, packs, smoke-tests, writes the SBOMs and uploads in that order.");
+
+        var verify = Job(ReleaseWorkflow, "verify");
+        verify.ShouldNotMatch(JobKey("if", ".*"), "release.yml:verify carries a job-level condition; the release checks the packages of every tag.");
+
+        foreach (var name in new[] { "verify", "publish", "release" })
+        {
+            var download = Steps(Job(ReleaseWorkflow, name)).SingleOrDefault(step => step.Contains("actions/download-artifact@", StringComparison.Ordinal));
+
+            download.ShouldNotBeNull($"release.yml:{name} downloads no artifact, or more than one.");
+            download.ShouldMatch($@"(?m)^\s+name:\s*{Regex.Escape(artifact)}\s*$", $"release.yml:{name} does not download `{artifact}`, the artifact dotnet.yml:pack uploads.");
+            download.ShouldMatch(@"(?m)^\s+path:\s*dist\s*$", $"release.yml:{name} does not download the packages into dist.");
+            download.ShouldNotMatch(@"(?m)^\s+if:", $"release.yml:{name}'s download carries a condition.");
+        }
+
+        var check = Steps(verify).SingleOrDefault(step => step.Contains($"{ReleaseCheck} packages dist", StringComparison.Ordinal));
+        check.ShouldNotBeNull("release.yml:verify does not run release-check packages on the downloaded packages, so nothing holds them to the version or the commit.");
+        check.ShouldNotMatch(@"(?m)^\s+if:", "release.yml:verify's check carries a condition.");
+        check.ShouldContain("VERSION: ${{ needs.preflight.outputs.version }}", Case.Sensitive, "The check is not given the version preflight resolved.");
+        foreach (var argument in new[] { @"--version ""$VERSION""", @"--commit ""$GITHUB_SHA""" })
+            check.ShouldContain(argument, Case.Sensitive, $"release.yml:verify does not pass {argument} to the check.");
+        verify.ShouldMatch(@"(?m)^\s+run:\s*dotnet build tools/ReleaseCheck -c Release\s*$", "release.yml:verify runs the check without building it in Release first.");
+        verify.IndexOf("actions/download-artifact@", StringComparison.Ordinal).ShouldBeLessThan(verify.IndexOf($"{ReleaseCheck} packages", StringComparison.Ordinal),
+            "release.yml:verify checks the packages before it has them.");
+    }
+
+    /// <summary>
+    /// One build: the release builds, tests and packs nothing itself, and uploads no artifact of its own, so there is no
+    /// second set of packages to publish in place of the one the lanes passed on. The only <c>dotnet</c> commands it
+    /// runs evaluate the version, build and run its check, and push.
+    /// </summary>
+    [Fact]
+    public void The_release_builds_nothing_a_second_time()
+    {
+        var allowed = new[]
+        {
+            "dotnet msbuild src/CodoMetis.TypeKit/CodoMetis.TypeKit.csproj -getProperty:Version",
+            "dotnet build tools/ReleaseCheck -c Release",
+            $"{ReleaseCheck} ",
+            "dotnet nuget push ",
+        };
+
+        var commands = Jobs(ReleaseWorkflow).SelectMany(job => Steps(job.Value))
+                                            .SelectMany(step => Regex.Matches(step, @"\bdotnet [^\n]*").Select(match => match.Value))
+                                            .ToList();
+
+        commands.Count.ShouldBeGreaterThanOrEqualTo(6, "Too few dotnet commands read from release.yml: the reader no longer finds them.");
+        commands.Where(command => !allowed.Any(prefix => command.StartsWith(prefix, StringComparison.Ordinal)))
+                .ShouldBeEmpty("release.yml runs these dotnet commands. It publishes what CI's Pack job packed and builds nothing but its check (design/adr/0134).");
+
+        ReleaseWorkflow.ShouldNotContain("actions/upload-artifact@", Case.Sensitive, "release.yml uploads an artifact of its own; it publishes the one dotnet.yml:pack uploaded.");
+        SmokeTestStep().IsMatch(ReleaseWorkflow).ShouldBeFalse("release.yml runs the smoke test itself; the Pack job of its call runs it on the packages it publishes.");
+    }
+
+    /// <summary>
+    /// A preview's GitHub release is a prerelease and never Latest (design/adr/0130, design/adr/0134): the release job
+    /// passes both flags, on the answer the preflight gave for the version, and neither for a stable version.
+    /// </summary>
+    [Fact]
+    public void A_prerelease_is_a_GitHub_prerelease_and_never_Latest()
+    {
+        var create = Steps(Job(ReleaseWorkflow, "release")).Single(step => step.Contains("gh release create", StringComparison.Ordinal));
+
+        create.ShouldContain("PRERELEASE: ${{ needs.preflight.outputs.prerelease }}", Case.Sensitive, "The release job does not read whether the version is a prerelease from preflight.");
+        Regex.IsMatch(create, @"(?m)^\s+flags=\(\)\s*\n\s+if \[\[ ""\$PRERELEASE"" == ""true"" \]\]; then\s*\n\s+flags\+=\(--prerelease --latest=false\)\s*\n\s+fi\s*$")
+             .ShouldBeTrue("The release job no longer adds `--prerelease --latest=false` for a prerelease, and only for one: a preview would become the repository's Latest release.");
+        create.ShouldMatch(@"(?m)^\s+gh release create ""\$tag"" --verify-tag .*""\$\{flags\[@\]\}""\s*$", "The release job does not pass the flags to gh release create.");
+        Regex.Matches(create, "--latest|--prerelease").Count.ShouldBe(2, "The release job names --latest or --prerelease outside the prerelease branch.");
     }
 
     /// <summary>A key of the job itself, at the job's indentation (four spaces), never a step's key of the same name.</summary>
@@ -318,7 +514,7 @@ public sealed partial class ReleaseWiringTests
     /// build-only set is read from restore output, not from <c>PrivateAssets</c> in the project files.
     /// </summary>
     [Fact]
-    public void Every_build_only_reference_is_excluded_from_both_SBOM_steps()
+    public void Every_build_only_reference_is_excluded_from_the_SBOM_step()
     {
         var found = Repository.ShippingProjects().SelectMany(Repository.BuildOnlyPackages).ToList();
 
@@ -332,16 +528,17 @@ public sealed partial class ReleaseWiringTests
                              .Order(StringComparer.Ordinal)
                              .ToList();
 
-        foreach (var (workflow, text) in new[] { ("release.yml", ReleaseWorkflow), ("dotnet.yml", BuildWorkflow) })
-        {
-            var excluded = ExcludeFilter().Matches(text)
-                                          .SelectMany(match => match.Groups["ids"].Value.Split(','))
-                                          .ToHashSet(StringComparer.OrdinalIgnoreCase);
+        // One SBOM step, in the Pack job, whose SBOMs the release attaches. A second one would be a second filter to keep.
+        var filters = Steps(Job(BuildWorkflow, "pack")).SelectMany(step => ExcludeFilter().Matches(step)).ToList();
+        filters.Count.ShouldBe(1, "dotnet.yml:pack no longer has exactly one SBOM step with an --exclude-filter.");
+        Jobs(ReleaseWorkflow).SelectMany(job => Steps(job.Value)).Where(step => step.Contains("cyclonedx", StringComparison.Ordinal))
+                             .ShouldBeEmpty("release.yml writes SBOMs of its own; it attaches the ones dotnet.yml:pack wrote.");
 
-            buildOnly.Where(reference => !excluded.Contains(reference)).ShouldBeEmpty(
-                $"{workflow}'s SBOM step does not exclude these build-only references (suppressParent All in restore output, " +
-                "written as PrivateAssets=all or added by the SDK), which no consumer receives. Add them to its comma-separated --exclude-filter.");
-        }
+        var excluded = filters[0].Groups["ids"].Value.Split(',').ToHashSet(StringComparer.OrdinalIgnoreCase);
+
+        buildOnly.Where(reference => !excluded.Contains(reference)).ShouldBeEmpty(
+            "dotnet.yml's SBOM step does not exclude these build-only references (suppressParent All in restore output, " +
+            "written as PrivateAssets=all or added by the SDK), which no consumer receives. Add them to its comma-separated --exclude-filter.");
     }
 
     [Fact]
@@ -349,7 +546,7 @@ public sealed partial class ReleaseWiringTests
     {
         var manifest = Path.Combine(Repository.Root, ".config", "dotnet-tools.json");
 
-        File.Exists(manifest).ShouldBeTrue($"No tool manifest at {manifest}, and both workflows run `dotnet tool restore`, which then does nothing.");
+        File.Exists(manifest).ShouldBeTrue($"No tool manifest at {manifest}, and dotnet.yml's Pack job runs `dotnet tool restore`, which then does nothing.");
         File.ReadAllText(manifest).ShouldContain("\"cyclonedx\"", Case.Sensitive, "The tool manifest does not pin cyclonedx.");
     }
 
