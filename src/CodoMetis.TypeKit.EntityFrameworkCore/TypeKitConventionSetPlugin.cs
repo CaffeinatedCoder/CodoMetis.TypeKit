@@ -8,7 +8,8 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore;
 /// <see cref="ValueObjectKeyValueGenerationConvention"/> and <see cref="ValueObjectTpcKeyValueGenerationConvention"/>,
 /// the rewrites of <see cref="ValueThroughInterfaceQueryFilterConvention"/> and <see cref="ValueObjectArithmeticQueryFilterConvention"/>,
 /// the generator of <see cref="ValueObjectValueGeneratorConvention"/>, and the refusal of
-/// <see cref="HandWrittenOrderingQueryFilterConvention"/>.
+/// <see cref="HandWrittenOrderingQueryFilterConvention"/>; on EF Core 11, the refusal of a value object mapped as a
+/// complex type too.
 /// </summary>
 internal sealed class TypeKitConventionSetPlugin : IConventionSetPlugin
 {
@@ -32,6 +33,11 @@ internal sealed class TypeKitConventionSetPlugin : IConventionSetPlugin
 
         // Last, once whether a property is generated is final: the provider's generator for the wrapped type.
         finalizing.Add(new ValueObjectValueGeneratorConvention());
+
+#if NET11_0_OR_GREATER
+        // A value object EF Core 11 mapped as a complex type, through a property path, is refused before anything reads the model.
+        finalizing.Add(new ValueObjectAsComplexTypeConvention());
+#endif
 
         // On the finished model, whose query filters are final.
         conventionSet.ModelFinalizedConventions.Add(new HandWrittenOrderingQueryFilterConvention());

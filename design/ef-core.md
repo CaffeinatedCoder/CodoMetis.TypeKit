@@ -88,6 +88,12 @@
     `ColumnExpression` no longer knows its table, so the element column is recognised by the name
     every relational provider gives it, `value`; the name only chooses between two correct
     translations, and a table column named `Value` gets the cast (`t.value::text = 'x'`).
+- **A value object is never EF's complex type (decided 2026-11-29, [decision 136](adr/0136-on-ef-core-11-a-value-object-mapped-as-a-complex-type-is-refused.md)).**
+  EF Core 11 takes a property path in a key or an index and maps what is before the last member as a complex type, so
+  `HasKey(e => e.Id.Value)` made a value object one, in a column `Id_Value`, with no converter and no error. On the
+  `net11.0` asset a finalizing convention refuses a model that holds a value object as a complex property, at any depth,
+  and names the path and `HasKey(e => e.Id)`. A value object as a member of a complex type is mapped as anywhere, and
+  may be its key or in its index (`KeyShapes`' `ComplexTypeMember`).
 - **Keys over an integer are generated on add (decided 2026-09-28, [decision 23](adr/0023-value-object-key-over-integer-generated.md)).** EF's value
   generation convention reads the property's CLR type, so a value-object key was never generated: an
   entity added without one was stored as 0, and switching an `int` key to a value object dropped its
