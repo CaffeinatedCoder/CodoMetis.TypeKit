@@ -235,6 +235,17 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
         consumer.Errors.ShouldNotContain(error => error.Message.Contains($"'{type}"), consumer.Output);
 
     /// <summary>
+    /// The generators marked the value object's type <c>[CompilerGenerated]</c> themselves, so the attribute written by
+    /// hand was CMTK1011 as one of theirs. They mark only the members they add now (issue 296), and the attribute on the
+    /// type is the author's to write.
+    /// </summary>
+    [Theory]
+    [InlineData("MarkedCompilerGenerated")]
+    [InlineData("SetMarkedCompilerGenerated")]
+    public void A_type_its_author_marks_compiler_generated_builds(string type) =>
+        consumer.Errors.ShouldNotContain(error => error.Message.Contains($"'{type}"), consumer.Output);
+
+    /// <summary>
     /// A member whose name starts with the Kelvin sign (U+212A) and one that starts with K are two names
     /// to <c>TryParse(name, ignoreCase: true)</c>, which ignores case ordinally, and one to <c>Match</c>,
     /// whose parameters lower-case the first letter: both are <c>kelvin</c>, and the set failed inside
@@ -2085,6 +2096,13 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
             public abstract class AllMethodSetBase { public static int All() => 1; }
 
             public sealed partial class SetOverAllMethodBase : AllMethodSetBase, IClosedSet<SetOverAllMethodBase> { public static readonly SetOverAllMethodBase A = new(); }
+
+            // The attribute the generators put on the type until issue 296, written by hand.
+            [System.Runtime.CompilerServices.CompilerGenerated]
+            public readonly partial record struct MarkedCompilerGenerated : IValue<int>;
+
+            [System.Runtime.CompilerServices.CompilerGenerated]
+            public sealed partial class SetMarkedCompilerGenerated : IClosedSet<SetMarkedCompilerGenerated> { public static readonly SetMarkedCompilerGenerated A = new(); }
             """;
 
         /// <summary>

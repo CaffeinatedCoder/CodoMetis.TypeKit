@@ -65,6 +65,17 @@ public sealed class GeneratedMemberAttributeTests
         wrong.ShouldBeEmpty($"{type} has members with [CompilerGenerated] and no [GeneratedMember], or the other way round");
     }
 
+    /// <summary>
+    /// The type is the one its author wrote, so it carries no <c>[CompilerGenerated]</c>; what the generators add to
+    /// it does. The aspects marked the type too, and a tool that leaves compiler-generated types out left the value
+    /// object out with them: System.Text.Json 11 takes no such type as a case of a C# 15 union (issue 296;
+    /// <c>UnionCaseTests</c> holds the union).
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Generated))]
+    public void The_type_itself_is_not_marked_compiler_generated(Type type) =>
+        type.IsDefined(typeof(CompilerGeneratedAttribute), false).ShouldBeFalse($"{type} is written by hand, and only its generated members are compiler-generated");
+
     /// <summary>The companion's extension methods are generated too, and name the property they read.</summary>
     [Fact]
     public void The_companion_s_methods_name_the_value_they_read()
