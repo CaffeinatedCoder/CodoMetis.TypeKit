@@ -28,6 +28,7 @@
     <Project Path="test/CodoMetis.TypeKit.Serilog.Tests/CodoMetis.TypeKit.Serilog.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.Testing.Tests/CodoMetis.TypeKit.Testing.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.Tests/CodoMetis.TypeKit.Tests.csproj" />
+    <Project Path="test/CodoMetis.TypeKit.Unions.Tests/CodoMetis.TypeKit.Unions.Tests.csproj" />
   </Folder>
   <Folder Name="/tools/">
     <Project Path="tools/BashGuard/BashGuard.csproj" />

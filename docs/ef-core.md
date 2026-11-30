@@ -279,6 +279,9 @@ types makes a round trip through a real PostgreSQL and a real SQL Server.
   relational type mapping. EF's in-memory provider does that, so use SQLite.
 - **NU1605 on restore.** You reference an EF Core package directly, below 10.0.12 on .NET 10 or below
   11.0.0 on .NET 11. Raise it.
+- **`MissingMethodException` or `TypeLoadException` from your provider on .NET 11.** The provider is
+  still on the 10 line. On .NET 11 this package brings EF Core 11, and NuGet reports nothing when a
+  provider is your only EF Core reference. Raise the provider to 11.
 - **A convention doesn't reach a value object.** It was configured by the underlying type. Configure
   it by the value object's type.
 - **Every migration repeats an `AlterColumn` on SQLite.** An integer key is missing

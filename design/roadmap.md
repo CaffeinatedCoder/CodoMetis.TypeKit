@@ -75,7 +75,9 @@ Small, each closable in a minor version. Found by the reviews named.
   changelog names it, who it reaches (an application that holds the lower version gets NU1605) and both ways out,
   and the smoke test shows it; the same generated members on every target; `LangVersion` 14 for `net10.0` and 15 for
   `net11.0` once it uses a C# 15 feature, a union a new `net11.0`-only member among them; the tests, a Native AOT
-  smoke run and package validation per target. First the spike on an SDK 11
+  smoke run and package validation per target. A package has the target when its code or its dependencies differ
+  there, the EF Core and ASP.NET Core packages today, and every package's tests run on both
+  ([decision 136](adr/0136-a-package-has-a-net11-0-asset-when-something-differs-there-and-every-package-s-tests-run-on-both-targets.md)). First the spike on an SDK 11
   compiler, no release attached (#170): `global.json` pins SDK 10.0.4xx because the Roslyn band changes what
   Metalama emits, and the SDK is generally available in November 2026.
 

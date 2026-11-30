@@ -17,6 +17,10 @@ This page is the reference for the package. For a walk through a whole model, re
   that references `Microsoft.EntityFrameworkCore` or `Microsoft.EntityFrameworkCore.Relational`
   directly at an earlier version fails to restore with NU1605 (a package downgrade). Raise the EF Core
   packages to that version or later.
+- **On .NET 11, raise your database provider to 11 too.** NuGet doesn't stop a provider of the 10 line
+  that is your only EF Core reference, such as `Microsoft.EntityFrameworkCore.Sqlite` 10. The project
+  restores and builds with EF Core 11 under it, and the provider throws `MissingMethodException` or
+  `TypeLoadException` the first time you use it.
 - **The generators stay in your domain project.** This package recognises a value object at run time
   by the attribute the generators put on it. So the project that hosts the `DbContext` needs only
   this package and the base package. The domain project that declares the value objects references
