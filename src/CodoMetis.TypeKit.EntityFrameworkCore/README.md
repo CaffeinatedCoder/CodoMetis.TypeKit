@@ -129,6 +129,12 @@ The root of an inheritance hierarchy follows the same rules under TPH and TPT. U
 (PostgreSQL, SQL Server), an abstract root's included. SQLite has no such sequence, so there you
 assign it.
 
+Name the value object itself in a key or an index: `HasKey(o => o.Id)` and `HasIndex(o => o.Code)`,
+not `o.Id.Value`. EF Core 11 reads `HasKey(o => o.Id.Value)` as a key inside a complex type, and would
+store the value object as one, in a column `Id_Value` that TypeKit doesn't map. `UseTypeKit()` stops
+the model there and names the property. On EF Core 10, EF rejects that path itself. In a query,
+`.Value` still reads the column.
+
 A configuration you write yourself always wins over these defaults.
 
 ### SQLite: configure integer keys with `UseAutoincrement()`
