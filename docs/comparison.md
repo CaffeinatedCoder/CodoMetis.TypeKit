@@ -13,10 +13,11 @@ Every fact here was read from each library's source, at the release named in the
   where one is in preview.
 - **13 October 2026** for closed sets.
 - **14 October 2026**, again, for OpenAPI and Native AOT.
-- **29 October 2026** for SuperStrong.Types. Again for Thinktecture.Runtime.Extensions, at 10.6.0, and
-  LanguageExt, at 5.0.0-beta-78.
+- **29 October 2026**, again, for Thinktecture.Runtime.Extensions, at 10.6.0, and LanguageExt, at
+  5.0.0-beta-78.
 - **30 October 2026** for EricksonLopez.DomainPrimitives, at 3.0.0.
-- **31 October 2026** for TypeKit's own columns, at 2.3.1.
+- **30 November 2026**, again, for Ardalis.SmartEnum, at 9.0.0, and SuperStrong.Types, at 1.0.1. Also for
+  TypeKit's own columns, at 2.4.0-preview.1.
 
 What was read for each library, and when, is kept in the repository's
 [verified facts](../design/knowledge/README.md). Each table below lists the entries it rests on.
@@ -27,7 +28,7 @@ If something here is wrong or has changed, please open an issue.
 
 | If you need | Consider | Because |
 |---|---|---|
-| .NET Framework, .NET Standard or a .NET before 10 | Vogen for value objects; CSharpFunctionalExtensions, ErrorOr or FluentResults for results | TypeKit targets .NET 10 only. These ship for .NET Standard 2.0 |
+| .NET Framework, .NET Standard or a .NET before 10 | Vogen for value objects; CSharpFunctionalExtensions, ErrorOr or FluentResults for results | TypeKit needs .NET 10 or later. These ship for .NET Standard 2.0 |
 | Newtonsoft.Json, Dapper, LINQ to DB, MongoDB, Orleans, ServiceStack or protobuf-net for value objects | Vogen | It ships an opt-in integration for each. TypeKit covers System.Text.Json, EF Core and ASP.NET Core |
 | GraphQL with Hot Chocolate, or Newtonsoft.Json, for value objects on .NET 10 | SuperStrong.Types | It ships a package for each. TypeKit covers System.Text.Json, EF Core and ASP.NET Core |
 | Validation declared by attributes, with ready-made types such as an email address, an IBAN or an amount of money | EricksonLopez.DomainPrimitives | It ships 39 ready-made types, and attributes such as `[Trim]` and `[Length]`, for .NET 8 to 10, with packages for Dapper and Swashbuckle. In TypeKit you write each value object's `Create` |
@@ -46,17 +47,17 @@ Sources: FluentResults [KB-018](../design/knowledge/KB-018-fluentresults.md), On
 
 ## Value objects in detail
 
-| | TypeKit 2.3.1 | Vogen 8.0.7 (the 9.0.0-beta.2 tag the same; not on NuGet) | Thinktecture.Runtime.Extensions 10.6.0 | StronglyTypedId 1.0.0-beta08 | SuperStrong.Types 1.0.0 | EricksonLopez.DomainPrimitives 3.0.0 |
+| | TypeKit 2.4.0-preview.1 | Vogen 8.0.7 (the 9.0.0-beta.2 tag the same; not on NuGet) | Thinktecture.Runtime.Extensions 10.6.0 | StronglyTypedId 1.0.0-beta08 | SuperStrong.Types 1.0.1 | EricksonLopez.DomainPrimitives 3.0.0 |
 |---|---|---|---|---|---|---|
 | Declared by | Implementing `IValue<T>` or `IValidatedValue<...>` on a `partial record` | `[ValueObject<T>]` on a partial type | `[ValueObject<T>]`, `[ComplexValueObject]` or `[SmartEnum<T>]` on a partial type | `[StronglyTypedId]` on a partial struct | `[StrongType<T>]` on a partial class, not a record or a struct | `[StrongId<T>]`, `[StringPrimitive]`, `[NumericPrimitive<T>]`, one of 39 ready-made types such as `[Email]` or `[IBAN]`, or `[ValueObject]` for several members, on a `readonly partial record struct` |
 | Validation | `Create` returns a `Result`, and every generated way of creating a value runs it | `Validate` returns a `Validation`. `From` throws | A `ValidateFactoryArguments` partial method | None | A `Define()` method built from validators such as `IsPositive()`. `From` throws, `TryFrom` returns `false`, and JSON, parsing, the type converter and EF Core reads run it | Attributes such as `[Trim]` and `[Length]`, or a `Validate` partial method. `Create` throws, `TryCreate` returns `false` and an error code. A positional `[ValueObject]` keeps its public constructor, and `with` skips `Validate` |
 | EF Core | `UseTypeKit()` maps every value object, nothing per type. `.Value` in a query translates to the column | A generated converter per value object, which you register. Comparing with a primitive in a query is an error (VOG034) | Packages per EF Core version (8, 9, 10) | Through a template of your own | `UseStrongTypes()` maps every strong type, nothing per type. `AsPrimitive()` in a query translates to the column | `ConfigureDomainPrimitives()` maps the types declared in the project that references it. Every read runs `Create` again. `.Value` in a query isn't translated |
 | OpenAPI | Microsoft.AspNetCore.OpenApi: the schema ASP.NET publishes for the underlying type, under the host's JSON options | Opt-in, off by default: a generated schema transformer, with type and format from a built-in table. Swashbuckle support | Swashbuckle filters only, with type and format from Swashbuckle's table | None built in | Microsoft.AspNetCore.OpenApi, opt-in: the schema ASP.NET publishes for the underlying type, inline or as a named component | Swashbuckle only: generated schema filters, with type and format from a table of its attributes |
 | A JSON converter the host registers, such as a decimal written as a string | Described as it writes, wherever it applies. Either the converter says what it writes (`IDescribedJsonConverter`), or the options say it for that converter (`JsonSchemaDescriptions`). A document that would describe different JSON from what the controllers write is rejected | Not reflected: the table's type and format stay | Not reflected for type and format. A smart enum's listed values are written with the host's MVC or Minimal API JSON options | None built in | Nothing of its own describes it: the schema is the one ASP.NET publishes for the underlying type. Read from its code, not run | Not reflected: the table's type and format stay |
-| Native AOT | Declared (`IsAotCompatible`). On every CI build, a consumer with value objects, JSON, OpenAPI and EF Core is published with Native AOT | Not declared. Its docs say the Swashbuckle schema filter needs reflection that Native AOT lacks | Not declared | Not declared | Not declared | Declared for the core, `.Abstractions` and `.AspNetCore` packages. CI publishes a Native AOT app that serializes nothing, with the trimming and AOT warnings IL2026 and IL3050 turned off |
+| Native AOT | Declared (`IsAotCompatible`). Every CI build that can change the packages, and every release, publishes a consumer with value objects, JSON, OpenAPI and EF Core with Native AOT, on .NET 10 and on .NET 11 | Not declared. Its docs say the Swashbuckle schema filter needs reflection that Native AOT lacks | Not declared | Not declared | Not declared | Declared for the core, `.Abstractions` and `.AspNetCore` packages. CI publishes a Native AOT app that serializes nothing, with the trimming and AOT warnings IL2026 and IL3050 turned off |
 | JSON | System.Text.Json, byte for byte the underlying type's JSON | System.Text.Json by default. Newtonsoft.Json and more, opt-in | System.Text.Json, Newtonsoft.Json, MessagePack | System.Text.Json (more through templates) | System.Text.Json, the underlying type's JSON. Newtonsoft.Json, opt-in | System.Text.Json, written by its own rule per wrapped type: number handling is ignored, and a value object can't be a dictionary key. Newtonsoft.Json, opt-in |
 | Other integrations | Serilog, and test assertions. Nothing for another serializer, ORM or GraphQL | Opt-in packages for Newtonsoft.Json, Dapper, LINQ to DB, MongoDB, Orleans, ServiceStack and protobuf-net | Packages for ASP.NET Core, Swashbuckle, Newtonsoft.Json, MessagePack and Serilog | Templates for EF Core, Newtonsoft.Json and others | Packages for Hot Chocolate (GraphQL) and Newtonsoft.Json | Packages for Dapper, Swashbuckle, Newtonsoft.Json and test data |
-| Targets | `net10.0` | `netstandard2.0`, .NET Framework projects included | `net8.0`, `net9.0`. The ASP.NET Core and Swashbuckle packages `net8.0` only | `netstandard2.0` | `net10.0` | `net8.0`, `net9.0`, `net10.0` |
+| Targets | `net10.0`. The EF Core and ASP.NET Core packages `net11.0` too, for EF Core 11 and OpenAPI 11 | `netstandard2.0`, .NET Framework projects included | `net8.0`, `net9.0`. The ASP.NET Core and Swashbuckle packages `net8.0` only | `netstandard2.0` | `net10.0`. The EF Core and OpenAPI packages take only the 10 line of EF Core and Microsoft.AspNetCore.OpenApi | `net8.0`, `net9.0`, `net10.0` |
 | Generated by | Metalama, in the declaring project | A Roslyn source generator | Roslyn source generators | A Roslyn source generator | A Roslyn source generator | Roslyn source generators |
 | License | MIT | Apache-2.0 | BSD-3-Clause | MIT | MIT | MIT |
 
@@ -73,7 +74,7 @@ register means describing it in the document by hand, type by type.
 
 ## Option and Result in detail
 
-| | TypeKit 2.3.1 | LanguageExt 4.4.9 (5.0.0-beta-78) | CSharpFunctionalExtensions 3.7.0 | ErrorOr 2.1.1 |
+| | TypeKit 2.4.0-preview.1 | LanguageExt 4.4.9 (5.0.0-beta-78) | CSharpFunctionalExtensions 3.7.0 | ErrorOr 2.1.1 |
 |---|---|---|---|---|
 | Reaching the value | `Match`, `TryGetValue` and the combinators. No `.Value` | `Match`, `IfNone` and the like. No public `.Value` on `Option` | `.Value`, which throws on a failure | `.Value`, which returns `default` on an error |
 | A `default` instance | `Option`: `None`. `Result`: throws when used, and fails the build when written in code (CMTK0001) | `Option`: `None` | `Maybe`: none. `Result<T>`: a success holding `default(T)` | A success holding `default(T)` |
@@ -85,7 +86,7 @@ Sources: LanguageExt [KB-015](../design/knowledge/KB-015-languageext-option.md),
 
 ## Closed sets in detail
 
-| | TypeKit 2.3.1 | Ardalis.SmartEnum 8.2.0 | Intellenum 2.0.1 | Thinktecture.Runtime.Extensions 10.6.0 |
+| | TypeKit 2.4.0-preview.1 | Ardalis.SmartEnum 9.0.0 | Intellenum 2.0.1 | Thinktecture.Runtime.Extensions 10.6.0 |
 |---|---|---|---|---|
 | Declared by | Implementing `IClosedSet<TSelf>` on a `sealed partial class`, one `public static readonly` field per member | Deriving from `SmartEnum<TEnum>`, each member `new("Name", value)` | `[Intellenum]` on a partial class. Members as fields, `[Member]` attributes or a static constructor | `[SmartEnum<TKey>]` on a partial class, each member `new("KEY")` |
 | Data on a member | Properties, set through the private constructor | The subclass's own fields | One underlying value. Richer data through a custom underlying type | Declared properties, which become constructor parameters |
@@ -96,8 +97,8 @@ Sources: LanguageExt [KB-015](../design/knowledge/KB-015-languageext-option.md),
 | OpenAPI | `AddTypeKit()`, a string enum of the names | None built in | None built in | A Swashbuckle package |
 | Analyzers | CMTK1013 to 1021 fail the build for a declaration that can't be generated, CMTK0012 flags an argument by position, CMTK0013 a member written after it was named | None | INTELLENUM001 to 030 | TTRESG rules, with refactorings |
 | A wire name apart from the identifier | No: the name is the field's | Yes, the constructor's name | Yes, `new("STD", 1)` | Yes, the key |
-| Targets | `net10.0` | `netstandard2.0`, `net6.0` to `net8.0` | `netstandard2.0` | `net8.0`, `net9.0` |
+| Targets | `net10.0` | `netstandard2.0`, `net10.0`, `net11.0` | `netstandard2.0` | `net8.0`, `net9.0` |
 | Generated by | Metalama, in the declaring project | Nothing: a run-time base class | A Roslyn source generator | Roslyn source generators |
-| License | MIT | MIT | Apache-2.0 | BSD-3-Clause |
+| License | MIT | MIT. Its release notes call 9.0.0 the last MIT release, and later ones need a commercial license | Apache-2.0 | BSD-3-Clause |
 
 Sources: Ardalis.SmartEnum [KB-020](../design/knowledge/KB-020-ardalis-smartenum.md), Intellenum [KB-021](../design/knowledge/KB-021-intellenum.md), Thinktecture.Runtime.Extensions [KB-022](../design/knowledge/KB-022-thinktecture-smart-enums.md).
