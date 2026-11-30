@@ -549,7 +549,9 @@ public sealed class VerdictTests(VerdictTests.Sandbox sandbox) : IClassFixture<V
         var directory = Directory.CreateTempSubdirectory("BuildVerdict-stub-").FullName;
         var source = Path.Combine(directory, "dotnet-stub.cs");
         File.WriteAllText(source, StubSource);
-        var (_, output, _) = ToolSandbox.RunProcess("dotnet", ["run", "--file", source, "--", "--where"], directory);
+        // Compiling the file-based stub is a restore and a build, not the tool answering: on a Windows runner busy
+        // with the rest of the solution it took longer than the 20 s that call a tool hung, and every stub test failed.
+        var (_, output, _) = ToolSandbox.RunProcess("dotnet", ["run", "--file", source, "--", "--where"], directory, timeout: TimeSpan.FromMinutes(5));
         return output.Trim();
     });
 
