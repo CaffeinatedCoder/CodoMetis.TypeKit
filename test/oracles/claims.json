@@ -1984,6 +1984,20 @@
     ]
   },
   {
+    "id": "C30-bodiless-declared-status-gets-the-problem",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-result-as-a-response",
+    "quote": "A response you declare yourself at one of those statuses without a body, with `Produces(401)` or a `TypedResults.Unauthorized()` among the results, gets the problem response too.",
+    "claim": "A response you declare yourself at one of those statuses without a body, with `Produces(401)` or a `TypedResults.Unauthorized()` among the results, gets the problem response too.",
+    "oracle": "claim",
+    "surfaces": [
+      "FaultProblem.*",
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "FaultResponseTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",

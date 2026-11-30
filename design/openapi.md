@@ -90,6 +90,8 @@ position, and the change lands in the hoisted component.
   endpoint answering several fault types, a `Fault<T1, T2>`'s each, gets one response per status,
   ascending, listing the problem types of every type at a status they share; the responses the endpoint
   declares itself take their places among them (a range such as `4XX` after its codes, `default` last),
+  and one it declares without a body gets the problem response
+  ([decision 138](adr/0138-a-fault-status-declared-without-a-body-gets-the-problem.md)),
   and an operation without a fault response keeps ASP.NET's order; a member the endpoint
   leaves out (`WithoutFaults`) gives it no status and no problem type
   ([decision 78](adr/0078-fault-sets-compose-side-by-side.md)).

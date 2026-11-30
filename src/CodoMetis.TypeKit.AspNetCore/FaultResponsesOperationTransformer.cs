@@ -30,7 +30,7 @@ namespace CodoMetis.TypeKit.AspNetCore;
 /// host's <see cref="OpenApiOptions.CreateSchemaReferenceId"/> names, and referred to (finding 6). A
 /// response the operation already has is kept, which also makes a second <c>AddTypeKit()</c> a no-op;
 /// a problem response among them still gets <c>fault</c> and <c>rule</c>, and the problem types where its
-/// description is the reason phrase alone.
+/// description is the reason phrase alone. One declared without a body gets the problem, as an undeclared status.
 /// A response's description is the status's reason phrase, followed by the problem types of the
 /// members answered with it where the mapping gives any. The problem schema those responses refer to
 /// gains an optional <c>fault</c> string, the member a client of a fault response matches on, and an
@@ -123,17 +123,35 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
                 // kept, but it answers the fault too: its problem schema gets fault and rule, and a description
                 // nobody wrote gets the problem types. Skipped whole, a host declaring every status described
                 // neither, though the problems carried fault (reported 2026-10-14).
-                if (declared is OpenApiResponse { Content: { } content } response
+                if (declared is OpenApiResponse { Content: { Count: > 0 } content } response
                  && DeclaredProblems(context, status, content) is { } schemas)
                 {
                     problem ??= await ProblemSchemaAsync(context, cancellationToken);
                     touched = true;
                     foreach (var schema in schemas) WithFault(schema, Qualified(context));
-                    if (string.IsNullOrEmpty(response.Description) || response.Description == ReasonPhrases.GetReasonPhrase(status))
-                        response.Description = Description(status, types, named.Contains(status));
+                    DescribeAnswered(response);
+                }
+
+                // One declared without a body (Produces(401), an UnauthorizedHttpResult among the results) is
+                // answered with the problem on the fault's path, so it gets the problem as an undeclared status
+                // does. Kept bodiless, the operation's only error response had no problem type on ASP.NET Core 11,
+                // which declares a bodiless typed result's status where 10 does not (issue 312).
+                else if (declared is OpenApiResponse { Content: null or { Count: 0 } } bodiless)
+                {
+                    problem ??= await ProblemSchemaAsync(context, cancellationToken);
+                    touched = true;
+                    bodiless.Content = new Dictionary<string, MediaType> { ["application/problem+json"] = new OpenApiMediaType { Schema = problem } };
+                    DescribeAnswered(bodiless);
                 }
 
                 continue;
+
+                // A description nobody wrote gets the problem types; one the endpoint wrote is kept.
+                void DescribeAnswered(OpenApiResponse response)
+                {
+                    if (string.IsNullOrEmpty(response.Description) || response.Description == ReasonPhrases.GetReasonPhrase(status))
+                        response.Description = Description(status, types, named.Contains(status));
+                }
             }
 
             problem ??= await ProblemSchemaAsync(context, cancellationToken);

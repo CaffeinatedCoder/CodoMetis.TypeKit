@@ -10,6 +10,12 @@ A version's heading reads `## <version> — Unreleased` until the release is pre
 the release date. The release workflow refuses a tag whose section still says `Unreleased`, and the
 section is the GitHub release's notes.
 
+## 2.4.0-preview.2 — Unreleased
+
+### Fixed
+
+- ASP.NET Core: a status a fault answers that the endpoint also declares without a body, with `Produces(401)` or a `TypedResults.Unauthorized()` among its results, gets the problem response in the OpenAPI document, with its problem types. It was kept bodiless, and on ASP.NET Core 11, which declares the typed result's status where 10 does not, an operation lost the problem type of its 401 ([#312](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/312)).
+
 ## 2.4.0-preview.1 — 2026-11-30
 
 ### Added
