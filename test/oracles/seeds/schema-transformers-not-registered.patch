@@ -1,0 +1,20 @@
+Seed: AddTypeKit() registers no schema transformer for value objects, closed sets and described types, so each keeps the empty schema ASP.NET writes for a type with a converter
+Oracles: ServerSentEventsTests
+Fails: every payload row and the closed set's, in each version, with components and inlined
+
+diff --git a/src/CodoMetis.TypeKit.AspNetCore/TypeKitOpenApiOptionsExtensions.cs b/src/CodoMetis.TypeKit.AspNetCore/TypeKitOpenApiOptionsExtensions.cs
+index cfc3951..2e5af55 100644
+--- a/src/CodoMetis.TypeKit.AspNetCore/TypeKitOpenApiOptionsExtensions.cs
++++ b/src/CodoMetis.TypeKit.AspNetCore/TypeKitOpenApiOptionsExtensions.cs
+@@ -70,10 +70,7 @@ public static class TypeKitOpenApiOptionsExtensions
+         ValueObjectSchemaReferenceIds.Apply(options, settings.InlineValueObjects);
+         PatchSchemaTransformer.Apply(options);
+ 
+-        return options.AddSchemaTransformer<ValueObjectSchemaTransformer>()
+-                      .AddSchemaTransformer<PatchSchemaTransformer>()
+-                      .AddSchemaTransformer<ClosedSetSchemaTransformer>()
+-                      .AddSchemaTransformer<DescribedSchemaTransformer>()   // after the two above: the host's description replaces theirs
++        return options.AddSchemaTransformer<PatchSchemaTransformer>()
+                       .AddOperationTransformer<FaultResponsesOperationTransformer>();
+     }
+ }

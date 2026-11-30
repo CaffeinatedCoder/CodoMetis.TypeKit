@@ -57,7 +57,7 @@ public sealed class DescribedParameterTests
 
     private static readonly string[] References = ["inline-all", "inline-value-objects", "components"];
 
-    private static readonly OpenApiSpecVersion[] Versions = [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0];
+    private static readonly OpenApiSpecVersion[] Versions = [.. OpenApiVersions.Every];
 
     public static TheoryData<OpenApiSpecVersion, string, bool, string, string> Positions()
     {

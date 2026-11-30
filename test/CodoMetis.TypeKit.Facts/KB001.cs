@@ -14,7 +14,7 @@ public sealed class KB001
 {
     private static readonly FactFixture Fixture = FactFixture.Beside("KB-001");
 
-    public static TheoryData<string> Answers() => [.. Fixture.Answers.Select(answer => answer.Id)];
+    public static TheoryData<string> Answers() => [.. Fixture.Answers.Where(FactHost.MeasuredHere).Select(answer => answer.Id)];
 
     [ApiController]
     [Route("kb001")]

@@ -99,7 +99,7 @@ public sealed class PatchSchemaTests
         public int Patch([Microsoft.AspNetCore.Mvc.FromBody] PatchPositions<Guid> positions) => 0;
     }
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
     private static Task<OpenApiJson> DocumentAsync(OpenApiSpecVersion version, string placement = "components") =>
         ProbeHost.DocumentAsync(openApi =>
@@ -205,7 +205,7 @@ public sealed class PatchSchemaTests
     public static TheoryData<OpenApiSpecVersion, string> Hosts()
     {
         var data = new TheoryData<OpenApiSpecVersion, string>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var placement in new[] { "components", "InlineValueObjects", "inlined by the host" })
             data.Add(version, placement);
 
@@ -440,7 +440,7 @@ public sealed class PatchSchemaTests
     }
 
     private static bool AdmitsNull(JsonNode schema, OpenApiSpecVersion version) =>
-        version == OpenApiSpecVersion.OpenApi3_1
+        OpenApiVersions.NullIsAType(version)
             ? schema["type"] is JsonArray types && types.Any(type => type!.GetValue<string>() == "null")
             : schema["nullable"]?.GetValue<bool>() == true;
 

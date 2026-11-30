@@ -1,3 +1,6 @@
+// EF Core 10's fact: EF Core 11 removed the hints' value generator factory this measures (decision 132), so the
+// net11.0 run has nothing to observe.
+#if !NET11_0_OR_GREATER
 using Microsoft.EntityFrameworkCore;
 using Microsoft.EntityFrameworkCore.ChangeTracking;
 using Microsoft.EntityFrameworkCore.Infrastructure;
@@ -107,3 +110,4 @@ public sealed class KB047
         generator!.GeneratesTemporaryValues.ShouldBeFalse();
     }
 }
+#endif

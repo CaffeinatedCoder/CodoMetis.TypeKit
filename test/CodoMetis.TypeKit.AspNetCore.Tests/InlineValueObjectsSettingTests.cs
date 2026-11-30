@@ -17,7 +17,7 @@ namespace CodoMetis.TypeKit.AspNetCore.Tests;
 /// </summary>
 public sealed class InlineValueObjectsSettingTests
 {
-    private static readonly OpenApiSpecVersion[] Versions = [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0];
+    private static readonly OpenApiSpecVersion[] Versions = [.. OpenApiVersions.Every];
 
     public static TheoryData<OpenApiSpecVersion> EveryVersion() => [.. Versions];
 

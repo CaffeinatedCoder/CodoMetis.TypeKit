@@ -6,7 +6,8 @@
       "kind": "exception",
       "when": {
         "json.NumberHandling": "WriteAsString",
-        "shape.wrapped": "char"
+        "shape.wrapped": "char",
+        "framework.line": "10"
       },
       "value": {
         "type": "System.Text.Json.JsonException",
@@ -15,6 +16,22 @@
         "message": "could not be converted to OpenApiJsonSchema"
       },
       "note": "a minimal API's body holding a char, under NumberHandling WriteAsString: the document is refused"
+    },
+    {
+      "id": "char-under-write-as-string-on-11",
+      "kind": "exception",
+      "when": {
+        "json.NumberHandling": "WriteAsString",
+        "shape.wrapped": "char",
+        "framework.line": "11"
+      },
+      "value": {
+        "type": "System.Text.Json.JsonException",
+        "operation": "document",
+        "stage": "reading the char's schema",
+        "message": "could not be converted to System.Int32"
+      },
+      "note": "the same body on ASP.NET Core 11: the document is refused too, by another conversion"
     },
     {
       "id": "char-by-default",

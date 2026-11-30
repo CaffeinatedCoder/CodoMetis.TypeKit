@@ -58,5 +58,35 @@
     "project": "CodoMetis.TypeKit.AspNetCore.Tests",
     "kind": "differential",
     "against": "the wrapped type's schema in the same document, property by property, with each value object a component and inlined, in OpenAPI 3.1, 3.0 and 2.0"
+  },
+  {
+    "class": "UnionRefusalTests",
+    "project": "CodoMetis.TypeKit.Unions.Tests",
+    "kind": "completeness",
+    "against": "every exported struct of the base package but Patch, by reflection, as a case of a C# 15 union on net11.0: System.Text.Json reaches the refusal for every write and for every token no other case takes, under reflection and a source-generated context"
+  },
+  {
+    "class": "UnionUnreadableInputTests",
+    "project": "CodoMetis.TypeKit.Unions.Tests",
+    "kind": "differential",
+    "against": "the value object read on its own: a union whose case it is refuses unreadable input with the same exception, message for message, and never the input"
+  },
+  {
+    "class": "UnionCaseTests",
+    "project": "CodoMetis.TypeKit.Unions.Tests",
+    "kind": "differential",
+    "against": "the same union over the wrapped type: each shape the generators weave is a case, written as what it wraps and read back, under reflection and a source-generated context"
+  },
+  {
+    "class": "ServerSentEventsTests",
+    "project": "CodoMetis.TypeKit.AspNetCore.Tests",
+    "kind": "differential",
+    "against": "the same server-sent events endpoint over the wrapped type: the event's payload schema with every reference followed, and the event around it, in each OpenAPI 3.x version, as components and inlined"
+  },
+  {
+    "class": "CollectionVariantTests",
+    "project": "CodoMetis.TypeKit.EntityFrameworkCore.Tests",
+    "kind": "differential",
+    "against": "the same collection of the wrapped type under plain EF: the column, the text SQLite stores and what is read back, for a list and an array however configured and for a complex and an owned collection as JSON, over every kind a query reads"
   }
 ]

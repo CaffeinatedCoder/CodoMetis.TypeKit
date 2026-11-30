@@ -120,7 +120,8 @@ element schema, so `Quantity` gets no component at all, and both parameters are 
 - **It works everywhere a value object appears**: a property, a nullable property, a request or
   response body, the elements of a list, an array, a set or a nested container, a dictionary value,
   and a route, query or header parameter. That holds in minimal APIs and in MVC, and in OpenAPI 3.1
-  and 3.0.
+  and 3.0. On ASP.NET Core 11 it holds in OpenAPI 3.2 too, which is the default there, and for the
+  events of a server-sent events response.
   - A nullable element (`List<Quantity?>`, `Dictionary<string, Quantity?>`) is the component or
     null, as a nullable property is.
   - A parameter is what ASP.NET makes of a parameter of the underlying type. That's its schema for a

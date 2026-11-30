@@ -25,7 +25,7 @@ public sealed class KB042
 
     private static readonly FactFixture Fixture = FactFixture.Beside("KB-042");
 
-    public static TheoryData<string> Answers() => [.. Fixture.Answers.Select(answer => answer.Id)];
+    public static TheoryData<string> Answers() => [.. Fixture.Answers.Where(FactHost.MeasuredHere).Select(answer => answer.Id)];
 
     /// <summary>The document of a minimal API whose one endpoint takes a body of <c>Holder&lt;T&gt;</c> for the answer's type.</summary>
     private static async Task<JsonNode> DocumentAsync(IReadOnlyDictionary<string, string> when)

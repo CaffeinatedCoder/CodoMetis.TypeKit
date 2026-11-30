@@ -32,9 +32,9 @@ public sealed class ComposedFaultResponseTests
 
     public enum ClashingFault { NameTaken, Other }
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
-    public static TheoryData<OpenApiSpecVersion> EveryVersion => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0];
+    public static TheoryData<OpenApiSpecVersion> EveryVersion => [.. OpenApiVersions.Every];
 
     private static Result<Fault<OrderFault, ConcurrencyFault>> Rename(int id) => id switch
     {
@@ -324,7 +324,7 @@ public sealed class ComposedFaultResponseTests
     }
 
     private static async Task<WebApplication> StartAsync(
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         Action<WebApplication>? endpoints = null,
         Type[]? mvc = null,
         bool removal = true,

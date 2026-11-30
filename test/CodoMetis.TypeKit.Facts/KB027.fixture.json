@@ -10,7 +10,8 @@
         "http.binding": "header",
         "json.Converters": "JsonStringEnumConverter",
         "shape.wrapped": "enum",
-        "first-use": "nullable"
+        "first-use": "nullable",
+        "framework.line": "10"
       },
       "at": "/components/schemas/MetNullableFirst/enum",
       "value": [
@@ -19,6 +20,25 @@
         null
       ],
       "note": "met first as nullable: null among its values, for the plain use too"
+    },
+    {
+      "id": "openapi-3-1-met-nullable-first-on-11",
+      "kind": "document",
+      "when": {
+        "openapi.OpenApiVersion": "OpenApi3_1",
+        "http.host": "minimal",
+        "http.binding": "header",
+        "json.Converters": "JsonStringEnumConverter",
+        "shape.wrapped": "enum",
+        "first-use": "nullable",
+        "framework.line": "11"
+      },
+      "at": "/components/schemas/MetNullableFirst/enum",
+      "value": [
+        "X",
+        "Y"
+      ],
+      "note": "met first as nullable on ASP.NET Core 11: no null among its values, as when met first as itself"
     },
     {
       "id": "openapi-3-1-met-plain-first",
@@ -47,7 +67,8 @@
         "http.binding": "header",
         "json.Converters": "JsonStringEnumConverter",
         "shape.wrapped": "enum",
-        "first-use": "nullable"
+        "first-use": "nullable",
+        "framework.line": "10"
       },
       "at": "/components/schemas/MetNullableFirst/enum",
       "value": [
@@ -56,6 +77,25 @@
         null
       ],
       "note": "met first as nullable: null among its values, for the plain use too"
+    },
+    {
+      "id": "openapi-3-0-met-nullable-first-on-11",
+      "kind": "document",
+      "when": {
+        "openapi.OpenApiVersion": "OpenApi3_0",
+        "http.host": "minimal",
+        "http.binding": "header",
+        "json.Converters": "JsonStringEnumConverter",
+        "shape.wrapped": "enum",
+        "first-use": "nullable",
+        "framework.line": "11"
+      },
+      "at": "/components/schemas/MetNullableFirst/enum",
+      "value": [
+        "X",
+        "Y"
+      ],
+      "note": "met first as nullable on ASP.NET Core 11: no null among its values, as when met first as itself"
     },
     {
       "id": "openapi-3-0-met-plain-first",

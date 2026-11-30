@@ -1,0 +1,16 @@
+Seed: The type mapping plugin answers for no value object that is a class, so a record-class value object is no column and no element
+Oracles: CollectionVariantTests
+Fails: every row of a record-class kind, whose model is refused where the wrapped type's is not
+
+diff --git a/src/CodoMetis.TypeKit.EntityFrameworkCore/ValueObjectTypeMappingSourcePlugin.cs b/src/CodoMetis.TypeKit.EntityFrameworkCore/ValueObjectTypeMappingSourcePlugin.cs
+index d04ed86..212c1fd 100644
+--- a/src/CodoMetis.TypeKit.EntityFrameworkCore/ValueObjectTypeMappingSourcePlugin.cs
++++ b/src/CodoMetis.TypeKit.EntityFrameworkCore/ValueObjectTypeMappingSourcePlugin.cs
+@@ -45,6 +45,7 @@ internal sealed class ValueObjectTypeMappingSourcePlugin(IServiceProvider servic
+         }
+ 
+         if (ValueObjectTypes.Describe(Nullable.GetUnderlyingType(clrType) ?? clrType) is not { } valueObject) return null;
++        if (clrType.IsClass) return null;
+ 
+         _typeMappingSource ??= services.GetRequiredService<IRelationalTypeMappingSource>();
+ 

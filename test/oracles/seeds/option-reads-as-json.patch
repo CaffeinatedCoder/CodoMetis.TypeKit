@@ -1,0 +1,16 @@
+Seed: Option<T> loses the converter that refuses System.Text.Json, so a union writes its option case as {} and reads {} back as one
+Oracles: UnionRefusalTests
+Fails: every row with an option: its write, its tokens, the union of two refused cases, the shape with a union property, the closed hierarchy and the completeness row for Option<T>
+
+diff --git a/src/CodoMetis.TypeKit/Option.cs b/src/CodoMetis.TypeKit/Option.cs
+index 96ab58e..a3b4e1d 100644
+--- a/src/CodoMetis.TypeKit/Option.cs
++++ b/src/CodoMetis.TypeKit/Option.cs
+@@ -18,7 +18,6 @@ namespace CodoMetis.TypeKit;
+ /// </remarks>
+ /// <typeparam name="T">The type of the value.</typeparam>
+ [RequireCustomInitialization("Use Option.Some(value) or Option.None().")]
+-[JsonConverter(typeof(NotWireTypeJsonConverterFactory))]
+ [DebuggerDisplay("{DebuggerDisplay,nq}")]
+ public readonly record struct Option<T> where T : notnull
+ {

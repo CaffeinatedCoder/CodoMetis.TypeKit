@@ -30,7 +30,7 @@ public sealed class PolymorphicBaseTests
     public static TheoryData<OpenApiSpecVersion, string, string, string> Variants()
     {
         var data = new TheoryData<OpenApiSpecVersion, string, string, string>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var references in new[] { "inline-all", "inline-value-objects", "components" })
         foreach (var host in new[] { "mvc", "minimal" })
         foreach (var model in new[] { nameof(PolyAnimal), nameof(PlainAnimal) })

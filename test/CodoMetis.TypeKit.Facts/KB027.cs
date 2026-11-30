@@ -30,7 +30,7 @@ public sealed class KB027
 
     private static readonly FactFixture Fixture = FactFixture.Beside("KB-027");
 
-    public static TheoryData<string> Answers() => [.. Fixture.Answers.Select(answer => answer.Id)];
+    public static TheoryData<string> Answers() => [.. Fixture.Answers.Where(FactHost.MeasuredHere).Select(answer => answer.Id)];
 
     /// <summary>Each answer of KB027.fixture.json: the enum's values in its component, null among them only where the nullable use came first.</summary>
     [Theory, MemberData(nameof(Answers))]

@@ -79,7 +79,7 @@ public sealed class NullablePositionTests
     public static TheoryData<OpenApiSpecVersion, string, bool, string, string> Positions()
     {
         var data = new TheoryData<OpenApiSpecVersion, string, bool, string, string>();
-        foreach (var version in new[] { OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0 })
+        foreach (var version in OpenApiVersions.Every)
         foreach (var references in new[] { "inline-all", "inline-value-objects", "components" })
         foreach (var enumsByName in new[] { false, true })
         foreach (var host in new[] { "mvc", "minimal" })

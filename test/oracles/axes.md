@@ -27,7 +27,8 @@ footprint, it runs with the suite.
   and reads the values, the same operator keeps in memory, on SQLite, PostgreSQL and SQL Server. `ArithmeticQueryTests`.
 - **No refusal quotes the input (exception).** A sentinel in refused input never reaches a message.
   `UnreadableInputTests`.
-- **Off the wire (exception).** `Option` and `Result` refuse System.Text.Json in both directions. `NotWireTypeTests`.
+- **Off the wire (exception).** `Option` and `Result` refuse System.Text.Json in both directions, as a case of a
+  C# 15 union too. `NotWireTypeTests`, `UnionRefusalTests`.
 - **Every member, by reflection (completeness).** A null delegate on every branch, an uninitialized result, the
   context an asynchronous callback runs on. `NullDelegateTests`, `UninitializedResultTests`, `AsynchronousContextTests`.
 
@@ -37,11 +38,15 @@ footprint, it runs with the suite.
 |---|---|---|---|---|
 | JSON | the host's options | defaults, Web, a naming policy, a dictionary-key policy, number handling, a host converter | `JsonParityTests` | reference preservation beside a dictionary key |
 | JSON | the wrapped type | every built-in the generators wrap, nullable or not | `JsonParityTests`, `JsonTests` | |
-| OpenAPI | the version | 3.1, 3.0, 2.0 | `SchemaTests`, `FaultResponseTests`, `PatchSchemaTests` | a withheld fault name under 2.0 |
+| JSON | a C# 15 union on `net11.0`, declared without the Generators package | the case (`Option`, both results, a fault, a marker; a value object of each shape, a closed set, a fault set), the other case's token, the resolver (reflection, a source-generated context), a closed hierarchy with `InferClosedTypePolymorphism` | `UnionRefusalTests`, `UnionCaseTests`, `UnionUnreadableInputTests` (`test/CodoMetis.TypeKit.Unions.Tests`) | a union declared in a woven project (#272); a classifier of the application's own, which is what reads another case's token beside a value object (KB-075); a nullable case; a union as a dictionary key or value |
+| OpenAPI | the version | 3.2 on `net11.0` (ASP.NET Core 11's default), 3.1, 3.0, 2.0: `OpenApiVersions` (`test/CodoMetis.TypeKit.AspNetCore.Tests/Variants/`) | every test over the versions, and on `net11.0` every test that names none; `DocumentVersionTests` holds the axis to the document | a withheld fault name under 2.0; OpenAPI 3.2's `query` operation |
+| OpenAPI | a server-sent events response | the payload (a value object of each wrapped family, a nullable, a list, a shape, a closed set), the version, components or inlined | `ServerSentEventsTests` | a plain `IAsyncEnumerable<T>` with an event type; a union payload (#272); MVC |
+| OpenAPI | what an endpoint declares for a status its fault answers | one problem (the form, the media type, the problem type), and several types: a problem and a type in both orders, two problems, a problem beside text, under one media type or two | `FaultResponseTests` | more than two types; `Results<…>` types that share a status |
 | OpenAPI | where value objects are described | components, inlined by `InlineValueObjects`, everything inlined by the host | `SchemaTests`, `NullablePositionTests`, `DescribedParameterTests`, `PatchSchemaTests` | `InlineValueObjects` beside a described type's parameter (`DescribedParameterTests` inlines by the host's own delegate) |
 | HTTP | the host | minimal API, MVC with `[ApiController]`, MVC without | `MvcBindingTests`, `FaultStatusScopeTests` | |
 | EF | the provider | SQLite, Npgsql, SQL Server | `KeyGenerationVariantTests`, `QueryTranslationVariantTests` | |
-| EF | where a key sits | `KeyShapes` (`test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/Variants/`) | `KeyGenerationVariantTests` | |
+| EF | where a key sits | `KeyShapes` (`test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/Variants/`), on `net11.0` a member of a complex type too | `KeyGenerationVariantTests`, `SqlServerKeyVariantTests` | a foreign key to a key inside a complex type; a key inside a JSON-mapped complex type |
+| EF | a collection of value objects | the collection (a list, an array; a complex and an owned collection as JSON), how it is configured (the convention, `PrimitiveCollection`, `Property`), the element's kind (`WrappedKinds.Queries`), the provider | `CollectionVariantTests` | a query over the elements per configuration (`QueryShapes` has the primitive collection by convention); a nullable element; a collection inside a complex type |
 | EF | the query | `QueryShapes` | `QueryTranslationVariantTests` | |
 | Analyzers | where a type argument is written, and what it is | `TypeArgumentSites`, `TypeArgumentKinds` (`test/CodoMetis.TypeKit.Analyzers.Tests/Variants/`) | `TypeArgumentConstraintVariantTests` | |
 | Generation | the declaration's shape | record struct, record class, struct, class; sealed or not; over each wrapped kind | `BuildOutcomeTests`, `GeneratedSurfaceTests` | |

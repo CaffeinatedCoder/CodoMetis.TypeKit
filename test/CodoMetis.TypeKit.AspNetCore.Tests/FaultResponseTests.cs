@@ -127,6 +127,9 @@ public sealed partial class FaultResponseTests
     }
 
     [Theory]
+#if NET11_0_OR_GREATER
+    [InlineData(OpenApiSpecVersion.OpenApi3_2)]
+#endif
     [InlineData(OpenApiSpecVersion.OpenApi3_1)]
     [InlineData(OpenApiSpecVersion.OpenApi3_0)]
     public async Task The_document_describes_the_value_and_a_problem_per_mapped_status_as_ProducesProblem_does(OpenApiSpecVersion version)
@@ -343,8 +346,14 @@ public sealed partial class FaultResponseTests
     /// (decision 49): an optional string whose description says what it holds, as this host writes it.
     /// </summary>
     [Theory]
+#if NET11_0_OR_GREATER
+    [InlineData(OpenApiSpecVersion.OpenApi3_2, false)]
+#endif
     [InlineData(OpenApiSpecVersion.OpenApi3_1, false)]
     [InlineData(OpenApiSpecVersion.OpenApi3_0, false)]
+#if NET11_0_OR_GREATER
+    [InlineData(OpenApiSpecVersion.OpenApi3_2, true)]
+#endif
     [InlineData(OpenApiSpecVersion.OpenApi3_1, true)]
     [InlineData(OpenApiSpecVersion.OpenApi3_0, true)]
     public async Task The_problem_schema_describes_fault_and_rule_as_optional_strings(OpenApiSpecVersion version, bool qualified)
@@ -481,7 +490,7 @@ public sealed partial class FaultResponseTests
         foreach (var form in forms)
         foreach (var media in (string[])[Unnamed, Json, ProblemJson])
         foreach (var type in (string[])[Problem, ValidationProblem])
-        foreach (var version in (OpenApiSpecVersion[])[OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0, OpenApiSpecVersion.OpenApi2_0])
+        foreach (var version in OpenApiVersions.Every)
         foreach (var inline in (bool[])[false, true])
             data.Add(host, form, media, type, version, inline);
 
@@ -550,6 +559,9 @@ public sealed partial class FaultResponseTests
 
     /// <summary>A host whose document has no fault response keeps ASP.NET's problem schema, and the whole document, byte for byte.</summary>
     [Theory]
+#if NET11_0_OR_GREATER
+    [InlineData(OpenApiSpecVersion.OpenApi3_2)]
+#endif
     [InlineData(OpenApiSpecVersion.OpenApi3_1)]
     [InlineData(OpenApiSpecVersion.OpenApi3_0)]
     public async Task A_document_without_a_fault_response_is_as_ASP_NET_writes_it(OpenApiSpecVersion version)
@@ -608,7 +620,7 @@ public sealed partial class FaultResponseTests
     private static async Task<WebApplication> StartAsync(
         Action<IServiceCollection>? services = null,
         Action<OpenApiOptions>? openApi = null,
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         bool mvc = false,
         Type[]? controllers = null,
         Action<WebApplication>? endpoints = null,

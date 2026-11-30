@@ -33,7 +33,7 @@ public sealed class FaultExclusionTests
         _ => Result.Error(OrderFault.NotFound),
     };
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
     [Theory]
     [MemberData(nameof(Versions))]
@@ -219,7 +219,7 @@ public sealed class FaultExclusionTests
     }
 
     private static async Task<WebApplication> StartAsync(
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         Action<WebApplication>? endpoints = null,
         Type[]? mvc = null,
         bool typed = false,

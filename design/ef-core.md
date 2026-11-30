@@ -94,6 +94,18 @@
   `net11.0` asset a finalizing convention refuses a model that holds a value object as a complex property, at any depth,
   and names the path and `HasKey(e => e.Id)`. A value object as a member of a complex type is mapped as anywhere, and
   may be its key or in its index (`KeyShapes`' `ComplexTypeMember`).
+- **Collections on EF Core 11 (measured 2026-11-29, issue 215).** A list or an array of value objects is the column
+  the same collection of the wrapped type is, with the same stored text, whether the convention, `PrimitiveCollection`
+  or `Property` configures it; `Property` makes a scalar on EF Core 11 and no primitive collection, for the wrapped
+  type as well ([KB-076](knowledge/KB-076-on-ef-core-11-property-makes-no-primitive-collection.md)). A value object
+  in a complex collection mapped to JSON, which EF Core 11 prefers to an owned one, is written and read as its
+  wrapped type, and so in the owned one (`CollectionVariantTests`). An array over `byte` is the one difference by
+  design: `byte[]` is a binary column, and an array of value objects is a collection.
+- **A member of a complex type as the key (EF Core 11).** `HasKey(e => e.Identity.Id)` over a value object is
+  generated as the wrapped type's key there is, on the three providers (`KeyShapes`' `ComplexTypeMember`;
+  [KB-077](knowledge/KB-077-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)). The convention of
+  decision 132 goes over the properties of an entity's keys for it, not the entity's declared properties: a complex
+  type's member is none of those, and a key over `ulong` there threw at `Add` (issue 303).
 - **Keys over an integer are generated on add (decided 2026-09-28, [decision 23](adr/0023-value-object-key-over-integer-generated.md)).** EF's value
   generation convention reads the property's CLR type, so a value-object key was never generated: an
   entity added without one was stored as 0, and switching an `int` key to a value object dropped its

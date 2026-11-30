@@ -32,7 +32,7 @@ public sealed class FaultStatusScopeTests
         _ => Result.Error(OrderFault.NotFound),
     };
 
-    public static TheoryData<OpenApiSpecVersion> Versions => [OpenApiSpecVersion.OpenApi3_1, OpenApiSpecVersion.OpenApi3_0];
+    public static TheoryData<OpenApiSpecVersion> Versions => [.. OpenApiVersions.V3];
 
     // Mixed scopes: the fault endpoint takes the scope's status, the plain one answers and is documented as before.
 
@@ -261,7 +261,7 @@ public sealed class FaultStatusScopeTests
     }
 
     private static async Task<WebApplication> StartAsync(
-        OpenApiSpecVersion version = OpenApiSpecVersion.OpenApi3_1,
+        OpenApiSpecVersion version = OpenApiVersions.Default,
         Action<WebApplication>? endpoints = null,
         Type[]? mvc = null,
         Action<ControllerActionEndpointConventionBuilder>? controllers = null)
