@@ -50,6 +50,13 @@ namespace CodoMetis.TypeKit;
 /// would not refuse there either: that contract writes and reads a null without asking it (measured
 /// 2026-09-28). The README names that message, so a search for it finds the reason.
 /// </para>
+/// <para>
+/// On .NET 11 the serializer no longer asks a converter typed <see cref="object"/> for a dictionary key, so a
+/// dictionary keyed by a refused type is refused in the serializer's words, not in this one's. A converter typed
+/// per type would be asked, but the serializer wraps it for <c>Option&lt;T&gt;?</c> in a converter of its own that
+/// writes and reads a null without asking it: a refusal lost for a message (measured 2026-11-30, issue 298). The
+/// README quotes the serializer's message.
+/// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public sealed class NotWireTypeJsonConverterFactory : JsonConverterFactory
