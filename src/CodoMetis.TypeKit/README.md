@@ -697,7 +697,11 @@ call instead.
 **Thrown:** `NotSupportedException: Option<Customer> is not a wire type...`, or
 `Result<Order, OrderFault> is an outcome, not a wire type...`. System.Text.Json throws it when it
 reads or writes an `Option`, a `Result`, a `Fault<TFault>` or a `Fault<T1, T2>`, a marker such as
-`Option.None()`, or a nullable of any of them. Writing an absent `Patch<T>`, which no document can
+`Option.None()`, or a nullable of any of them. On .NET 11, one used as a dictionary key is rejected by
+System.Text.Json itself, in its own words and without this link:
+``The type 'CodoMetis.TypeKit.Option`1[...]' is not a supported dictionary key using converter of type
+'System.Text.Json.Serialization.Converters.CastingConverter`1[...]'``. Nothing is written or read on
+either runtime. Writing an absent `Patch<T>`, which no document can
 carry, fails with the same link. Mark that property
 `[JsonIgnore(Condition = JsonIgnoreCondition.WhenWritingDefault)]`.
 
