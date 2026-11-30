@@ -1,12 +1,11 @@
 ---
-verified: 2026-11-29
+verified: 2026-11-30
 pins:
   - external .NET-SDK 11.0.100
   - external Metalama.Framework 2027.0.9-preview
-  - external Metalama.Framework 2026.1.30
-  - external Metalama.Framework 2026.1.32
+  - external Metalama.Framework 2026.1.33
   - external Microsoft.AspNetCore.OpenApi 11.0.0
-source: spikes/Sdk11WebConsumers, measured 2026-11-29 on macOS arm64 against SDK 11.0.100, alone in its .NET installation and with SDK 10.0.404 and 9.0.321 beside it, with CodoMetis.TypeKit 2.4.0-preview.1 packed from release/2.4.0 at 4a68930 and the published 2.3.1
+source: spikes/Sdk11WebConsumers, measured 2026-11-29 on macOS arm64 against SDK 11.0.100, alone in its .NET installation and with SDK 10.0.404 and 9.0.321 beside it, with CodoMetis.TypeKit 2.4.0-preview.1 packed from release/2.4.0 at 4a68930 and the published 2.3.1; re-read 2026-11-30 with the 2.3.1 packages and a direct Metalama.Framework 2026.1.33 reference, in the same two installations
 turned-on: issue 275 and decision 133 (what a 2.3.x web project needs on SDK 11, and what holds 2.4.0's build there)
 test: none, a measurement of .NET installations CI does not have; the consumer smoke test's net11 consumer builds the OpenAPI 11 rows on every pack, and reads every web consumer's build for LAMA0617
 ---
@@ -38,6 +37,12 @@ the value object binds as a route parameter and is a `uuid` component of the Ope
   since the package reaches the host through the project reference.
 - `PrivateAssets="all"` on the domain project's Generators reference keeps Metalama out of the host, which then
   builds in every one of these installations.
+
+**Re-read 2026-11-30 with `Metalama.Framework` 2026.1.33 (`Metalama.Compiler` 2026.1.22, still Roslyn 5.9.0.0),
+each 2026.1 finding holds.** Where SDK 11 is alone, a web project fails with `LAMA0625` for the Razor compiler on
+`net11.0` and on `net10.0`; beside SDK 10.0.404 it builds with `LAMA0617` and runs; with `Microsoft.AspNetCore.OpenApi`
+11.0.0 the one project and the split layout's host fail with `LAMA0625` for its source generator, beside SDK 10 as
+alone. The 2.3.1 packages' own 2026.1.30 gave the same answers that day. No 2026.1 patch supports Roslyn 5.11.
 
 **`Microsoft.AspNetCore.OpenApi` 11.0.0 restores into a `net10.0` project and gives it no library.** The package has
 `lib/net11.0` only; its `build` folder and analyzer fit any target. The compiler then reports `CS0234` for
