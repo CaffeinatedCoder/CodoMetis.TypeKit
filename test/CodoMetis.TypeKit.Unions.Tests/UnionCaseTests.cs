@@ -13,7 +13,7 @@ namespace CodoMetis.TypeKit.Unions.Tests;
 /// <para>
 /// The generators marked the type itself <c>[CompilerGenerated]</c>, beside the members they add. System.Text.Json
 /// 11's reflection resolver takes a union's cases from its constructors and skips a parameter type with that
-/// attribute (KB-069), so the case was no case: writing it threw "The runtime type … is not supported by union
+/// attribute (KB-071), so the case was no case: writing it threw "The runtime type … is not supported by union
 /// type …", reading its token threw "JSON token type 'String' is not supported …", and a union of generated types
 /// alone threw "must specify at least one union case" (issue 296). A source-generated context listed the case all
 /// along, which is why both are run here.
@@ -21,7 +21,7 @@ namespace CodoMetis.TypeKit.Unions.Tests;
 /// <para>
 /// Every shape the generators weave is a row. Only the generated case's own token is read: a case with a converter
 /// of its own may write any token, so the serializer calls the other case's token ambiguous, for a value object as
-/// for any type with a converter (KB-073).
+/// for any type with a converter (KB-075).
 /// </para>
 /// </remarks>
 public sealed class UnionCaseTests

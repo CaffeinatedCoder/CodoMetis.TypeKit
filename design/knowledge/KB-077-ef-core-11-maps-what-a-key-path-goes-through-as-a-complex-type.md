@@ -4,11 +4,11 @@ pins:
   - external EF-Core 11.0.0
   - Microsoft.EntityFrameworkCore.Sqlite 10.0.12
 source: a model without TypeKit, HasKey(c => c.Id.Value) over a record struct with one getter-only member and HasIndex("Address.PostalCode") over a class, on SQLite with EF Core 10.0.12 and 11.0.0; https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/whatsnew (updated 2026-08-10), "Keys and indexes can now use scalar properties nested inside non-collection complex types", with HasKey(c => c.CustomerId.Value) as its example
-turned-on: issue 301 and decision 136 (a value object written as a key path was mapped as a complex type), and check 1 of issue 215 (KeyShapes' ComplexTypeMember)
-test: test/CodoMetis.TypeKit.Facts/KB075.cs
+turned-on: issue 301 and decision 137 (a value object written as a key path was mapped as a complex type), and check 1 of issue 215 (KeyShapes' ComplexTypeMember)
+test: test/CodoMetis.TypeKit.Facts/KB077.cs
 ---
 
-# KB-075. EF Core 11 takes a property path in a key or an index and maps what the path goes through as a complex type
+# KB-077. EF Core 11 takes a property path in a key or an index and maps what the path goes through as a complex type
 
 `HasKey(c => c.Id.Value)`, `HasIndex(c => c.Address.PostalCode)` and the same paths by name
 (`HasIndex("Address.PostalCode")`) are refused by EF Core 10, an `ArgumentException`, "is not a valid member access

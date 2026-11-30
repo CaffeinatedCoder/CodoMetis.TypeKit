@@ -28,7 +28,8 @@ thing more each:
   `TYPEKIT_MSSQL_IMAGE=mcr.microsoft.com/azure-sql-edge:latest` there, whose older engine runs natively;
   CI runs SQL Server 2022.
 - **The platform's native toolchain** for the smoke test, which publishes two consumers with Native
-  AOT, a web host and a console application with EF Core: Xcode's command-line tools on macOS
+  AOT, a web host and a console application with EF Core, once on `net10.0` and once on `net11.0`:
+  Xcode's command-line tools on macOS
   (`xcode-select --install`), `clang` and `zlib1g-dev` on Debian and Ubuntu, MSVC's C++ build tools
   (Visual Studio's "Desktop development with C++") on Windows.
 

@@ -18,7 +18,7 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore.Tests;
 /// </para>
 /// <para>
 /// EF Core 11 decides whether a member is a primitive collection when it is configured: <c>Property</c> no longer
-/// makes one, <c>PrimitiveCollection</c> and the convention do (issue 215, KB-074). So the three ways of configuring
+/// makes one, <c>PrimitiveCollection</c> and the convention do (issue 215, KB-076). So the three ways of configuring
 /// one are an axis, with every kind a query reads and both collection types. And EF Core 11 prefers a complex
 /// collection to an owned one for a JSON column, so both are rows (decision 95's class: the collection × how it is
 /// configured × the element's kind × the provider).

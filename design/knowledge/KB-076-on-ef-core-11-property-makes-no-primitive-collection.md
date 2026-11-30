@@ -5,10 +5,10 @@ pins:
   - Microsoft.EntityFrameworkCore.Sqlite 10.0.12
 source: a model without TypeKit, an entity with a List<string>, left to the convention, configured with PrimitiveCollection and configured with Property, on SQLite with EF Core 10.0.12 and 11.0.0, the column's text read by ADO.NET; https://learn.microsoft.com/ef/core/what-is-new/ef-core-11.0/breaking-changes (updated 2026-11-23), "Property no longer configures primitive collections"
 turned-on: check 3 of issue 215 (CollectionVariantTests), whether a collection of value objects configured with Property is still stored as the wrapped type's is
-test: test/CodoMetis.TypeKit.Facts/KB074.cs
+test: test/CodoMetis.TypeKit.Facts/KB076.cs
 ---
 
-# KB-074. On EF Core 11, `Property` on a collection member makes a scalar property, still stored as the same JSON text
+# KB-076. On EF Core 11, `Property` on a collection member makes a scalar property, still stored as the same JSON text
 
 | A `List<string>` member | EF Core 10 | EF Core 11 |
 |---|---|---|

@@ -65,7 +65,11 @@ public sealed partial class RefusalLinkTests
         ["Option written as JSON"]          = (InJson, () => JsonSerializer.Serialize(Option.Some(1))),
         ["Option read from JSON"]           = (InJson, () => JsonSerializer.Deserialize<Option<int>>("1")),
         ["Option? written as a JSON null"]  = (InJson, () => JsonSerializer.Serialize<Option<int>?>(null)),
+#if !NET11_0_OR_GREATER
+        // On .NET 11 the serializer answers for the key itself, with its own message and no link (KB-070, issue
+        // 298); NotWireTypeTests holds what it says there.
         ["Option as a dictionary key"]      = (InJson, () => JsonSerializer.Serialize(new Dictionary<Option<string>, int> { [Option.Some("key")] = 1 })),
+#endif
         ["None marker as JSON"]             = (InJson, () => JsonSerializer.Serialize(Option.None())),
         ["Result<TError> as JSON"]          = (InJson, () => JsonSerializer.Serialize(Result<string>.Success())),
         ["Result<T, TError> from JSON"]     = (InJson, () => JsonSerializer.Deserialize<Result<int, string>>("{}")),

@@ -8,7 +8,7 @@ Every package builds with the trim and AOT analyzers on, and warnings as errors.
 can't see the code the generators add to your project, and they can't tell whether a run-time path
 still works. So on every CI build, the consumer smoke test publishes two apps with `PublishAot` and
 runs the native binaries: a web host with JSON and OpenAPI, and a console app with EF Core's compiled
-model.
+model. It does that once on .NET 10 and once on .NET 11.
 
 ## The project
 
@@ -208,7 +208,8 @@ needs it.
 The consumer smoke test, `tools/ConsumerSmokeTest`, does this:
 
 1. **Packs the packages** and installs them into throwaway consumers outside the repository.
-2. **Publishes the web consumer and the data consumer** with Native AOT.
+2. **Publishes the web consumer and the data consumer** with Native AOT, on `net10.0` with EF Core 10
+   and on `net11.0` with EF Core 11.
 3. **Keeps every trim or AOT warning** that names a package or a generated member.
 4. **Checks the native binaries' output**: JSON through a context that lists no wrapped type, the
    generated converter applying `Create`, the OpenAPI component, parameter and list schemas, a route

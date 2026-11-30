@@ -5,10 +5,10 @@ pins:
   - external ASP.NET-Core 10.0.15
 source: a host without TypeKit, MapGet(...).Produces<ProblemDetails>(404).Produces<Order>(404), the same with Produces<string>(404, "text/plain") second, and an MVC action with [ProducesResponseType<ProblemDetails>(404)] and [ProducesResponseType<Order>(404)], its document read on net10.0 (Microsoft.AspNetCore.OpenApi 10.0.12) and on net11.0 (11.0.0), macOS arm64; https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11 (updated 2026-11-23), "Minimal API endpoints can support multiple Produces extension method calls for the same status code", and its include-metadata page, "Earlier releases kept only the last declaration for each status code"
 turned-on: issue 299, where the fault-response transformer put fault and rule on the anyOf of a problem and another type, and check 3 of issue 214 (FaultResponseTests' several types at one status)
-test: test/CodoMetis.TypeKit.Facts/KB070.cs
+test: test/CodoMetis.TypeKit.Facts/KB072.cs
 ---
 
-# KB-070. ASP.NET Core 11 keeps every type an endpoint declares for a status, and writes several under one media type as an `anyOf`
+# KB-072. ASP.NET Core 11 keeps every type an endpoint declares for a status, and writes several under one media type as an `anyOf`
 
 | Declared for 404 | ASP.NET Core 10 | ASP.NET Core 11 |
 |---|---|---|

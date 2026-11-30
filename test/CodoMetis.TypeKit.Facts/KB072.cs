@@ -1,61 +1,61 @@
 using Microsoft.AspNetCore.Builder;
 using Microsoft.AspNetCore.Http;
 using Microsoft.AspNetCore.Mvc;
-using Microsoft.AspNetCore.TestHost;
-using Microsoft.Extensions.DependencyInjection;
-using Microsoft.Extensions.Hosting;
-using Microsoft.Extensions.Logging;
 using Microsoft.OpenApi;
 
 namespace CodoMetis.TypeKit.Facts;
 
 /// <summary>
-/// design/knowledge/KB-072: a host that names no <c>OpenApiVersion</c> writes an OpenAPI 3.1 document on ASP.NET Core
-/// 10 and a 3.2 document on ASP.NET Core 11, whose schemas are the ones it writes under 3.1.
+/// design/knowledge/KB-072: of several types an endpoint declares for one status, ASP.NET Core 10 writes the last, and
+/// ASP.NET Core 11 writes every one: each media type an entry of the response's content, and several types under one
+/// media type an <c>anyOf</c> of them, in MVC as in a minimal API.
 /// </summary>
 public sealed class KB072
 {
-    public sealed record Holder(int? Maybe, DayOfWeek Day, List<Guid> Ids, Dictionary<string, decimal> Prices);
+    public sealed record Order(int Id);
 
-    private static async Task<JsonNode> DocumentAsync(OpenApiSpecVersion? version)
+    [ApiController]
+    public sealed class DeclaringController : ControllerBase
     {
-        var builder = WebApplication.CreateBuilder(new WebApplicationOptions { EnvironmentName = Environments.Production });
-        builder.WebHost.UseTestServer();
-        builder.Logging.ClearProviders();
-        builder.Services.AddOpenApi(options =>
+        [HttpGet("/kb070/mvc"), ProducesResponseType<ProblemDetails>(404), ProducesResponseType<Order>(404)]
+        public IActionResult Get() => Ok();
+    }
+
+    private static async Task<JsonNode> NotFoundAsync(string path)
+    {
+        var document = await FactHost.DocumentAsync(OpenApiSpecVersion.OpenApi3_1, [typeof(DeclaringController)], minimal: app =>
         {
-            if (version is { } named) options.OpenApiVersion = named;
+            app.MapGet("/kb070/one-media-type", () => Results.Ok()).Produces<ProblemDetails>(404).Produces<Order>(404);
+            app.MapGet("/kb070/two-media-types", () => Results.Ok()).Produces<ProblemDetails>(404).Produces<string>(404, "text/plain");
         });
 
-        await using var app = builder.Build();
-        app.MapPost("/kb072", ([FromBody] Holder holder, [FromQuery] int? limit) => holder);
-        app.MapOpenApi();
-        await app.StartAsync(TestContext.Current.CancellationToken);
-
-        return JsonNode.Parse(await app.GetTestClient().GetStringAsync("/openapi/v1.json", TestContext.Current.CancellationToken))!;
+        return document["paths"]![path]!["get"]!["responses"]!["404"]!["content"]!;
     }
 
-    [Fact]
-    public async Task A_host_that_names_no_version_writes_3_1_on_10_and_3_2_on_11()
+    [Theory]
+    [InlineData("/kb070/one-media-type")]
+    [InlineData("/kb070/mvc")]
+    public async Task Two_types_under_one_media_type_are_the_last_on_10_and_an_anyOf_on_11(string path)
     {
-        var stated = (string?)(await DocumentAsync(null))["openapi"];
+        var schema = (await NotFoundAsync(path))["application/json"]!["schema"]!;
 
 #if NET11_0_OR_GREATER
-        stated.ShouldBe("3.2.0");
+        schema.ToJsonString().ShouldBe("""{"anyOf":[{"$ref":"#/components/schemas/Order"},{"$ref":"#/components/schemas/ProblemDetails"}]}""");
 #else
-        stated.ShouldNotBeNull().ShouldStartWith("3.1.");
+        schema.ToJsonString().ShouldBe("""{"$ref":"#/components/schemas/Order"}""");
 #endif
     }
+
+    [Fact]
+    public async Task Two_media_types_are_the_last_on_10_and_an_entry_each_on_11()
+    {
+        var content = (await NotFoundAsync("/kb070/two-media-types")).AsObject();
 
 #if NET11_0_OR_GREATER
-    [Fact]
-    public async Task On_11_a_3_2_document_s_paths_and_components_are_3_1_s()
-    {
-        var latest = await DocumentAsync(OpenApiSpecVersion.OpenApi3_2);
-        var before = await DocumentAsync(OpenApiSpecVersion.OpenApi3_1);
-
-        latest["paths"]!.ToJsonString().ShouldBe(before["paths"]!.ToJsonString());
-        latest["components"]!.ToJsonString().ShouldBe(before["components"]!.ToJsonString());
-    }
+        content.Select(media => media.Key).ShouldBe(["application/json", "text/plain"]);
+        content["application/json"]!["schema"]!.ToJsonString().ShouldBe("""{"$ref":"#/components/schemas/ProblemDetails"}""");
+#else
+        content.Select(media => media.Key).ShouldBe(["text/plain"]);
 #endif
+    }
 }

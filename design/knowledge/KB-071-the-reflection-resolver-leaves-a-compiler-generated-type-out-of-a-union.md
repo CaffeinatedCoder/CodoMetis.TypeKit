@@ -5,10 +5,10 @@ pins:
   - external System.Text.Json 11.0.0
 source: dotnet/runtime at v11.0.0, src/libraries/System.Text.Json/src/System/Text/Json/Serialization/Metadata/DefaultJsonTypeInfoResolver.Union.cs, PopulateUnionCases ("paramType.GetCustomAttribute<CompilerGeneratedAttribute>() is not null" skips the constructor); measured on the .NET 11.0.0 runtime with two record structs that differ in the attribute alone, under DefaultJsonTypeInfoResolver and under a JsonSerializerContext
 turned-on: issue 296, where the generators marked a value object's own type [CompilerGenerated], so it was no case of a union under reflection (UnionCaseTests, GeneratedMemberAttributeTests)
-test: test/CodoMetis.TypeKit.Facts/KB069.cs
+test: test/CodoMetis.TypeKit.Facts/KB071.cs
 ---
 
-# KB-069. System.Text.Json's reflection resolver leaves a `[CompilerGenerated]` type out of a union's cases
+# KB-071. System.Text.Json's reflection resolver leaves a `[CompilerGenerated]` type out of a union's cases
 
 Under reflection, a union's cases are the parameter types of its public constructors with one parameter, in
 declaration order, and a parameter type that carries `[CompilerGenerated]` is skipped. `JsonTypeInfo.UnionCases`

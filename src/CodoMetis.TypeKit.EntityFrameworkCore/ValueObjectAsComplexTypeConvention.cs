@@ -19,7 +19,7 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore;
 /// rules, which ask whether a column is TypeKit's, no longer reached it, nor that the same type was mapped two ways
 /// where another property held it. On EF Core 10 the same path is EF's own <see cref="ArgumentException"/>, and
 /// an explicit <c>ComplexProperty</c> over a value object is refused by EF on both, so this is the 11 line's alone
-/// (decision 136).
+/// (decision 137).
 /// </para>
 /// <para>
 /// Refused, not translated: EF has made the complex property by the time a convention sees it, with the

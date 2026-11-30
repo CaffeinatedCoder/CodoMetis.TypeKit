@@ -68,7 +68,7 @@ public sealed class GeneratedMemberAttributeTests
     /// <summary>
     /// The type is the one its author wrote, so it carries no <c>[CompilerGenerated]</c>; what the generators add to
     /// it does. The aspects marked the type too, and a tool that leaves compiler-generated types out left the value
-    /// object out with them: System.Text.Json 11 takes no such type as a case of a C# 15 union (issue 296, KB-069;
+    /// object out with them: System.Text.Json 11 takes no such type as a case of a C# 15 union (issue 296, KB-071;
     /// <c>UnionCaseTests</c> holds the union).
     /// </summary>
     [Theory]

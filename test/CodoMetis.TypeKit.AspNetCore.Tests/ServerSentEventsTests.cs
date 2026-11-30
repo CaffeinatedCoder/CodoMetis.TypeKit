@@ -16,7 +16,7 @@ namespace CodoMetis.TypeKit.AspNetCore.Tests;
 /// <para>
 /// ASP.NET Core 11 describes <c>TypedResults.ServerSentEvents</c> over <c>SseItem&lt;T&gt;</c> with one event's shape:
 /// an object of <c>data</c>, <c>event</c> and <c>id</c> under <c>text/event-stream</c>, as OpenAPI 3.2's
-/// <c>itemSchema</c>, and as the extension <c>x-oai-itemSchema</c> in a 3.1 or 3.0 document (KB-071). The payload,
+/// <c>itemSchema</c>, and as the extension <c>x-oai-itemSchema</c> in a 3.1 or 3.0 document (KB-073). The payload,
 /// <c>data</c>, is an ordinary schema of <c>T</c>, so the schema transformers reach it: a value object's is its
 /// component, which holds the wrapped type's schema, and the object around it is ASP.NET's. ASP.NET Core 10 describes
 /// the same endpoint by the <c>SseItem&lt;T&gt;</c> type itself, a component whose <c>data</c> is that same schema.

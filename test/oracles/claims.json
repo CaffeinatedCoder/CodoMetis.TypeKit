@@ -1971,6 +1971,19 @@
     ]
   },
   {
+    "id": "C29-option-key-on-net11-is-the-serializers",
+    "source": "src/CodoMetis.TypeKit/README.md#option-or-result-in-json",
+    "quote": "On .NET 11, one used as a dictionary key is rejected by System.Text.Json itself, in its own words and without this link",
+    "claim": "On .NET 11, one used as a dictionary key is rejected by System.Text.Json itself, in its own words and without this link",
+    "oracle": "exception",
+    "surfaces": [
+      "NotWireTypeJsonConverterFactory.*"
+    ],
+    "heldBy": [
+      "NotWireTypeTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",

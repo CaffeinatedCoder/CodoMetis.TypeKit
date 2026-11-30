@@ -1,4 +1,4 @@
-# 0136. On EF Core 11, a model that maps a value object as a complex type is refused
+# 0137. On EF Core 11, a model that maps a value object as a complex type is refused
 
 Date: 2026-11-29
 Status: accepted

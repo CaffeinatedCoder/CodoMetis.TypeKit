@@ -1,50 +1,53 @@
-using System.Net.ServerSentEvents;
-using Microsoft.AspNetCore.Builder;
-using Microsoft.AspNetCore.Http;
-using Microsoft.OpenApi;
+// C# 15 unions and System.Text.Json's support for them are .NET 11's: the net10.0 run has nothing to observe.
+#if NET11_0_OR_GREATER
+using System.Runtime.CompilerServices;
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace CodoMetis.TypeKit.Facts;
 
 /// <summary>
-/// design/knowledge/KB-071: ASP.NET Core 11 describes a server-sent events response over <c>SseItem&lt;T&gt;</c> by one
-/// event's shape, an object of <c>data</c>, <c>event</c> and <c>id</c> whose <c>data</c> is <c>T</c>'s schema: as
-/// <c>itemSchema</c> in an OpenAPI 3.2 document and as the extension <c>x-oai-itemSchema</c> in 3.1 and 3.0. ASP.NET
-/// Core 10 describes it by the <c>SseItem&lt;T&gt;</c> type, a component.
+/// design/knowledge/KB-071: System.Text.Json's reflection resolver takes a union's cases from the union's public
+/// constructors and skips a parameter type marked <c>[CompilerGenerated]</c>, so such a type is no case: it is not
+/// written, and its token is not read. A source-generated context lists it.
 /// </summary>
-public sealed class KB071
+public sealed partial class KB071
 {
-    public sealed record Tick(int Count);
+    public readonly record struct Written(string Text);
 
-    private static async IAsyncEnumerable<SseItem<Tick>> Ticks()
-    {
-        yield return new SseItem<Tick>(new Tick(1));
-        await Task.CompletedTask;
-    }
+    [CompilerGenerated]
+    public readonly record struct Marked(string Text);
 
-    private static async Task<JsonObject> MediaAsync(OpenApiSpecVersion version)
-    {
-        var document = await FactHost.DocumentAsync(version, [], minimal: app => app.MapGet("/kb071", () => TypedResults.ServerSentEvents(Ticks())));
+    public union WrittenOrNumber(Written, int);
 
-        return document["paths"]!["/kb071"]!["get"]!["responses"]!["200"]!["content"]!["text/event-stream"]!.AsObject();
-    }
+    public union MarkedOrNumber(Marked, int);
 
-#if NET11_0_OR_GREATER
-    private const string Event = """{"required":["data"],"type":"object","properties":{"data":{"$ref":"#/components/schemas/Tick"},"event":{"type":"string"},"id":{"type":"string"}}}""";
+    [JsonSerializable(typeof(MarkedOrNumber))]
+    public sealed partial class Context : JsonSerializerContext;
+
+    private static readonly JsonSerializerOptions Reflection = new() { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
+
+    private static Type[] Cases(JsonTypeInfo union) => [.. union.UnionCases.Select(@case => @case.CaseType)];
 
     [Fact]
-    public async Task On_11_a_3_2_document_holds_the_event_as_itemSchema() =>
-        (await MediaAsync(OpenApiSpecVersion.OpenApi3_2)).ToJsonString().ShouldBe($$"""{"itemSchema":{{Event}}}""");
+    public void Under_reflection_a_compiler_generated_type_is_no_case()
+    {
+        Cases(Reflection.GetTypeInfo(typeof(WrittenOrNumber))).ShouldBe([typeof(Written), typeof(int)]);
+        Cases(Reflection.GetTypeInfo(typeof(MarkedOrNumber))).ShouldBe([typeof(int)]);
 
-    [Theory]
-    [InlineData(OpenApiSpecVersion.OpenApi3_1)]
-    [InlineData(OpenApiSpecVersion.OpenApi3_0)]
-    public async Task On_11_a_document_below_3_2_holds_it_as_an_extension(OpenApiSpecVersion version) =>
-        (await MediaAsync(version)).ToJsonString().ShouldBe($$"""{"x-oai-itemSchema":{{Event}}}""");
-#else
-    [Theory]
-    [InlineData(OpenApiSpecVersion.OpenApi3_1)]
-    [InlineData(OpenApiSpecVersion.OpenApi3_0)]
-    public async Task On_10_the_response_is_the_SseItem_type_s_component(OpenApiSpecVersion version) =>
-        (await MediaAsync(version)).ToJsonString().ShouldBe("""{"schema":{"$ref":"#/components/schemas/SseItemOfTick"}}""");
-#endif
+        JsonSerializer.Serialize<WrittenOrNumber>(new Written("a"), Reflection).ShouldBe("""{"Text":"a"}""");
+        Should.Throw<JsonException>(() => JsonSerializer.Serialize<MarkedOrNumber>(new Marked("a"), Reflection))
+              .Message.ShouldStartWith($"The runtime type '{typeof(Marked)}' is not supported by union type '{typeof(MarkedOrNumber)}'.");
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<MarkedOrNumber>("""{"Text":"a"}""", Reflection))
+              .Message.ShouldStartWith($"JSON token type 'StartObject' is not supported for union type '{typeof(MarkedOrNumber)}'.");
+    }
+
+    [Fact]
+    public void A_source_generated_context_lists_it()
+    {
+        Cases(Context.Default.MarkedOrNumber).ShouldBe([typeof(Marked), typeof(int)]);
+        JsonSerializer.Serialize<MarkedOrNumber>(new Marked("a"), Context.Default.MarkedOrNumber).ShouldBe("""{"Text":"a"}""");
+        JsonSerializer.Deserialize("""{"Text":"a"}""", Context.Default.MarkedOrNumber).Value.ShouldBe(new Marked("a"));
+    }
 }
+#endif

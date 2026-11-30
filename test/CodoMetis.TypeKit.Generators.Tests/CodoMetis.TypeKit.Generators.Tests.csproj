@@ -1,4 +1,12 @@
 <Project Sdk="Microsoft.NET.Sdk">
+    <!--
+      Both runtimes: the package has a net10.0 asset and no other, which is what a net11.0 application runs on .NET 11
+      (decision 136). The singular property comes from Directory.Build.props.
+    -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
 
     <!--
       Behaviour tests for every generated member, against value objects the real fabric wove: the

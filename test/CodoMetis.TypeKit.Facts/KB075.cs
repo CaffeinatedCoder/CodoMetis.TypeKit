@@ -1,67 +1,61 @@
-using Microsoft.EntityFrameworkCore;
+// C# 15 unions and System.Text.Json's support for them are .NET 11's: the net10.0 run has nothing to observe.
+#if NET11_0_OR_GREATER
+using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 
 namespace CodoMetis.TypeKit.Facts;
 
 /// <summary>
-/// design/knowledge/KB-075: EF Core 11 takes a property path in a key or an index, by lambda or by name, and maps
-/// whatever is before the last member as a complex type, a wrapper struct with one member included. EF Core 10
-/// refuses the path.
+/// design/knowledge/KB-075: System.Text.Json reads a union by the JSON token each case takes, and a case with a
+/// converter of its own takes every token. So such a case is read only from a token no other case takes, and a token
+/// another case takes as well is refused as ambiguous, where the same union over built-in types reads both.
 /// </summary>
 public sealed class KB075
 {
-    public readonly record struct Wrapper
+    [JsonConverter(typeof(TextConverter))]
+    public readonly record struct Text(string Value);
+
+    public sealed class TextConverter : JsonConverter<Text>
     {
-        private readonly int _value;
+        public override Text Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => new(reader.GetString()!);
 
-        public Wrapper(int value) => _value = value;
-
-        public int Value => _value;
+        public override void Write(Utf8JsonWriter writer, Text value, JsonSerializerOptions options) => writer.WriteStringValue(value.Value);
     }
 
-    public sealed class Address
-    {
-        public string PostalCode { get; set; } = "";
-    }
+    public union TextOrNumber(Text, int);
 
-    public sealed class Customer
-    {
-        public Wrapper Id { get; set; }
+    public union StringOrNumber(string, int);
 
-        public Address Address { get; set; } = new();
-    }
+    private static readonly JsonSerializerOptions Options = new() { TypeInfoResolver = new DefaultJsonTypeInfoResolver() };
 
-    private sealed class Db(DbContextOptions<Db> options) : DbContext(options)
-    {
-        protected override void OnModelCreating(ModelBuilder modelBuilder)
-        {
-            modelBuilder.Entity<Customer>().HasKey(c => c.Id.Value);
-            modelBuilder.Entity<Customer>().HasIndex("Address.PostalCode");
-        }
-    }
-
-    private static Db Create() => new(new DbContextOptionsBuilder<Db>().UseSqlite("Data Source=:memory:").Options);
-
-#if NET11_0_OR_GREATER
     [Fact]
-    public void On_11_the_path_makes_what_is_before_the_last_member_a_complex_type()
+    public void A_union_is_written_as_its_case_with_no_wrapper_and_a_union_without_a_case_as_null()
     {
-        using var db = Create();
-        var customer = db.Model.FindEntityType(typeof(Customer))!;
-
-        customer.GetComplexProperties().Select(property => property.Name).ShouldBe(["Address", "Id"], ignoreOrder: true);
-        var key = customer.FindPrimaryKey()!.Properties.Single();
-        key.Name.ShouldBe("Value");
-        key.DeclaringType.ClrType.ShouldBe(typeof(Wrapper));
-        customer.GetIndexes().Single().Properties.Single().Name.ShouldBe("PostalCode");
-        db.Database.GenerateCreateScript().ShouldContain("\"Id_Value\" INTEGER NOT NULL CONSTRAINT \"PK_Customer\" PRIMARY KEY AUTOINCREMENT");
+        JsonSerializer.Serialize<TextOrNumber>(new Text("a"), Options).ShouldBe("\"a\"");
+        JsonSerializer.Serialize<TextOrNumber>(5, Options).ShouldBe("5");
+        JsonSerializer.Serialize(default(TextOrNumber), Options).ShouldBe("null");
+        JsonSerializer.Deserialize<TextOrNumber>("null", Options).Value.ShouldBeNull();
     }
-#else
+
     [Fact]
-    public void On_10_the_path_is_refused()
+    public void Over_built_in_types_each_token_reads_its_case()
     {
-        using var db = Create();
-
-        Should.Throw<ArgumentException>(() => db.Model).Message.ShouldContain("is not a valid member access expression");
+        JsonSerializer.Deserialize<StringOrNumber>("\"a\"", Options).Value.ShouldBe("a");
+        JsonSerializer.Deserialize<StringOrNumber>("5", Options).Value.ShouldBe(5);
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<StringOrNumber>("true", Options)).Message.ShouldContain("JSON token type 'True' is not supported for union type");
     }
-#endif
+
+    [Fact]
+    public void A_case_with_a_converter_takes_every_token_so_another_case_s_token_is_ambiguous()
+    {
+        JsonSerializer.Deserialize<TextOrNumber>("\"a\"", Options).Value.ShouldBe(new Text("a"));
+
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<TextOrNumber>("5", Options))
+              .Message.ShouldStartWith($"JSON value type 'Number' is ambiguous for union type '{typeof(TextOrNumber)}' because multiple case types can use this value type.");
+
+        // A token no other case takes goes to the case with the converter, whatever its kind, and the converter answers for it.
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<TextOrNumber>("true", Options))
+              .Message.ShouldStartWith($"The JSON value could not be converted to {typeof(Text)}.");
+    }
 }
+#endif

@@ -88,7 +88,7 @@
     `ColumnExpression` no longer knows its table, so the element column is recognised by the name
     every relational provider gives it, `value`; the name only chooses between two correct
     translations, and a table column named `Value` gets the cast (`t.value::text = 'x'`).
-- **A value object is never EF's complex type (decided 2026-11-29, [decision 136](adr/0136-on-ef-core-11-a-value-object-mapped-as-a-complex-type-is-refused.md)).**
+- **A value object is never EF's complex type (decided 2026-11-29, [decision 137](adr/0137-on-ef-core-11-a-value-object-mapped-as-a-complex-type-is-refused.md)).**
   EF Core 11 takes a property path in a key or an index and maps what is before the last member as a complex type, so
   `HasKey(e => e.Id.Value)` made a value object one, in a column `Id_Value`, with no converter and no error. On the
   `net11.0` asset a finalizing convention refuses a model that holds a value object as a complex property, at any depth,
@@ -97,13 +97,13 @@
 - **Collections on EF Core 11 (measured 2026-11-29, issue 215).** A list or an array of value objects is the column
   the same collection of the wrapped type is, with the same stored text, whether the convention, `PrimitiveCollection`
   or `Property` configures it; `Property` makes a scalar on EF Core 11 and no primitive collection, for the wrapped
-  type as well ([KB-074](knowledge/KB-074-on-ef-core-11-property-makes-no-primitive-collection.md)). A value object
+  type as well ([KB-076](knowledge/KB-076-on-ef-core-11-property-makes-no-primitive-collection.md)). A value object
   in a complex collection mapped to JSON, which EF Core 11 prefers to an owned one, is written and read as its
   wrapped type, and so in the owned one (`CollectionVariantTests`). An array over `byte` is the one difference by
   design: `byte[]` is a binary column, and an array of value objects is a collection.
 - **A member of a complex type as the key (EF Core 11).** `HasKey(e => e.Identity.Id)` over a value object is
   generated as the wrapped type's key there is, on the three providers (`KeyShapes`' `ComplexTypeMember`;
-  [KB-075](knowledge/KB-075-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)). The convention of
+  [KB-077](knowledge/KB-077-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)). The convention of
   decision 132 goes over the properties of an entity's keys for it, not the entity's declared properties: a complex
   type's member is none of those, and a key over `ulong` there threw at `Add` (issue 303).
 - **Keys over an integer are generated on add (decided 2026-09-28, [decision 23](adr/0023-value-object-key-over-integer-generated.md)).** EF's value

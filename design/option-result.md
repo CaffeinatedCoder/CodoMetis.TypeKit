@@ -120,10 +120,17 @@ is the value-less shape. Anything that turns this into a second LanguageExt is o
 - **Decision:** `NotWireTypeJsonConverterFactory`, on `Option<T>`, both `Result` shapes and the
   `Success`/`Success<T>`/`Error<T>` markers, throws `NotSupportedException` from `Read` and `Write`,
   naming the type and the alternative and never the content. `HandleNull` is on, so a JSON `null`
-  gets the same message, and a dictionary key does too. That is what the serializer itself does for
-  `System.Type`. It hands every type one converter typed `object`, which the serializer wraps: a
+  gets the same message, and a dictionary key does too on .NET 10. That is what the serializer itself
+  does for `System.Type`. It hands every type one converter typed `object`, which the serializer wraps: a
   converter per type needed `MakeGenericType`, and under Native AOT that failed for these structs
   with the runtime's message instead of this one ([Native AOT](native-aot.md)).
+- **On .NET 11 a dictionary key is refused by the serializer, in its words** (issue 298, KB-070): its
+  wrapper no longer asks a converter typed `object` for a key. Still a `NotSupportedException`, still
+  nothing written or read and no content in the message; only TypeKit's sentence and its link are lost,
+  and the README's troubleshooting entry quotes the serializer's. A converter typed per type would be
+  asked for the key, but the serializer then wraps it in its own nullable converter, which writes and
+  reads a null `Option<T>?` without asking it, on both runtimes (measured 2026-11-30). That loses a
+  refusal for a message, so the converter stays typed `object`.
 - A serialized shape says absent with `T?`; `ToOption()`/`OrNull()` convert at the boundary; a
   result is matched to a response or a document. An application that wants a wire format registers
   its own converter on its options, which takes precedence over the type's attribute, in a

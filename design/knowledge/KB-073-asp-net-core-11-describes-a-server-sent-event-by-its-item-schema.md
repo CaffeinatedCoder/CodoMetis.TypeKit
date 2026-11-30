@@ -5,10 +5,10 @@ pins:
   - external ASP.NET-Core 10.0.15
 source: a host without TypeKit, MapGet(..., () => TypedResults.ServerSentEvents(IAsyncEnumerable<SseItem<T>>)) for T a record, a Guid and an int, its document read under OpenApi3_2, OpenApi3_1 and OpenApi3_0 on net11.0 (Microsoft.AspNetCore.OpenApi 11.0.0) and under 3.1 and 3.0 on net10.0 (10.0.12), macOS arm64; https://learn.microsoft.com/aspnet/core/release-notes/aspnetcore-11 (updated 2026-11-23), "Server-Sent Events support in OpenAPI 3.2", and its include-metadata page, "an app that sets OpenApiVersion to an earlier version serializes the item schema as the x-oai-itemSchema extension instead"
 turned-on: check 5 of issue 214 (ServerSentEventsTests), which reads a value object's payload schema where each line writes it
-test: test/CodoMetis.TypeKit.Facts/KB071.cs
+test: test/CodoMetis.TypeKit.Facts/KB073.cs
 ---
 
-# KB-071. ASP.NET Core 11 describes a server-sent events response by one event's schema, `itemSchema` in OpenAPI 3.2 and `x-oai-itemSchema` below
+# KB-073. ASP.NET Core 11 describes a server-sent events response by one event's schema, `itemSchema` in OpenAPI 3.2 and `x-oai-itemSchema` below
 
 For `TypedResults.ServerSentEvents` over `SseItem<T>`, under `text/event-stream`:
 
