@@ -15,6 +15,9 @@ async Task Check(string name, Func<Task<string>> body)
 
 // JSON through a source-generated context, the only resolver under Native AOT, which lists none of
 // the wrapped types: the generated converters must not need them.
+// The runtime compiled into this binary: the smoke test publishes these sources once per target.
+await Check("runtime-web", async () => Environment.Version.Major.ToString());
+
 var line = new Line(OrderId.From(Guid.Parse("0199aaaa-bbbb-7ccc-8ddd-eeeeeeeeeeee")), Code.FromKnownGood("ABC"), Name.From("n"), Quantity.From(3),
     Amount.From(1.5m), Link.From(new Uri("https://x.test/a")), Weekday.From(DayOfWeek.Friday),
     new() { [Quantity.From(7)] = 1 }, new() { [Weekday.From(DayOfWeek.Monday)] = 2 });

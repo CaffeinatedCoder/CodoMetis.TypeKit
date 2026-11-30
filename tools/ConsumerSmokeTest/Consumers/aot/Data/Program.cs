@@ -8,6 +8,9 @@ async Task Check(string name, Func<Task<string>> body)
     catch (Exception e) { Console.WriteLine($"{name}=THREW {e.GetType().Name}: {e.Message.ReplaceLineEndings(" ")}"); }
 }
 
+// The runtime compiled into this binary: the smoke test publishes these sources once per target.
+await Check("runtime-data", async () => Environment.Version.Major.ToString());
+
 var id = OrderId.From(Guid.Parse("0199aaaa-bbbb-7ccc-8ddd-eeeeeeeeeeee"));
 
 await using var db = new StoreDb();

@@ -266,6 +266,27 @@ public sealed partial class NotWireTypeTests
         JsonSerializer.Deserialize<Nicknamed>("""{"Nickname":"Ric"}""", options).ShouldNotBeNull().Nickname.Or("").ShouldBe("Ric");
     }
 
+#if NET11_0_OR_GREATER
+    /// <summary>
+    /// A dictionary key is refused on .NET 11 too, but by the serializer and in its words. System.Text.Json 11 no
+    /// longer hands a key to a converter typed <see cref="object"/> through the wrapper it makes for the type
+    /// (KB-070), which is what the refusing converter is, so its message and the link to the README are lost there
+    /// (issue 298). What still holds: nothing is written or read, the exception is the same type, and the content
+    /// is in no message. The serializer's sentence is pinned so that this fails the day either side changes.
+    /// </summary>
+    [Fact]
+    public void On_NET_11_a_dictionary_keyed_by_an_option_is_refused_by_the_serializer()
+    {
+        var written = Should.Throw<NotSupportedException>(() => JsonSerializer.Serialize(new Dictionary<Option<string>, int> { [Option.Some(Secret)] = 1 }));
+        var read = Should.Throw<NotSupportedException>(() => JsonSerializer.Deserialize<Dictionary<Option<string>, int>>("""{"a":1}"""));
+
+        foreach (var refusal in (NotSupportedException[])[written, read])
+        {
+            refusal.Message.ShouldContain("is not a supported dictionary key using converter of type 'System.Text.Json.Serialization.Converters.CastingConverter`1[CodoMetis.TypeKit.Option`1[System.String]]'");
+            refusal.ToString().ShouldNotContain(Secret);
+        }
+    }
+#else
     /// <summary>A dictionary key too, with the same message, rather than the serializer's about <see cref="object"/> keys.</summary>
     [Fact]
     public void A_dictionary_keyed_by_an_option_is_refused_with_the_same_message()
@@ -275,6 +296,7 @@ public sealed partial class NotWireTypeTests
         Should.Throw<NotSupportedException>(() => JsonSerializer.Deserialize<Dictionary<Option<string>, int>>("""{"a":1}"""))
               .Message.ShouldStartWith("Option<String> is not a wire type");
     }
+#endif
 
     [Fact]
     public void A_source_generated_context_honours_the_refusal()

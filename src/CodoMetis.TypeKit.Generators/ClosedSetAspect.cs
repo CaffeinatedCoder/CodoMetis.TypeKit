@@ -237,6 +237,5 @@ internal sealed partial class ClosedSetAspect : TypeAspect
         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(JsonConverterAttribute), constructorArguments: [converter.Target]));
         builder.IntroduceAttribute(AttributeConstruction.Create(typeof(TypeConverterAttribute), constructorArguments: [typeConverter.Target]));
         builder.IntroduceAttribute(AttributeConstruction.Create(TypeFactory.GetNamedType(typeof(GeneratedClosedSetAttribute<>)).WithTypeArguments(target)));
-        builder.IntroduceAttribute(CodeAnnotations.CompilerGenerated);
     }
 }

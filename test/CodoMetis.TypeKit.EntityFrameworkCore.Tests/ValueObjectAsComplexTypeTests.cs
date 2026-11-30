@@ -9,7 +9,7 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore.Tests;
 /// A value object is one column of what it wraps, never EF's complex type. EF Core 11 takes a property path in a key
 /// or an index, <c>HasKey(e => e.Id.Value)</c>, and maps whatever is before the last member as a complex type: a value
 /// object written that way was a complex property with one member, in a column <c>Id_Value</c>, with no converter and
-/// no error, and worked (issue 301, decision 136). <c>UseTypeKit()</c> refuses the model, naming the path and the fix.
+/// no error, and worked (issue 301, decision 137). <c>UseTypeKit()</c> refuses the model, naming the path and the fix.
 /// </summary>
 /// <remarks>
 /// Decision 95's input class: where the path is written × the value object's shape × the provider. The model is

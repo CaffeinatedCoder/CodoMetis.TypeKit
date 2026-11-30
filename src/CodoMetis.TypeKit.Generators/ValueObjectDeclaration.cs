@@ -261,7 +261,6 @@ internal static class ValueObjectDeclaration
             var type = attribute.Type;
 
             if (type.Equals(TypeFactory.GetNamedType(typeof(JsonConverterAttribute)))
-             || type.Equals(TypeFactory.GetNamedType(typeof(CompilerGeneratedAttribute)))
              || type.Definition.Equals(TypeFactory.GetNamedType(typeof(GeneratedValueObjectAttribute<,>)))
              || type.Equals(TypeFactory.GetNamedType(typeof(HandWrittenOrderingAttribute)))
              || (parse != ValueParseStrategy.Unsupported && type.Equals(TypeFactory.GetNamedType(typeof(TypeConverterAttribute)))))
