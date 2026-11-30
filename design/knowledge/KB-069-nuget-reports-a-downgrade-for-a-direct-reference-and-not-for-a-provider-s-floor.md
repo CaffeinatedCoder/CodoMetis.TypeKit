@@ -52,5 +52,5 @@ Windows (CI runs the `floors` consumer on Linux).
 **The 10 line's pins are this fact's subject, not stale ones.** `Microsoft.EntityFrameworkCore.Sqlite` and
 `.SqlServer` 10.0.12 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3 are what a `net11.0` project kept from 2.3.x
 references, so a later release of the 11 line is no newer version of them, and `docs-query due --nuget` lists them
-for as long as nuget.org has it. Reviewed 2026-11-30 for 2.4.0-preview.1 and left as measured. The 10 line itself
+for as long as nuget.org has it. Reviewed 2026-11-30 for 2.4.0-preview.1 and again for 2.4.0-preview.2, and left as measured. The 10 line itself
 has moved since (10.0.15, and Npgsql's 10.0.4); those patches were not restored here.
