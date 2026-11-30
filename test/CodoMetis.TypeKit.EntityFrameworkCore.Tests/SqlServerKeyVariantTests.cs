@@ -134,6 +134,9 @@ public sealed class SqlServerKeyVariantTests(SqlServer server)
             KeyShape.OwnedDependent                                                          => [New(Closed(typeof(Owner<>)), 0), New(Closed(typeof(Owner<>)), 1)],
             KeyShape.SharedKeyDependent or KeyShape.TableSplitDependent                      => [New(Closed(typeof(Principal<>)), 0), New(Closed(typeof(Principal<>)), 1)],
             KeyShape.Composite                                                               => [Composite(key, value(0), value(1)), Composite(key, value(1), value(0))],
+#if NET11_0_OR_GREATER
+            KeyShape.ComplexTypeMember                                                       => [New(Closed(typeof(Housed<>)), 0), New(Closed(typeof(Housed<>)), 1)],
+#endif
             _                                                                                => [New(Closed(typeof(Alone<>)), 0), New(Closed(typeof(Alone<>)), 1)],
         };
         db.AddRange(entities);

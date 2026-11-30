@@ -142,8 +142,11 @@ internal sealed class ValueObjectValueGeneratorConvention : IModelFinalizingConv
 {
     public void ProcessModelFinalizing(IConventionModelBuilder modelBuilder, IConventionContext<IConventionModelBuilder> context)
     {
+        // The properties of the entity's keys, wherever they are declared: EF generates for a key alone (IsGeneratedByEf),
+        // and on EF Core 11 a key can be a member of a complex type, which is no declared property of the entity. Gone
+        // over by the entity's own properties, such a key over ulong kept EF's temporary decimal and threw at Add (#303).
         foreach (var entityType in modelBuilder.Metadata.GetEntityTypes())
-        foreach (var property in entityType.GetDeclaredProperties())
+        foreach (var property in entityType.GetDeclaredKeys().SelectMany(key => key.Properties).Distinct())
         {
             if (property.GetValueGeneratorFactory() is not null || !IsGeneratedByEf(property)) continue;
 
