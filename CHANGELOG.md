@@ -16,6 +16,7 @@ section is the GitHub release's notes.
 
 - Generators: on .NET 11, a value object can wrap a C# 15 union or a `closed` class, and is written to JSON as what it wraps, byte for byte. A source-generated context, which Native AOT needs, lists the union or the closed class beside the value object ([Unions and closed classes](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes), [#223](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/223)).
 - Generators README: on .NET 11, `"X"` formats a value object over a `double`, `float` or `Half` as a hex float, as it does the underlying type, and `Parse` rejects one; a value object offers no `TryParsePartial` ([Parsing and formatting](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting), [#319](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/319)).
+- Testing: on .NET 11, `ShouldBeCase<TCase>()` checks which case a C# 15 union holds and hands it back, so `result.ShouldBeError().ShouldBeCase<NotFound>()` needs no `switch`. A failure names both cases and never their content. The package has a `net11.0` asset for it, and its `net10.0` asset is unchanged ([CodoMetis.TypeKit.Testing](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Testing/README.md), [#210](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/210)).
 
 ### Changed
 
@@ -25,6 +26,7 @@ section is the GitHub release's notes.
 
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
+- ASP.NET Core: on .NET 11, each case of a C# 15 union is described in the OpenAPI document, a value object as its underlying type and a closed set as the enum of its names. A case was `{}`, which accepts anything, unless another endpoint had made its component ([What the document says](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says), [#321](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/321)).
 
 ## 2.4.0-preview.2 — 2026-11-30
 
