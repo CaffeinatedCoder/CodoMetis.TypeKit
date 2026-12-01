@@ -4,7 +4,7 @@ pins:
   - external .NET-runtime 11.0.0
   - external .NET-runtime 10.0.15
 source: measured 2026-12-01 on macOS arm64 with a console project on `net10.0` (runtime 10.0.15) and `net11.0` (runtime 11.0.0) and no TypeKit, each built-in number converter of `JsonMetadataServices` called directly (`Write`, `Read`) with options whose `NumberHandling` is `WriteAsString`, `AllowReadingFromString` or `AllowNamedFloatingPointLiterals`; and a `DefaultJsonTypeInfoResolver` modifier setting `NumberHandling` on one type's contract, written by `JsonSerializer.Serialize` and by the contract's converter directly
-turned-on: issue 212 (value objects over Decimal32, Decimal64, Decimal128 and BFloat16) and decision 144, which changes when `GeneratedJsonPlan<T>` calls a converter directly
+turned-on: issue 334 (a value object ignored number handling set on its wrapped type's contract on .NET 11) and issue 212 (value objects over Decimal32, Decimal64, Decimal128 and BFloat16)
 test: test/CodoMetis.TypeKit.Facts/KB082.cs
 ---
 
@@ -38,7 +38,7 @@ under `WriteAsString`, `1.50` read from `"1.50"` under `AllowReadingFromString`,
 writes what the serializer would, since a nested serializer call per value cost 35 to 40%. It decided that from the
 effective handling alone, the contract's or else the options', which was right on .NET 10. On .NET 11 the converter
 adds the options' handling, so a contract that says less than the options was written with the options' handling,
-and a type the plan did not list as a number (the four above) was written without a contract's handling. Decision
-144 decides from both handlings, so the plan is right on either runtime.
+and a type the plan did not list as a number (the four above) was written without a contract's handling. Issue
+334 has the plan decide from both handlings, so it is right on either runtime.
 
 Whether the change is intended is not established: no breaking-change note for .NET 11 was read for it.

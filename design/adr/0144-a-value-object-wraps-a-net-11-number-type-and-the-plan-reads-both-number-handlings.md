@@ -24,15 +24,11 @@ answers what the wrapped type answers. Neither the Generators package nor the ba
 **`GeneratedJsonPlan<T>` calls the converter directly only where neither number handling changes the output.**
 On .NET 11 the serializer's number converters apply the options' number handling themselves, and only the serializer
 applies a handling a resolver sets on the contract ([KB-082](../knowledge/KB-082-system-text-json-11-number-converters-apply-the-options-number-handling.md)).
-The plan decided from the effective handling alone, the contract's or else the options', which is right on .NET 10
-only. The one `net10.0` asset runs on both runtimes, so the rule is one that holds on both:
-
-- A type the plan lists as a number (the fourteen of .NET 10) is written directly only where neither the contract's
-  nor the options' handling has `WriteAsString` or `AllowNamedFloatingPointLiterals`, and a string token is read
-  directly only where both are `Strict`. Otherwise through the serializer, as before.
-- Any other type is written and read directly unless its contract sets a handling other than the options'. On .NET
-  10 the serializer applies no number handling to it; on .NET 11 the four new number types are among them, and their
-  converters apply the options' handling as the serializer would. A `Guid` under the web defaults still goes directly.
+The plan judged a direct call by the effective handling alone, which is right on .NET 10 only, so on .NET 11 a value
+object over one of the four, or over a `double`, missed a contract's own handling. That is a bug of every number type
+on .NET 11, found by this measurement and fixed on its own, issue 334: a listed number type is called directly only
+where neither handling changes the output, and any other type unless its contract sets a handling other than the
+options'. The one `net10.0` asset is right on both runtimes with it, so the four types need no asset for their JSON.
 
 **EF Core is left as EF Core 11 has it.** No provider here maps any of the four, and EF refuses the model with "could
 not be mapped because it is of type 'Decimal128'". A value object over one is refused the same way, naming the
@@ -58,8 +54,6 @@ Refused:
   options was written with the options' handling on .NET 11.
 - **Every number through the serializer whenever the options have a number handling.** Right on both runtimes, but a
   nested call per value cost 35 to 40% (measured 2026-09-28), and the web defaults have `AllowReadingFromString`.
-- **The listed types' defect to an issue of its own.** It is found by this issue's measurement and ships in the same
-  release; the fix is one rule for both.
 
 ## Evidence
 
@@ -80,10 +74,10 @@ rows, every operator unchecked and checked: none.
 
 **JSON.** `JsonParityTests` gains 9 number families on `net11.0` (the four types, two record classes, a validated
 one, a `Decimal128` NaN and a `BFloat16` infinity) and a `double` NaN on both targets, each under six option
-handlings, and a new axis: the contract's handling set by a resolver beside the options'. On `net11.0` 93 of 811
-cells failed before this record and none after; on `net10.0` none failed before or after. Among the 93: a value
-object over a `Decimal128` wrote `1.50` where its contract said `WriteAsString`, and one over a `double`, an `int` or
-a `Half` wrote `"0.25"` where its contract said `Strict` over options that write numbers as strings.
+handlings: all equal to the wrapped type's. With the contract's handling as an axis too (issue 334), 93 of 811 cells
+failed on `net11.0` before that fix and none after, and none on `net10.0`. Among the 93: a value object over a
+`Decimal128` wrote `1.50` where its contract said `WriteAsString`, and one over a `double`, an `int` or a `Half` wrote
+`"0.25"` where its contract said `Strict` over options that write numbers as strings.
 
 **ASP.NET Core 11.** `NumberTypeSchemaTests`: 61 cells over the four OpenAPI versions, components and inlined, a
 property, a nullable, a dictionary and a query parameter, all equal to the wrapped type's.
@@ -100,7 +94,7 @@ holding them and a dictionary keyed by one, `WriteAsString`, a read from a strin
 
 - The generators' rule that a value object gets what its wrapped type supports reaches the four types with no code;
   the docs' "Numbers" section names them, and the changelog's 2.4.0-preview.3 "Added".
-- `GeneratedJsonPlan<T>` reads both handlings. A host whose resolver sets number handling per type gets the wrapped
-  type's bytes on .NET 11, for the fourteen number types too, which is in the changelog's "Fixed".
+- A host whose resolver sets number handling per type gets the wrapped type's bytes on .NET 11 once issue 334's fix
+  is in; its pull request adds the contract axis, which then covers the four types' rows too.
 - A provider that maps one of the four fails `NumberTypeMappingTests`, and the value object is then mapped as every
   other is, which a test of its own holds then.
