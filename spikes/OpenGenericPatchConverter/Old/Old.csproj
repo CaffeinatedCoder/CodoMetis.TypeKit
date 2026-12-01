@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- A domain library on the net10.0 floor, with its own context: compiled against the candidate's net10.0 asset. -->
+  <PropertyGroup>
+    <TargetFramework>net10.0</TargetFramework>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Candidate/Candidate.csproj" />
+  </ItemGroup>
+</Project>

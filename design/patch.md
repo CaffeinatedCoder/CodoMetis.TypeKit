@@ -55,6 +55,11 @@ string, a `Guid`, a date or a `Uri` gets the serializer's built-in contract, a v
 converter, and anything else must be listed in the context, where the serializer's own message
 names what is missing.
 
+**The same on `net11.0`** ([decision 146](adr/0146-patch-t-keeps-its-registry-on-net11-0.md)). System.Text.Json 11
+closes an open generic `[JsonConverter]`, and under Native AOT it holds, but a context compiled against the `net10.0`
+asset names the factory, so the factory keeps its registry wherever the package runs
+([spikes/OpenGenericPatchConverter](../spikes/OpenGenericPatchConverter/README.md)).
+
 ## Where each satellite meets a patch
 
 | Where | How | Held by |
