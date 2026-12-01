@@ -42,6 +42,7 @@ internal static partial class TypeArgumentSiteRun
         var test = new AnalyzerTest<TAnalyzer>(Fill(TypeArgumentSites.Subjects + subject.Declarations, subject, argument));
         test.TestBehaviors = VariantSweep.Behaviors;
         test.TestState.Sources.Add((site.File, reported ? use : Unmarked(use)));
+        if (subject.Net11) test.ReferenceAssemblies = Net11.ReferenceAssemblies;
 
         if (reported)
             test.ExpectedDiagnostics.Add(new DiagnosticResult(id, severity).WithLocation(0));
