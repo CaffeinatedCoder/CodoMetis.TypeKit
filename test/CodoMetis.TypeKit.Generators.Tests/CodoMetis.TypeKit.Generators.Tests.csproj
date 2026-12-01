@@ -27,4 +27,10 @@
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Analyzers\CodoMetis.TypeKit.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
+    <!-- The oracle kit's candidate registry, which JsonParityTests' System.Text.Json 11 sweep is judged against. -->
+    <ItemGroup>
+        <Compile Include="..\oracles\Candidates.cs" Link="Oracles\Candidates.cs" />
+        <Compile Include="..\oracles\SeedVerdict.cs" Link="Oracles\SeedVerdict.cs" />
+    </ItemGroup>
+
 </Project>

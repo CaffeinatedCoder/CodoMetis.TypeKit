@@ -35,12 +35,12 @@ public sealed class GeneratedSurfaceTests
 
     [Fact]
     public void The_generated_surface_matches_the_snapshot() =>
-        Compare("GeneratedSurface", Render(typeof(ProbeId).Assembly, 19, _ => true) + Render(typeof(GeneratedSurfaceTests).Assembly, 70, type => type.Namespace != Net11Namespace));
+        Compare("GeneratedSurface", Render(typeof(ProbeId).Assembly, 19, _ => true) + Render(typeof(GeneratedSurfaceTests).Assembly, 71, type => type.Namespace != Net11Namespace));
 
 #if NET11_0_OR_GREATER
     [Fact]
     public void The_net11_generated_surface_matches_its_snapshot() =>
-        Compare("GeneratedSurface.Net11", Render(typeof(GeneratedSurfaceTests).Assembly, 7, type => type.Namespace == Net11Namespace));
+        Compare("GeneratedSurface.Net11", Render(typeof(GeneratedSurfaceTests).Assembly, 10, type => type.Namespace == Net11Namespace));
 #endif
 
     private static void Compare(string name, string actual)
