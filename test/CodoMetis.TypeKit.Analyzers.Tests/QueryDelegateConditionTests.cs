@@ -125,14 +125,15 @@ public sealed class QueryDelegateConditionTests
     {
         var element = TypeArgumentKinds.All.Single(candidate => candidate.Name == kind);
 
-        return Sweep(QueryDelegateShapes.Receivers[0], element.Argument, element.Parameters, element.Where);
+        return Sweep(QueryDelegateShapes.Receivers[0], element.Argument, element.Parameters, element.Where, element.Net11);
     }
 
-    private static Task Sweep(QueryReceiver receiver, string element, string parameters = "", string where = "")
+    private static Task Sweep(QueryReceiver receiver, string element, string parameters = "", string where = "", bool net11 = false)
     {
         var (source, expected) = QueryDelegateShapes.Use(receiver, element, parameters, where);
 
         var test = new AnalyzerTest<DefaultProducingCallAnalyzer>(TypeArgumentKinds.Candidates);
+        if (net11) TypeArgumentKinds.UseNet11(test.TestState, test);
         test.TestBehaviors = VariantSweep.Behaviors;
         test.TestState.Sources.Add(("Declarations.cs", QueryDelegateShapes.Declarations));
         test.TestState.Sources.Add(("Use.cs", source));

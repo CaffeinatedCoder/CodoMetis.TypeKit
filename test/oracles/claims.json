@@ -2274,6 +2274,103 @@
     ]
   },
   {
+    "id": "C33-a-closed-class-s-subtype-is-not-closed",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[ClosedHierarchy]` rejects `Circle`, though `Circle` derives from `Shape`.",
+    "claim": "`[ClosedHierarchy]` rejects `Circle`, though `Circle` derives from `Shape`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests",
+      "TypeArgumentConstraintVariantTests"
+    ]
+  },
+  {
+    "id": "C33-closed-hierarchy-proves-abstract",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "So a type parameter you pass on with `[ClosedHierarchy]` also satisfies `[Abstract]`.",
+    "claim": "So a type parameter you pass on with `[ClosedHierarchy]` also satisfies `[Abstract]`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "AbstractAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
+    "id": "C33-full-join-key-selectors",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008",
+    "quote": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "claim": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "oracle": "exception",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "MixedValueComparisonAnalyzerTests"
+    ]
+  },
+  {
+    "id": "C33-the-compiler-decides-what-a-union-is",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[UnionType]` accepts a union declared with `union`, and a type marked `[Union]` that implements `IUnion`. Implementing `IUnion` alone doesn't make a type a union, and neither does `Pet?`.",
+    "claim": "`[UnionType]` accepts a union declared with `union`, and a type marked `[Union]` that implements `IUnion`. Implementing `IUnion` alone doesn't make a type a union, and neither does `Pet?`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests",
+      "TypeArgumentConstraintVariantTests"
+    ]
+  },
+  {
+    "id": "C33-the-other-attributes-see-the-declaration",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "A union is a struct: `[Sealed]` and `[Concrete]` accept it, and `[ReadOnlyStruct]` accepts a `readonly union` only. A closed class is an abstract class: `[Abstract]` accepts it, and `[Concrete]` and `[Sealed]` reject it.",
+    "claim": "A union is a struct: `[Sealed]` and `[Concrete]` accept it, and `[ReadOnlyStruct]` accepts a `readonly union` only. A closed class is an abstract class: `[Abstract]` accepts it, and `[Concrete]` and `[Sealed]` reject it.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "SealedAttribute.*",
+      "ConcreteAttribute.*",
+      "ReadOnlyStructAttribute.*",
+      "AbstractAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
+    "id": "C33-unsealed-takes-a-closed-class-until-3",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[Unsealed]` accepts it until 3.0.0, though only its own assembly can derive from it.",
+    "claim": "`[Unsealed]` accepts it until 3.0.0, though only its own assembly can derive from it.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "UnsealedAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
     "id": "C34-a-decimal-keeps-its-trailing-zeros",
     "source": "docs/value-objects.md#numbers",
     "quote": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",

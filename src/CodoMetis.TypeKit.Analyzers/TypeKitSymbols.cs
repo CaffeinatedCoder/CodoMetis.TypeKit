@@ -37,6 +37,8 @@ internal enum TypeArgumentConstraint
     ClosedSet,
     FlagsEnum,
     ReadOnlyStruct,
+    UnionType,
+    ClosedHierarchy,
     /// <summary>Relational: the arguments of the parameters that carry it differ.</summary>
     Distinct,
     /// <summary>Relational: the arguments of the parameters that carry it neither derive from, implement, box to nor are each other.</summary>
@@ -67,6 +69,8 @@ internal sealed class TypeKitSymbols
     private readonly ImmutableArray<INamedTypeSymbol> _requireParameterlessConstructor;
     private readonly ImmutableArray<(TypeArgumentConstraint Kind, INamedTypeSymbol Attribute)> _constraintAttributes;
     private readonly INamedTypeSymbol? _flags;
+    private readonly ImmutableArray<INamedTypeSymbol> _unionAttributes;
+    private readonly ImmutableArray<INamedTypeSymbol> _closedAttributes;
     private readonly ImmutableArray<INamedTypeSymbol> _materializers;
     private readonly ImmutableArray<INamedTypeSymbol> _converters;
     private readonly ImmutableArray<INamedTypeSymbol> _outcomes;
@@ -95,10 +99,14 @@ internal sealed class TypeKitSymbols
         ImmutableArray<INamedTypeSymbol> resultClasses,
         ImmutableArray<INamedTypeSymbol> optionClasses,
         bool                             referencesGenerators,
-        INamedTypeSymbol?                flags
+        INamedTypeSymbol?                flags,
+        ImmutableArray<INamedTypeSymbol> unionAttributes,
+        ImmutableArray<INamedTypeSymbol> closedAttributes
     )
     {
         _flags                       = flags;
+        _unionAttributes             = unionAttributes;
+        _closedAttributes            = closedAttributes;
         _outcomes                    = outcomes;
         _valueMarkers                = valueMarkers;
         _validatedMarkers            = validatedMarkers;
@@ -155,13 +163,15 @@ internal sealed class TypeKitSymbols
         var resultClasses    = compilation.GetTypesByMetadataName("CodoMetis.TypeKit.Result");
         var optionClasses    = compilation.GetTypesByMetadataName("CodoMetis.TypeKit.Option");
         var flags            = compilation.GetTypeByMetadataName("System.FlagsAttribute");
+        var unions           = compilation.GetTypesByMetadataName("System.Runtime.CompilerServices.UnionAttribute");
+        var closed           = compilation.GetTypesByMetadataName("System.Runtime.CompilerServices.IsClosedTypeAttribute");
 
         if (valueMarkers.IsEmpty && validatedMarkers.IsEmpty && closedSetMarkers.IsEmpty && attributes.IsEmpty && constructors.IsEmpty && constraints.IsEmpty && materializers.IsEmpty) return null;
 
         var referencesGenerators = compilation.ReferencedAssemblyNames.Any(identity =>
             string.Equals(identity.Name, GeneratorsAssembly, StringComparison.OrdinalIgnoreCase));
 
-        return new TypeKitSymbols(valueMarkers, validatedMarkers, closedSetMarkers, attributes, constructors, constraints, materializers, converters, outcomes, resultClasses, optionClasses, referencesGenerators, flags);
+        return new TypeKitSymbols(valueMarkers, validatedMarkers, closedSetMarkers, attributes, constructors, constraints, materializers, converters, outcomes, resultClasses, optionClasses, referencesGenerators, flags, unions, closed);
     }
 
     /// <summary>
@@ -439,6 +449,25 @@ internal sealed class TypeKitSymbols
     public bool IsFlagsEnum(ITypeSymbol type) =>
         type.TypeKind is TypeKind.Enum && _flags is not null
      && type.GetAttributes().Any(attribute => SymbolEqualityComparer.Default.Equals(attribute.AttributeClass, _flags));
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is a C# 15 union: the compiler's <c>IsUnion</c> where it has one
+    /// (<see cref="CompilerKinds"/>), otherwise <c>System.Runtime.CompilerServices.UnionAttribute</c> on the type,
+    /// which is what a compiler without it reads from metadata and from a union written in the attribute form.
+    /// </summary>
+    public bool IsUnion(ITypeSymbol type) =>
+        CompilerKinds.IsUnion is { } isUnion ? isUnion(type) : Carries(type, _unionAttributes);
+
+    /// <summary>
+    /// Whether <paramref name="type"/> is a C# 15 <c>closed</c> class: the compiler's <c>IsClosed</c> where it has one,
+    /// otherwise <c>System.Runtime.CompilerServices.IsClosedTypeAttribute</c> on the type, which is what a compiler
+    /// without it reads from metadata.
+    /// </summary>
+    public bool IsClosedClass(ITypeSymbol type) =>
+        CompilerKinds.IsClosed is { } isClosed ? isClosed(type) : Carries(type, _closedAttributes);
+
+    private static bool Carries(ITypeSymbol type, ImmutableArray<INamedTypeSymbol> attributes) =>
+        !attributes.IsEmpty && type.GetAttributes().Any(attribute => attributes.Contains(attribute.AttributeClass!, SymbolEqualityComparer.Default));
 
     /// <summary>The constraints a type parameter declares by attribute, in attribute order.</summary>
     public IEnumerable<TypeArgumentConstraint> ConstraintsOn(ITypeParameterSymbol parameter)

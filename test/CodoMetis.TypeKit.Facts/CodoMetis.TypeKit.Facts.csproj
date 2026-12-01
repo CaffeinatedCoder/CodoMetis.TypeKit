@@ -43,6 +43,8 @@
         <PackageReference Include="Microsoft.EntityFrameworkCore.SqlServer" />
         <PackageReference Include="System.Security.Cryptography.Pkcs" />
         <PackageReference Include="Testcontainers" />
+        <!-- KB-080 and KB-081, what the compiler's symbol API says of a union and a closed class: 5.9.0 on net11.0. -->
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     </ItemGroup>
 
     <!-- A fact's measured answers as data, beside its test (FactFixture, design/adr/0107), read from the test output. -->
