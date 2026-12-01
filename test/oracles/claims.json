@@ -3534,6 +3534,34 @@
     ]
   },
   {
+    "id": "K05-a-builder-given-a-count",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005",
+    "quote": "A builder counts too: `builder.Count = count` on an `ImmutableArray<OrderId>.Builder` adds a default item for each one the count grows by.",
+    "claim": "CMTK0005 reports a write to ImmutableArray<T>.Builder.Count of a no-default type, unless it is a constant zero, a decrement or a subtraction.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "DefaultFilledCollectionAnalyzerTests"
+    ]
+  },
+  {
+    "id": "K05-a-collection-cleared",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005",
+    "quote": "Clearing is reported too, because it puts `default` back into slots that held values:",
+    "claim": "CMTK0005 reports Array.Clear and Span<T>.Clear() on an array or span of a no-default type, unless a constant length of zero is given or the array is held as Array.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "DefaultFilledCollectionAnalyzerTests"
+    ]
+  },
+  {
     "id": "K05-a-factory-given-a-typeof",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005",
     "quote": "and so are `Array.CreateInstance` and `Array.CreateInstanceFromArrayType` when a `typeof` names the element, and `ArrayPool<T>.Rent`. A `Type` held in a variable could be anything, so it isn't reported.",

@@ -574,6 +574,26 @@ public sealed class ForbiddenDefaultInitializationAnalyzerTests
     private const string RecordIdMessage = "The value object 'RecordId' must be created with 'RecordId.From', not as a default instance";
 
     /// <summary>
+    /// <c>Array.Fill</c> and <c>Span&lt;T&gt;.Fill</c> are given the <c>default</c> they write, so this rule
+    /// reports them and CMTK0005, which reports the clears that write it unasked (#270), leaves them alone.
+    /// </summary>
+    [Fact]
+    public Task A_default_given_to_a_fill_reports() =>
+        ShouldFlagEach(
+            """
+            public static class Consumer
+            {
+                public static void Wipe(Subjects.RecordId[] ids)
+                {
+                    System.Array.Fill(ids, {|#0:default|});
+                    System.MemoryExtensions.AsSpan(ids).Fill({|#1:default|});
+                }
+            }
+            """,
+            RecordIdMessage,
+            RecordIdMessage);
+
+    /// <summary>
     /// Where a sibling branch does not bind, as a generated factory of the same project does not where
     /// Metalama runs analyzers (CS0117 here), the literal has no type of its own. The target type is
     /// taken from the whole expression or from what it initializes, is assigned to or returns.

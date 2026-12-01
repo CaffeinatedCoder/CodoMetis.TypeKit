@@ -6,7 +6,7 @@ using Microsoft.CodeAnalysis.Testing;
 
 namespace CodoMetis.TypeKit.Analyzers.Tests;
 
-/// <summary>CMTK0005: arrays, spans and lists of a no-default struct, created or sized with a length.</summary>
+/// <summary>CMTK0005: arrays, spans and lists of a no-default struct, created or sized with a length, or cleared.</summary>
 public sealed class DefaultFilledCollectionAnalyzerTests
 {
     private const string Subjects =
@@ -14,6 +14,7 @@ public sealed class DefaultFilledCollectionAnalyzerTests
         using System;
         using System.Buffers;
         using System.Collections.Generic;
+        using System.Collections.Immutable;
         using System.Runtime.InteropServices;
         using CodoMetis.TypeKit;
         using CodoMetis.TypeKit.ValueObjects;
@@ -40,14 +41,22 @@ public sealed class DefaultFilledCollectionAnalyzerTests
     private static DiagnosticResult Cmtk0005(int location, string form, string type) =>
         new DiagnosticResult("CMTK0005", DiagnosticSeverity.Warning).WithLocation(location).WithArguments(form, type);
 
+    private static DiagnosticResult Cleared(int location, string form, string type) =>
+        new DiagnosticResult("CMTK0005", DiagnosticSeverity.Warning).WithLocation(location)
+            .WithMessage($"{form} sets every slot it clears back to a default '{type}', which passed no factory. Give each slot a value before it is read again, or let go of the collection instead.");
+
+    /// <summary>Both descriptors, the created slots' and the cleared slots', are the one shipped rule.</summary>
     [Fact]
     public void The_descriptor_is_the_published_contract()
     {
-        var rule = new DefaultFilledCollectionAnalyzer().SupportedDiagnostics.ShouldHaveSingleItem();
+        var rules = new DefaultFilledCollectionAnalyzer().SupportedDiagnostics;
 
-        rule.Id.ShouldBe("CMTK0005");
-        rule.DefaultSeverity.ShouldBe(DiagnosticSeverity.Warning);
-        rule.IsEnabledByDefault.ShouldBeTrue();
+        rules.Length.ShouldBe(2);
+        rules.ShouldAllBe(rule => rule.Id == "CMTK0005"
+                               && rule.Title.ToString() == "Collection filled with default instances"
+                               && rule.DefaultSeverity == DiagnosticSeverity.Warning
+                               && rule.Category == "Usage"
+                               && rule.IsEnabledByDefault);
     }
 
     [Fact]
@@ -306,10 +315,222 @@ public sealed class DefaultFilledCollectionAnalyzerTests
             .RunAsync(TestContext.Current.CancellationToken);
 
     /// <summary>
-    /// <c>ArrayPool&lt;T&gt;.Rent</c>, <c>CollectionsMarshal.SetCount</c> and the <c>typeof</c> factories judge their element as
+    /// A write to <c>ImmutableArray&lt;T&gt;.Builder.Count</c> grows the builder with <c>default</c> items, as
+    /// <c>CollectionsMarshal.SetCount</c> does a list, and was not reported (#269). Across the input class, a
+    /// builder's count written: by element type, by what writes it (an assignment, <c>+=</c>, <c>*=</c>,
+    /// <c>++</c> before and after, a deconstruction, an initializer's member, a null-conditional assignment),
+    /// through a type parameter and parentheses, in a lambda and a local function, and with the count a
+    /// constant that is not zero.
+    /// </summary>
+    [Fact]
+    public Task Setting_a_builder_s_count_reports() =>
+        Test(
+            """
+            public sealed class Holder { public ImmutableArray<Plain>.Builder Items { get; } = ImmutableArray.CreateBuilder<Plain>(); }
+
+            public static class C
+            {
+                public static void Run(int n, ImmutableArray<Plain>.Builder plain, ImmutableArray<Option<int>>.Builder options, ImmutableArray<Result<int, string>>.Builder results, ImmutableArray<Guarded>.Builder guarded)
+                {
+                    {|#0:plain.Count = n|};
+                    {|#1:plain.Count = 3|};
+                    {|#2:plain.Count += n|};
+                    {|#3:plain.Count *= 2|};
+                    {|#4:plain.Count++|};
+                    {|#5:++plain.Count|};
+                    {|#6:(plain.Count, var other) = (n, n)|};
+                    {|#7:(plain).Count = n|};
+                    {|#8:options.Count = n|};
+                    {|#9:results.Count = n|};
+                    {|#10:guarded.Count = n|};
+                    {|#11:ImmutableArray.CreateBuilder<Plain>().Count = n|};
+                    var holder = new Holder { Items = { {|#12:Count = n|} } };
+                    Action later = () => {|#13:plain.Count = n|};
+                    void Local() => {|#14:plain.Count = n|};
+                }
+
+                public static void Generic<T>(ImmutableArray<T>.Builder builder, int n) where T : struct, IValue<int> => {|#15:builder.Count = n|};
+
+                public static void Maybe(ImmutableArray<Plain>.Builder? builder, int n)
+                {
+                    builder?{|#16:.Count = n|};
+                    builder?{|#17:.Count += n|};
+                }
+            }
+            """,
+            Cmtk0005(0, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(1, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(2, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(3, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(4, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(5, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(6, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(7, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(8, "A write to ImmutableArray.Builder.Count", "Option<int>"),
+            Cmtk0005(9, "A write to ImmutableArray.Builder.Count", "Result<int, string>"),
+            Cmtk0005(10, "A write to ImmutableArray.Builder.Count", "Guarded"),
+            Cmtk0005(11, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(12, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(13, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(14, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(15, "A write to ImmutableArray.Builder.Count", "T"),
+            Cmtk0005(16, "A write to ImmutableArray.Builder.Count", "Plain"),
+            Cmtk0005(17, "A write to ImmutableArray.Builder.Count", "Plain"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// A count of zero empties the builder, however the zero is written; <c>--</c> and <c>-=</c> take slots
+    /// away; a read writes nothing; and a builder of another element type, a nullable value object's
+    /// included, has no slot to judge. The other settable members and the other builders add no item.
+    /// </summary>
+    [Fact]
+    public Task Setting_a_builder_s_count_to_zero_shrinking_it_or_of_another_type_stays_silent() =>
+        Test(
+            """
+            public static class C
+            {
+                public static int Run(int n, ImmutableArray<Plain>.Builder plain, ImmutableArray<int>.Builder numbers, ImmutableArray<Plain?>.Builder nullable, ImmutableArray<ValueClass>.Builder classes, ImmutableList<Plain>.Builder list)
+                {
+                    const int none = 0;
+                    plain.Count = 0;
+                    plain.Count = none;
+                    plain.Count = (byte)0;
+                    plain.Count = '\0';
+                    plain.Count += 0;
+                    plain.Count--;
+                    --plain.Count;
+                    plain.Count -= n;
+                    numbers.Count = n;
+                    nullable.Count = n;
+                    classes.Count = n;
+                    plain.Capacity = n;
+                    var sized = ImmutableArray.CreateBuilder<Plain>(n);
+                    var read = plain.Count + list.Count;
+                    var name = nameof(plain.Count);
+                    n = plain.Count;
+                    return read;
+                }
+            }
+            """)
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// <c>Array.Clear</c> and <c>Span&lt;T&gt;.Clear()</c> set each slot back to <c>default</c> without the
+    /// word, so CMTK0001 saw nothing, and create none, so this rule saw nothing either (#270). Across the
+    /// input class, a collection cleared: both overloads of <c>Array.Clear</c> with their arguments in order
+    /// and named, an array of each rank, a span from an array, a list and memory, by element type, through
+    /// a type parameter, in a lambda and a local function, and behind a null-conditional access.
+    /// </summary>
+    [Fact]
+    public Task Clearing_an_array_or_a_span_reports() =>
+        Test(
+            """
+            public static class C
+            {
+                public static void Run(int n, Plain[] plain, Plain[,] grid, Option<int>[] options, Result<int, string>[] results, Guarded[] guarded, List<Plain> list, Span<Plain> span, Memory<Plain> memory)
+                {
+                    {|#0:Array.Clear(plain)|};
+                    {|#1:Array.Clear(plain, 0, n)|};
+                    {|#2:Array.Clear(length: n, index: 0, array: plain)|};
+                    {|#3:Array.Clear(plain, 0, plain.Length)|};
+                    {|#4:Array.Clear(grid)|};
+                    {|#5:Array.Clear((Array)plain)|};
+                    {|#6:Array.Clear(options)|};
+                    {|#7:Array.Clear(results)|};
+                    {|#8:Array.Clear(guarded)|};
+                    {|#9:plain.AsSpan().Clear()|};
+                    {|#10:span.Clear()|};
+                    {|#11:span[..n].Clear()|};
+                    {|#12:memory.Span.Clear()|};
+                    {|#13:CollectionsMarshal.AsSpan(list).Clear()|};
+                    {|#14:options.AsSpan().Clear()|};
+                    {|#15:new Span<Guarded>(guarded).Clear()|};
+                    Action later = () => {|#18:Array.Clear(plain)|};
+                    void Local() => {|#19:plain.AsSpan().Clear()|};
+                }
+
+                public static void Maybe(Plain[]? plain)
+                {
+                    plain?{|#20:.AsSpan().Clear()|};
+                    {|#21:Array.Clear(plain!)|};
+                }
+
+                public static void Generic<T>(T[] array, Span<T> span) where T : struct, IValue<int>
+                {
+                    {|#16:Array.Clear(array)|};
+                    {|#17:span.Clear()|};
+                }
+            }
+            """,
+            Cleared(0, "Array.Clear", "Plain"),
+            Cleared(1, "Array.Clear", "Plain"),
+            Cleared(2, "Array.Clear", "Plain"),
+            Cleared(3, "Array.Clear", "Plain"),
+            Cleared(4, "Array.Clear", "Plain"),
+            Cleared(5, "Array.Clear", "Plain"),
+            Cleared(6, "Array.Clear", "Option<int>"),
+            Cleared(7, "Array.Clear", "Result<int, string>"),
+            Cleared(8, "Array.Clear", "Guarded"),
+            Cleared(9, "Span.Clear", "Plain"),
+            Cleared(10, "Span.Clear", "Plain"),
+            Cleared(11, "Span.Clear", "Plain"),
+            Cleared(12, "Span.Clear", "Plain"),
+            Cleared(13, "Span.Clear", "Plain"),
+            Cleared(14, "Span.Clear", "Option<int>"),
+            Cleared(15, "Span.Clear", "Guarded"),
+            Cleared(16, "Array.Clear", "T"),
+            Cleared(17, "Span.Clear", "T"),
+            Cleared(18, "Array.Clear", "Plain"),
+            Cleared(19, "Span.Clear", "Plain"),
+            Cleared(20, "Span.Clear", "Plain"),
+            Cleared(21, "Array.Clear", "Plain"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// A constant length of zero clears nothing, however it is written, while an index of zero says nothing
+    /// about the length. An array held as <c>Array</c> could be anything, a jagged array's slots are arrays,
+    /// and a collection of another element type has no slot to judge. The clears that take items away
+    /// leave no default behind, and returning a rented array cleared hands it back.
+    /// </summary>
+    [Fact]
+    public Task Clearing_nothing_another_type_or_a_collection_that_shrinks_stays_silent() =>
+        Test(
+            """
+            public static class C
+            {
+                public static void Run(int n, Plain[] plain, Plain[][] jagged, Array untyped, int[] numbers, Plain?[] nullable, ValueClass[] classes, List<Plain> list, ImmutableArray<Plain>.Builder builder)
+                {
+                    const int none = 0;
+                    Array.Clear(plain, 0, 0);
+                    Array.Clear(plain, n, 0);
+                    Array.Clear(plain, n, none);
+                    Array.Clear(length: 0, index: n, array: plain);
+                    Array.Clear(plain, n, (byte)0);
+                    Array.Clear(untyped);
+                    Array.Clear(untyped, 0, n);
+                    Array.Clear(jagged);
+                    Array.Clear(numbers);
+                    Array.Clear(nullable);
+                    Array.Clear(classes);
+                    numbers.AsSpan().Clear();
+                    nullable.AsSpan().Clear();
+                    classes.AsSpan().Clear();
+                    jagged.AsSpan().Clear();
+                    list.Clear();
+                    builder.Clear();
+                    new HashSet<Plain>().Clear();
+                    ArrayPool<Plain>.Shared.Return(plain, clearArray: true);
+                }
+            }
+            """)
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// <c>ArrayPool&lt;T&gt;.Rent</c>, <c>CollectionsMarshal.SetCount</c>, a builder's <c>Count</c>, the two clears and the
+    /// <c>typeof</c> factories judge their element as
     /// <c>GC.AllocateArray&lt;T&gt;</c> does, across every kind of <see cref="TypeArgumentKinds"/>: each
     /// reports exactly where the generic allocator does. <c>typeof</c> takes neither <c>dynamic</c> (CS1962) nor a nullable reference type
-    /// (CS8639), so those two kinds run <c>Rent</c> and <c>SetCount</c> alone.
+    /// (CS8639), so those two kinds run the others alone.
     /// </summary>
     [Theory]
     [MemberData(nameof(Kinds))]
@@ -321,6 +542,7 @@ public sealed class DefaultFilledCollectionAnalyzerTests
             $$"""
               #nullable enable
               using System.Buffers;
+              using System.Collections.Immutable;
               using System.Runtime.InteropServices;
 
               public static class Use{{kind.Parameters}} {{kind.Where}}
@@ -330,6 +552,10 @@ public sealed class DefaultFilledCollectionAnalyzerTests
                       _ = GC.AllocateArray<{{kind.Argument}}>(n);
                       _ = ArrayPool<{{kind.Argument}}>.Shared.Rent(n);
                       CollectionsMarshal.SetCount(new List<{{kind.Argument}}>(), n);
+                      ImmutableArray.CreateBuilder<{{kind.Argument}}>().Count = n;
+                      Array.Clear(Array.Empty<{{kind.Argument}}>());
+                      Array.Clear(Array.Empty<{{kind.Argument}}>(), 0, n);
+                      Span<{{kind.Argument}}>.Empty.Clear();
                       {{(typeOf ? $"_ = Array.CreateInstance(typeof({kind.Argument}), n);" : "")}}
                       {{(typeOf ? $"_ = Array.CreateInstance(typeof({kind.Argument}), n, n);" : "")}}
                       {{(typeOf ? $"_ = Array.CreateInstanceFromArrayType(typeof({kind.Argument}[]), n);" : "")}}
@@ -342,9 +568,10 @@ public sealed class DefaultFilledCollectionAnalyzerTests
         var reported = forms.Contains("GC.AllocateArray");
         if (kind is KindOfType { Is: var type } && type.HasFlag(Is.Struct) && type.HasFlag(Is.ValueObjectMarker)) reported.ShouldBeTrue("a value object struct is the positive control");
 
+        string[] always    = ["ArrayPool.Rent", "CollectionsMarshal.SetCount", "A write to ImmutableArray.Builder.Count", "Array.Clear", "Array.Clear", "Span.Clear"];
         string[] factories = typeOf
-            ? ["ArrayPool.Rent", "CollectionsMarshal.SetCount", "Array.CreateInstance", "Array.CreateInstance", "Array.CreateInstanceFromArrayType"]
-            : ["ArrayPool.Rent", "CollectionsMarshal.SetCount"];
+            ? [.. always, "Array.CreateInstance", "Array.CreateInstance", "Array.CreateInstanceFromArrayType"]
+            : always;
         forms.Where(form => form != "GC.AllocateArray").Order().ShouldBe(reported ? factories.Order() : []);
     }
 
@@ -370,7 +597,7 @@ public sealed class DefaultFilledCollectionAnalyzerTests
         compilation.GetDiagnostics(cancellation).Where(diagnostic => diagnostic.Severity == DiagnosticSeverity.Error).ShouldBeEmpty();
 
         var diagnostics = await compilation.WithAnalyzers([new DefaultFilledCollectionAnalyzer()]).GetAnalyzerDiagnosticsAsync(cancellation);
-        return [.. diagnostics.Select(diagnostic => diagnostic.GetMessage().Split(" fills ")[0])];
+        return [.. diagnostics.Select(diagnostic => diagnostic.GetMessage().Split([" fills ", " sets "], StringSplitOptions.None)[0])];
     }
 
     /// <summary>

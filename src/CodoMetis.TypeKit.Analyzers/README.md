@@ -30,7 +30,7 @@ project. The two packages share a version and move together.
 | CMTK0002 | Error | A type implements `IValue<T>`, `IValidatedValue<,,>` or `IClosedSet<TSelf>`, but the compilation doesn't reference `CodoMetis.TypeKit.Generators`. So nothing is generated for it: no field, no `Value`, no factory, or for a closed set no name and no `Match`. |
 | CMTK0003 | Error | A `Result` or `Option` that a call returns, or a collection or a tuple of them that the statement made, dropped. It counts as dropped as a statement, awaited or not; when its `Task` is converted to a plain `Task`, also where a method group is the conversion; through `Wait`; in a loop that never reads it; and in a branch of a conditional, a `switch` expression or a `??` that picked the call. Also an assertion of `CodoMetis.TypeKit.Testing` on a task, left without `await`. `_` says you mean the drop. |
 | CMTK0004 | Error | `Materialize`, which rebuilds a value object without its rules, called or referenced anywhere but the EF Core package. |
-| CMTK0005 | Warning | An array, span or list of a value object, `Option`, `Result` or `[RequireCustomInitialization]` struct given a length, so every slot starts as `default`. A constant length of zero, in any dimension, isn't reported. |
+| CMTK0005 | Warning | An array, span or list of a value object, `Option`, `Result` or `[RequireCustomInitialization]` struct given a length, so every slot starts as `default`. A constant length of zero, in any dimension, isn't reported. Also an array or span of one cleared with `Array.Clear` or `Span<T>.Clear()`, so every slot goes back to `default`. |
 | CMTK0006 | Warning | A field or auto-property of such a type, in a class, that no initializer, `required` or constructor sets. Also a `required` one that a `[SetsRequiredMembers]` constructor doesn't set. |
 | CMTK0007 | Info | `FromKnownGood` given a value that comes straight from a parameter. |
 | CMTK0008 | Warning | The values inside two different value objects compared, `order.CustomerId.Value == product.Id.Value`, or the two value objects themselves compared through `Equals(object)`. |
@@ -309,6 +309,21 @@ for `count` items without putting one there. `Array.Resize` and `SetCount` add d
 the new size is larger, which the rule can't tell. A constant length or size of zero creates no slot, as
 `new OrderId[0]` doesn't, and isn't reported. That holds for any one dimension: `new OrderId[0, count]`
 holds no element either.
+
+A builder counts too: `builder.Count = count` on an `ImmutableArray<OrderId>.Builder` adds a default
+item for each one the count grows by. `builder.Count += n` and `builder.Count++` are reported as well.
+`builder.Count = 0`, `builder.Count--` and `builder.Count -= n` take items away, so they aren't.
+
+Clearing is reported too, because it puts `default` back into slots that held values:
+
+```csharp
+Array.Clear(kept);                           // CMTK0005: every slot holds a default OrderId again
+kept.AsSpan().Clear();                       // CMTK0005: the same, through a span
+```
+
+`Array.Clear(kept, index, 0)` clears nothing and isn't reported. An array you hold as a plain `Array`
+could be anything, so it isn't reported either. To hand a rented array back clean,
+`ArrayPool<OrderId>.Shared.Return(kept, clearArray: true)` isn't reported.
 
 It's a warning, because an array filled in a loop straight after it is created is correct, and the
 rule can't tell it from one that isn't.
