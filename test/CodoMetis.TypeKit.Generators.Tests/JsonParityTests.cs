@@ -4,6 +4,9 @@ using System.Text.Json;
 using System.Text.Json.Serialization;
 using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit.Generators.Probes;
+#if NET11_0_OR_GREATER
+using CodoMetis.TypeKit.Generators.Tests.Net11;
+#endif
 using CodoMetis.TypeKit.ValueObjects;
 using NodaTime;
 using NodaTime.Serialization.SystemTextJson;
@@ -126,11 +129,29 @@ public sealed partial class JsonParityTests
         ["Half"] = NumberCase(ParityHalf.From((Half)0.5), (Half)0.5),
         ["Int128"] = NumberCase(ParityInt128.From(Int128.MaxValue), Int128.MaxValue),
         ["UInt128"] = NumberCase(ParityUInt128.From(UInt128.MaxValue), UInt128.MaxValue),
+#if NET11_0_OR_GREATER
+        // The number types .NET 11 adds, with the serializer's own converters for them (issue 212). A decimal keeps
+        // its trailing zero, which the bytes must keep too.
+        ["Decimal32"] = NumberCase(Decimal32Amount.From(Decimal32.Parse("1.50", CultureInfo.InvariantCulture)), Decimal32.Parse("1.50", CultureInfo.InvariantCulture)),
+        ["Decimal64"] = NumberCase(Decimal64Amount.From(Decimal64.Parse("-12.340", CultureInfo.InvariantCulture)), Decimal64.Parse("-12.340", CultureInfo.InvariantCulture)),
+        ["Decimal128"] = NumberCase(Decimal128Amount.From(Decimal128.Parse("79228162514264337593543950335.25", CultureInfo.InvariantCulture)), Decimal128.Parse("79228162514264337593543950335.25", CultureInfo.InvariantCulture)),
+        ["BFloat16"] = NumberCase(BFloat16Amount.From(BFloat16.Parse("0.5", CultureInfo.InvariantCulture)), BFloat16.Parse("0.5", CultureInfo.InvariantCulture)),
+        ["Decimal64, record class"] = NumberCase(Decimal64AmountClass.From(Decimal64.Parse("2.5", CultureInfo.InvariantCulture)), Decimal64.Parse("2.5", CultureInfo.InvariantCulture)),
+        ["BFloat16, record class"] = NumberCase(BFloat16AmountClass.From(BFloat16.Parse("-2", CultureInfo.InvariantCulture)), BFloat16.Parse("-2", CultureInfo.InvariantCulture)),
+        ["Decimal128, validated"] = NumberCase(Decimal128Quote.FromKnownGood(Decimal128.Parse("9.99", CultureInfo.InvariantCulture)), Decimal128.Parse("9.99", CultureInfo.InvariantCulture)),
+        // Beyond what JSON writes as a number: named literals and their refusal, as for a double below.
+        ["Decimal128 NaN"] = NumberCase(Decimal128Amount.From(Decimal128.NaN), Decimal128.NaN, nonFinite: true),
+        ["BFloat16 infinity"] = NumberCase(BFloat16Amount.From(BFloat16.NegativeInfinity), BFloat16.NegativeInfinity, nonFinite: true),
+#endif
         ["double NaN"] = NumberCase(ProbeRatio.From(double.NaN), double.NaN, nonFinite: true),
     };
 
-    /// <summary>The number families: the fourteen types and a NaN.</summary>
+    /// <summary>The number families of the .NET line the tests run on: 15, and 9 more on <c>net11.0</c>.</summary>
+#if NET11_0_OR_GREATER
+    private const int NumberFamilies = 24;
+#else
     private const int NumberFamilies = 15;
+#endif
 
     private static readonly JsonNumberHandling[] NumberHandlings =
     [
@@ -170,8 +191,8 @@ public sealed partial class JsonParityTests
     /// directly, and on .NET 10 they apply none (KB-082). A plan that called the converter directly wherever the
     /// contract's handling changed nothing wrote <c>"0.25"</c> for a value object over a <see cref="double"/> where the
     /// contract said <see cref="JsonNumberHandling.Strict"/> over options that write numbers as strings; and a value
-    /// object over a type the list does not name, as .NET 11's <c>Decimal128</c>, wrote <c>1.50</c> where its contract
-    /// said to write it as a string.
+    /// object over a <c>Decimal128</c> wrote <c>1.50</c> where its contract said to write it as a string, since the
+    /// plan's list of number types did not name it.
     /// </remarks>
     public static TheoryData<string, JsonNumberHandling, JsonNumberHandling> ContractCells =>
     [

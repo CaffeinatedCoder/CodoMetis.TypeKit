@@ -2371,6 +2371,90 @@
     ]
   },
   {
+    "id": "C34-a-decimal-keeps-its-trailing-zeros",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
+    "claim": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests",
+      "JsonParityTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-type-gets-its-surface",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "Each value object gets what its underlying type supports: JSON, parsing, formatting, comparison, `MinValue` and `MaxValue`, and the operators you declare.",
+    "claim": "Each value object gets what its underlying type supports: JSON, parsing, formatting, comparison, `MinValue` and `MaxValue`, and the operators you declare.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests",
+      "ArithmeticParityTests",
+      "GeneratedSurfaceTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-type-is-wrapped",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "In a .NET 11 project you can wrap `Decimal32`, `Decimal64`, `Decimal128` and `BFloat16` too, as `IValue<Decimal128>`.",
+    "claim": "In a .NET 11 project you can wrap `Decimal32`, `Decimal64`, `Decimal128` and `BFloat16` too, as `IValue<Decimal128>`.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-types-json-and-schema",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "Its JSON and its OpenAPI schema are the underlying type's.",
+    "claim": "Its JSON and its OpenAPI schema are the underlying type's.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "JsonParityTests",
+      "NumberTypeSchemaTests"
+    ]
+  },
+  {
+    "id": "C34-ef-core-11-maps-none-of-them",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "EF Core 11 has no column type for any of the four, so a model with one fails to build and names the property, as it does for the type itself.",
+    "claim": "EF Core 11 has no column type for any of the four, so a model with one fails to build and names the property, as it does for the type itself.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeMappingTests"
+    ]
+  },
+  {
+    "id": "C34-every-option-for-the-type-applies",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "So every option you set for that type applies to the value object too:",
+    "claim": "So every option you set for that type applies to the value object too:",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "JsonParityTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",
