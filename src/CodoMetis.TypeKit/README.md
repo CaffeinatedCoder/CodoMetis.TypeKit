@@ -343,6 +343,12 @@ OpenAPI document, through CodoMetis.TypeKit.AspNetCore's `AddTypeKit()`. The
 [JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#decimals-in-one-spelling)
 page shows both.
 
+`ValueObjectJsonModifiers.WhenWritingDefault` is a resolver modifier. Under `WhenWritingDefault` it leaves a
+value object out where its wrapped value would be left out. Without it, a record value object holding 0 is
+still written, because a class's default is `null`. Add it with `WithAddedModifier`. The
+[JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#leaving-out-a-default)
+page shows how.
+
 ## Not wire types
 
 `Option` and `Result` never go over the wire. The one wire type in this package is `Patch<T>`, a
@@ -647,8 +653,9 @@ They arrive with this package, so every project that can see the interfaces gets
   `ids.FirstOrDefault()` or `ProductCode.TryFrom(s).OrDefault()`. `FirstOrNone()`, `GetValueOrNone()`
   and `Or(fallback)` say what happens then.
 - **CMTK0010**: a type argument that breaks what its parameter declares with `[Abstract]`, `[Sealed]`,
-  `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]`
-  or `[ReadOnlyStruct]`, the constraints C# has no `where` for, at any closed use. Also a pair of
+  `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]`,
+  `[ReadOnlyStruct]`, `[UnionType]` or `[ClosedHierarchy]`, the constraints C# has no `where` for, at
+  any closed use. Also a pair of
   arguments for two parameters marked `[Distinct]` or `[Unrelated]` that are one type, or related. A
   method that implements an interface's method, or overrides one, carries the constraint of what it
   implements.

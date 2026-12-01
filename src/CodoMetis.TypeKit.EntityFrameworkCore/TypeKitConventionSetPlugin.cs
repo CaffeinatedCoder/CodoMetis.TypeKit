@@ -9,10 +9,13 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore;
 /// the rewrites of <see cref="ValueThroughInterfaceQueryFilterConvention"/> and <see cref="ValueObjectArithmeticQueryFilterConvention"/>,
 /// the generator of <see cref="ValueObjectValueGeneratorConvention"/>, and the refusal of
 /// <see cref="HandWrittenOrderingQueryFilterConvention"/>; on EF Core 11, the refusal of a value object mapped as a
-/// complex type too.
+/// complex type and the rewrite of <c>Contains</c> over a json collection in a query filter too.
 /// </summary>
-internal sealed class TypeKitConventionSetPlugin : IConventionSetPlugin
+internal sealed class TypeKitConventionSetPlugin(Microsoft.EntityFrameworkCore.Storage.IRelationalTypeMappingSource typeMappings) : IConventionSetPlugin
 {
+    /// <summary>What a query filter's rewrite asks a column's type of, on EF Core 11, before EF has set the type mappings.</summary>
+    private readonly Microsoft.EntityFrameworkCore.Storage.IRelationalTypeMappingSource _typeMappings = typeMappings;
+
     public ConventionSet ModifyConventions(ConventionSet conventionSet)
     {
         var finalizing = conventionSet.ModelFinalizingConventions;
@@ -37,6 +40,9 @@ internal sealed class TypeKitConventionSetPlugin : IConventionSetPlugin
 #if NET11_0_OR_GREATER
         // A value object EF Core 11 mapped as a complex type, through a property path, is refused before anything reads the model.
         finalizing.Add(new ValueObjectAsComplexTypeConvention());
+
+        // A query filter's Contains over a json collection of value objects, rewritten or refused (decision 148).
+        finalizing.Add(new JsonCollectionContainsQueryFilterConvention(_typeMappings));
 #endif
 
         // On the finished model, whose query filters are final.

@@ -33,6 +33,11 @@ public static class TypeKitServiceCollectionExtensions
             .TryAdd<IInterceptor, ValueThroughInterfaceInterceptor>()
             .TryAdd<IInterceptor, ValueObjectArithmeticInterceptor>();
 
+#if NET11_0_OR_GREATER
+        // EF Core 11 translates Contains over a json column to JSON_CONTAINS; EF Core 10, over OPENJSON, as memory answers.
+        new EntityFrameworkRelationalServicesBuilder(serviceCollection).TryAdd<IInterceptor, JsonCollectionContainsInterceptor>();
+#endif
+
         return serviceCollection;
     }
 }

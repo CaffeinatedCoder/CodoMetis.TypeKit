@@ -6,6 +6,15 @@
         <PackageTags>testing;assertions;option;result;xunit;nunit;mstest</PackageTags>
     </PropertyGroup>
 
+    <!--
+      A net11.0 asset beside net10.0 since the first code that differs there: an assertion on a C# 15 union error
+      (UnionAssertions, issue 210, decision 136). The singular property comes from Directory.Build.props.
+    -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
+
     <!-- Native AOT and trimming analyzers on, as in every runtime package. -->
     <PropertyGroup>
         <IsAotCompatible>true</IsAotCompatible>

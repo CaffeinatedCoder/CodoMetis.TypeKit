@@ -1,8 +1,1 @@
-[
-  {
-    "oracle": "JsonParityTests",
-    "row": "int zero, a class value object under ignore on the type, when writing default, ",
-    "family": "a class value object over its wrapped default",
-    "issue": "#324"
-  }
-]
+[]

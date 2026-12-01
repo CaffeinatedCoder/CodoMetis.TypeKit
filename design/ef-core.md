@@ -101,6 +101,12 @@
   in a complex collection mapped to JSON, which EF Core 11 prefers to an owned one, is written and read as its
   wrapped type, and so in the owned one (`CollectionVariantTests`). An array over `byte` is the one difference by
   design: `byte[]` is a binary column, and an array of value objects is a collection.
+- **`Contains` over a json collection (EF Core 11, decided 2026-12-01, [decision 148](adr/0148-on-ef-core-11-contains-over-a-json-collection-of-value-objects-reads-it-row-by-row.md)).**
+  At compatibility level 170 a primitive collection is `json` and EF Core 11 writes `JSON_CONTAINS`, chosen by CLR
+  nullability, refused for six types and blind to a null ([KB-086](knowledge/KB-086-ef-core-11-writes-json-contains-which-sql-server-2025-refuses-for-dates-guids-and-floats.md),
+  [KB-087](knowledge/KB-087-ef-core-11-s-json-contains-finds-no-null.md)). Over value objects the `net11.0` asset
+  rewrites it to `Where(e => e == x).Any()`, in a query and in a query filter, and refuses it over `List<OrderId?>`;
+  `SqlServer2025ContainsTests` runs every kind on SQL Server 2025.
 - **A member of a complex type as the key (EF Core 11).** `HasKey(e => e.Identity.Id)` over a value object is
   generated as the wrapped type's key there is, on the three providers (`KeyShapes`' `ComplexTypeMember`;
   [KB-077](knowledge/KB-077-ef-core-11-maps-what-a-key-path-goes-through-as-a-complex-type.md)). The convention of

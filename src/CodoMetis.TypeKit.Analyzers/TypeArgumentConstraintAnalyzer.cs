@@ -14,7 +14,8 @@ namespace CodoMetis.TypeKit.Analyzers;
 /// <summary>
 /// CMTK0010: a type argument that breaks a constraint its parameter declares by attribute,
 /// <c>[Abstract]</c>, <c>[Sealed]</c>, <c>[Record]</c>, <c>[Concrete]</c>, <c>[Interface]</c>, <c>[Unsealed]</c>,
-/// <c>[ValueObject]</c>, <c>[ClosedSet]</c>, <c>[FlagsEnum]</c> or <c>[ReadOnlyStruct]</c>, or a pair of
+/// <c>[ValueObject]</c>, <c>[ClosedSet]</c>, <c>[FlagsEnum]</c>, <c>[ReadOnlyStruct]</c>, <c>[UnionType]</c> or
+/// <c>[ClosedHierarchy]</c>, or a pair of
 /// arguments that breaks what two parameters declare together, <c>[Distinct]</c> or <c>[Unrelated]</c>, at
 /// any closed use.
 /// </summary>
@@ -63,7 +64,7 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
         category: "Usage",
         DiagnosticSeverity.Error,
         isEnabledByDefault: true,
-        description: "A type parameter marked [Abstract], [Sealed], [Record], [Concrete], [Interface], [Unsealed], [ValueObject], [ClosedSet], [FlagsEnum] or [ReadOnlyStruct] constrains its arguments where C# cannot, and two marked [Distinct] or [Unrelated] constrain their arguments against each other. A closed use with an argument that breaks the constraint compiles; this rule is its error.",
+        description: "A type parameter marked [Abstract], [Sealed], [Record], [Concrete], [Interface], [Unsealed], [ValueObject], [ClosedSet], [FlagsEnum], [ReadOnlyStruct], [UnionType] or [ClosedHierarchy] constrains its arguments where C# cannot, and two marked [Distinct] or [Unrelated] constrain their arguments against each other. A closed use with an argument that breaks the constraint compiles; this rule is its error.",
         helpLinkUri: DiagnosticIds.HelpLink(DiagnosticIds.TypeArgumentConstraint)
     );
 
@@ -482,6 +483,8 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
                     TypeArgumentConstraint.ClosedSet      => "is not a closed set (IClosedSet<TSelf>)",
                     TypeArgumentConstraint.FlagsEnum      => "is not an enum marked [Flags]",
                     TypeArgumentConstraint.ReadOnlyStruct => "is not a readonly struct",
+                    TypeArgumentConstraint.UnionType       => "is not a union",
+                    TypeArgumentConstraint.ClosedHierarchy => "is not a closed class or record",
                     _                                     => "is not a concrete class, record or struct",
                 };
             }
@@ -799,6 +802,10 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
     /// An interface is no value object, even one deriving from the marker: <c>Keyed&lt;IDerivedValue&gt;</c> was
     /// accepted while <c>Keyed&lt;IValue&lt;int&gt;&gt;</c> was refused (reported 2026-10-14). An interface with
     /// the closed-set marker is no type argument at all, since its static members have no implementation (CS8920).
+    /// A union and a closed class are what the compiler says (<see cref="TypeKitSymbols.IsUnion"/>,
+    /// <see cref="TypeKitSymbols.IsClosedClass"/>); to the other kinds a union is the struct or class it is declared as,
+    /// sealed and not readonly unless declared so, and a closed class an abstract class (KB-080), which <c>[Unsealed]</c>
+    /// takes until 3.0.0 although no other assembly can derive from it (KB-081, decision 143).
     /// </summary>
     private static bool Satisfies(TypeKitSymbols symbols, ITypeSymbol argument, TypeArgumentConstraint constraint) => constraint switch
     {
@@ -813,6 +820,8 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
         TypeArgumentConstraint.ClosedSet      => symbols.FindClosedSetMarker(argument) is not null,
         TypeArgumentConstraint.FlagsEnum      => symbols.IsFlagsEnum(argument),
         TypeArgumentConstraint.ReadOnlyStruct => argument is INamedTypeSymbol { TypeKind: TypeKind.Struct, IsReadOnly: true },
+        TypeArgumentConstraint.UnionType       => symbols.IsUnion(argument),
+        TypeArgumentConstraint.ClosedHierarchy => symbols.IsClosedClass(argument),
         _                                     => argument.TypeKind is TypeKind.Array or TypeKind.Enum or TypeKind.Delegate or TypeKind.Dynamic
                                               || argument is INamedTypeSymbol { TypeKind: TypeKind.Class or TypeKind.Struct, IsAbstract: false, IsStatic: false },
     };
@@ -832,9 +841,11 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
     /// a bound parameter that proves it, which <c>FindMarker</c> reads from the constraints. For
     /// <c>[ValueObject]</c> the parameter must also admit no interface (<see cref="NeverInterface"/>):
     /// <c>where T : IValue&lt;int&gt;</c> admits <c>IValue&lt;int&gt;</c> itself.</item>
-    /// <item><c>[Abstract]</c>, <c>[Interface]</c>, <c>[Unsealed]</c>, <c>[FlagsEnum]</c>, <c>[ReadOnlyStruct]</c>:
-    /// nothing but the attribute; no C# constraint excludes a concrete type, a class, a sealed class, a plain
-    /// enum or a mutable struct.</item>
+    /// <item><c>[Abstract]</c>: <c>[ClosedHierarchy]</c>, since a closed class is abstract; no C# constraint excludes a
+    /// concrete type.</item>
+    /// <item><c>[Interface]</c>, <c>[Unsealed]</c>, <c>[FlagsEnum]</c>, <c>[ReadOnlyStruct]</c>, <c>[UnionType]</c>,
+    /// <c>[ClosedHierarchy]</c>: nothing but the attribute; no C# constraint excludes a class, a sealed class, a plain
+    /// enum, a mutable struct, a type that is no union, or a closed class's subtype.</item>
     /// </list>
     /// A cycle of constraints is the compiler's error, cut off by depth.
     /// </summary>
@@ -854,6 +865,8 @@ public sealed class TypeArgumentConstraintAnalyzer : DiagnosticAnalyzer
                                             || Proves(symbols, forwarded, TypeArgumentConstraint.Sealed, depth + 1),
             TypeArgumentConstraint.Record   => forwarded.ConstraintTypes.Any(bound => bound is INamedTypeSymbol { IsRecord: true }
                                                                                    || bound is ITypeParameterSymbol parameter && Proves(symbols, parameter, TypeArgumentConstraint.Record, depth + 1)),
+            // A closed class is abstract (KB-081).
+            TypeArgumentConstraint.Abstract => Proves(symbols, forwarded, TypeArgumentConstraint.ClosedHierarchy, depth + 1),
             TypeArgumentConstraint.ValueObject => symbols.FindMarker(forwarded, out _) is not null && NeverInterface(forwarded, depth),
             TypeArgumentConstraint.ClosedSet   => symbols.FindClosedSetMarker(forwarded) is not null,
             _                               => false,

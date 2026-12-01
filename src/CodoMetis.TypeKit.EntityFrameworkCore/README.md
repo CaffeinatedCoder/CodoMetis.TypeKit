@@ -287,12 +287,24 @@ behaves in memory:
   Store a longer duration as a number instead, such as a value object over the seconds as a `long`.
 - **`EF.Functions.Greatest` and `Least` need compatibility level 160.** Configure it with
   `UseSqlServer(connectionString, sql => sql.UseCompatibilityLevel(160))`. Below it, EF refuses them.
+  EF Core 11 assumes 160 already.
+- **At compatibility level 170, `Contains` over a list of value objects reads the list row by row.** On
+  SQL Server 2025, `UseCompatibilityLevel(170)` stores a list as SQL Server's `json` type, and EF Core 11
+  writes `JSON_CONTAINS` for `o.Tags.Contains(tag)`. For a list of value objects, TypeKit writes the
+  query as `o.Tags.Where(t => t == tag).Any()` instead, so you get the rows memory gives you, for every
+  type inside, and a search for a null included. Over a plain `List<DateTime>` or `List<Guid>`, EF's
+  `JSON_CONTAINS` fails with "Argument data type ... is invalid", and `Contains(null)` finds no row.
+- **A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.** The query
+  throws, naming the value object. Write `o.Tags.Where(t => t == tag).Any()` yourself. Don't write
+  `o.Tags.Any(t => t == tag)`: EF Core 11 turns it back into `JSON_CONTAINS`.
 - **A `DateTime` comes back without its kind.** `datetime2` keeps every tick, and a UTC value reads
   back with `Kind` `Unspecified`. It's still equal to the value you wrote.
 
 The mapping is tested on SQLite, PostgreSQL and SQL Server. The SQL of each translation is pinned on
 PostgreSQL. Every family of underlying types makes a round trip through a real PostgreSQL and a real
-SQL Server, and every query and key shape of the test catalogue runs on the real SQL Server too.
+SQL Server, and every query and key shape of the test catalogue runs on the real SQL Server too:
+SQL Server 2022, at EF's default compatibility level and at 160. `Contains` over a list of every type
+inside also runs on SQL Server 2025 at level 170.
 
 ## An Option for nothing found
 

@@ -27,6 +27,11 @@
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Analyzers\CodoMetis.TypeKit.Analyzers.csproj" OutputItemType="Analyzer" ReferenceOutputAssembly="false" />
     </ItemGroup>
 
+    <!-- The Testing package's assertion on a union error, called from a woven project on net11.0 (UnionFaultTests, issue 210). -->
+    <ItemGroup>
+        <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Testing\CodoMetis.TypeKit.Testing.csproj" />
+    </ItemGroup>
+
     <!-- The oracle kit's candidate registry, which JsonParityTests' System.Text.Json 11 sweep is judged against. -->
     <ItemGroup>
         <Compile Include="..\oracles\Candidates.cs" Link="Oracles\Candidates.cs" />
