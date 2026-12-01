@@ -22,6 +22,7 @@ section is the GitHub release's notes.
 
 ### Fixed
 
+- EF Core: on EF Core 11 at compatibility level 170 (SQL Server 2025), `o.Tags.Contains(tag)` over a list of value objects answers the rows it answers in memory, for every type inside. EF writes `JSON_CONTAINS` there, which picked another path for a value object than for the type inside: over a value object wrapping a `string`, `Contains(null)` found no row. TypeKit now writes it as `o.Tags.Where(t => t == tag).Any()`, in queries and query filters. A list of a nullable struct value object, `List<OrderId?>`, is refused there, naming it ([On SQL Server](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/v2.4.0-preview.3/src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server), [#325](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/325)).
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
 
