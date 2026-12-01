@@ -2198,7 +2198,8 @@
     "oracle": "claim",
     "surfaces": [
       "ResultAssertions.ShouldBeError",
-      "OptionAssertions.ShouldBeSome"
+      "OptionAssertions.ShouldBeSome",
+      "UnionAssertions.ShouldBeCase"
     ],
     "heldBy": [
       "UnionAssertionTests",
@@ -2212,7 +2213,8 @@
     "claim": "A failure names the case it expected and the case it found, never their content",
     "oracle": "claim",
     "surfaces": [
-      "ResultAssertions.ShouldBeError"
+      "ResultAssertions.ShouldBeError",
+      "UnionAssertions.ShouldBeCase"
     ],
     "heldBy": [
       "UnionAssertionTests"
@@ -2225,7 +2227,8 @@
     "claim": "The package's `net10.0` asset has no unions to check.",
     "oracle": "claim",
     "surfaces": [
-      "ResultAssertions.ShouldBeError"
+      "ResultAssertions.ShouldBeError",
+      "UnionAssertions.ShouldBeCase"
     ],
     "heldBy": [
       "UnionAssertionTests"
