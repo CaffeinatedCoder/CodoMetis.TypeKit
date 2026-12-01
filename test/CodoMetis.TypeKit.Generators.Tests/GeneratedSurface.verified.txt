@@ -5397,6 +5397,57 @@ ParityByte
   static op_LessThanOrEqual(ParityByte, ParityByte) : Boolean [IComparisonOperators<ParityByte, ParityByte, Boolean>.op_LessThanOrEqual]
   extension static ParityByteExtensions.GetValue(ParityByte) : Byte [IValueObject<ParityByte, Byte>.Value]
   extension static ParityByteExtensions.ValueOrNull(ParityByte?) : Byte? [IValueObject<ParityByte, Byte>.Value]
+ParityClassCount
+  <Clone>$() : ParityClassCount
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassCount) : Int32 [IComparable<ParityClassCount>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassCount) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ParityClassCount, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassCount, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassCount>
+  implements IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassCount, ParityClassCount, Boolean>
+  implements IEquatable<ParityClassCount>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassCount>
+  implements IParsable<ParityClassCount>
+  implements IPlainValueObject<ParityClassCount, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassCount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ParityClassCount>
+  implements IValue<Int32>
+  implements IValueObject<ParityClassCount, Int32>
+  implements IValueObjectMaterializer<ParityClassCount, Int32>
+  nested ParityClassCountJsonConverter : JsonConverter<ParityClassCount>, IStoredJsonConverterSource [IValue<Int32>.ParityClassCountJsonConverter]
+  nested ParityClassCountTypeConverter : TypeConverter [IValue<Int32>.ParityClassCountTypeConverter]
+  static From(Int32) : ParityClassCount [IPlainValueObject<ParityClassCount, Int32>.From]
+  static MaxValue : ParityClassCount [IMinMaxValue<ParityClassCount>.MaxValue]
+  static MinValue : ParityClassCount [IMinMaxValue<ParityClassCount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ParityClassCount [IUtf8SpanParsable<ParityClassCount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassCount [ISpanParsable<ParityClassCount>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassCount [IParsable<ParityClassCount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ParityClassCount) : Boolean [IUtf8SpanParsable<ParityClassCount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassCount) : Boolean [ISpanParsable<ParityClassCount>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassCount) : Boolean [IParsable<ParityClassCount>.TryParse]
+  static op_Equality(ParityClassCount, ParityClassCount) : Boolean
+  static op_GreaterThan(ParityClassCount, ParityClassCount) : Boolean [IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassCount, ParityClassCount) : Boolean [IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassCount, ParityClassCount) : Boolean
+  static op_LessThan(ParityClassCount, ParityClassCount) : Boolean [IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassCount, ParityClassCount) : Boolean [IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassCountExtensions.GetValue(ParityClassCount) : Int32 [IValueObject<ParityClassCount, Int32>.Value]
+  extension static ParityClassCountExtensions.ValueOrNull(ParityClassCount) : Int32? [IValueObject<ParityClassCount, Int32>.Value]
 ParityFloat
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ParityFloat) : Int32 [IComparable<ParityFloat>.CompareTo]
