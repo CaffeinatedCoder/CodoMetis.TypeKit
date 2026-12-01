@@ -282,8 +282,9 @@ behaves in memory:
   or for every such value object with `configurationBuilder.Properties<Amount>().HavePrecision(18, 4)`.
 - **A `TimeSpan` must be shorter than a day.** It's stored as `time`. A longer one fails
   `SaveChanges` in a column. In a JSON column it's stored, but a query that reads it gets another
-  value, `01:02:00` for `1.02:00:00`, without an error. Store a longer duration as a number instead,
-  such as a value object over the seconds as a `long`.
+  value, `01:02:00` for `1.02:00:00`, without an error. Until EF Core 12, a constant of a day or more
+  in a query is compared as its time of day, so `TimeSpan.FromHours(30)` is compared as `06:00:00`.
+  Store a longer duration as a number instead, such as a value object over the seconds as a `long`.
 - **`EF.Functions.Greatest` and `Least` need compatibility level 160.** Configure it with
   `UseSqlServer(connectionString, sql => sql.UseCompatibilityLevel(160))`. Below it, EF refuses them.
   EF Core 11 assumes 160 already.

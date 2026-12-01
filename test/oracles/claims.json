@@ -3337,6 +3337,19 @@
     ]
   },
   {
+    "id": "E17-timespan-constant-as-time-of-day",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "Until EF Core 12, a constant of a day or more in a query is compared as its time of day, so `TimeSpan.FromHours(30)` is compared as `06:00:00`.",
+    "claim": "Until EF Core 12, a constant of a day or more in a query is compared as its time of day, so `TimeSpan.FromHours(30)` is compared as `06:00:00`.",
+    "oracle": "differential",
+    "surfaces": [
+      "ValueObjectConverter.*"
+    ],
+    "heldBy": [
+      "SqlServerTimeSpanConstantTests"
+    ]
+  },
+  {
     "id": "E17-timespan-under-a-day",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
     "quote": "A longer one fails `SaveChanges` in a column.",
