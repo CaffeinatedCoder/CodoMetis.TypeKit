@@ -179,3 +179,32 @@ public sealed class FlagsEnumAttribute : Attribute;
 /// </remarks>
 [AttributeUsage(AttributeTargets.GenericParameter)]
 public sealed class ReadOnlyStructAttribute : Attribute;
+
+/// <summary>
+/// Requires the type argument for this type parameter to be a C# 15 union: one declared <c>union Pet(Cat, Dog)</c>, or
+/// a type marked <c>[Union]</c> that implements <c>IUnion</c>, whose cases a <c>switch</c> covers. C# has no
+/// <c>where T : union</c>, and <c>where T : IUnion</c> admits any type that implements the interface. The
+/// CodoMetis.TypeKit analyzer reports a closed use that breaks it (CMTK0010).
+/// </summary>
+/// <remarks>
+/// The analyzer asks the compiler whether the argument is a union, as the compiler decides it for a <c>switch</c>, so
+/// an <c>IUnion</c> without <c>[Union]</c>, and a nullable union, are refused. A type parameter given as the argument
+/// satisfies it only when it carries <c>[UnionType]</c> itself: no C# constraint excludes a type that is no union.
+/// Reflection is out of the analyzer's reach.
+/// </remarks>
+[AttributeUsage(AttributeTargets.GenericParameter)]
+public sealed class UnionTypeAttribute : Attribute;
+
+/// <summary>
+/// Requires the type argument for this type parameter to be a C# 15 <c>closed</c> class or record, the root of a
+/// hierarchy whose subtypes a <c>switch</c> covers. C# has no <c>where T : closed</c>, and a base type admits every
+/// subtype. The CodoMetis.TypeKit analyzer reports a closed use that breaks it (CMTK0010).
+/// </summary>
+/// <remarks>
+/// A subtype of a closed class is no closed class itself, and is refused. A closed class is abstract, so a type
+/// parameter that carries <c>[ClosedHierarchy]</c> also proves <see cref="AbstractAttribute"/>. A type parameter given
+/// as the argument satisfies it only when it carries <c>[ClosedHierarchy]</c> itself: a closed class as a bound admits
+/// its subtypes. Reflection is out of the analyzer's reach.
+/// </remarks>
+[AttributeUsage(AttributeTargets.GenericParameter)]
+public sealed class ClosedHierarchyAttribute : Attribute;

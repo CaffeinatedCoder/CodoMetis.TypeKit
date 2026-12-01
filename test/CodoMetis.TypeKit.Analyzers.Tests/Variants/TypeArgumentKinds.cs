@@ -25,6 +25,12 @@ public enum Is
 
     /// <summary>Implements <c>IClosedSet&lt;TSelf&gt;</c>.</summary>
     ClosedSetMarker = 1 << 14,
+
+    /// <summary>A C# 15 union, which the compiler matches by its cases.</summary>
+    Union = 1 << 15,
+
+    /// <summary>A C# 15 <c>closed</c> class or record, whose subtypes the compiler matches.</summary>
+    Closed = 1 << 16,
 }
 
 /// <summary>What a type parameter given as the argument declares in its <c>where</c> clause.</summary>
@@ -71,6 +77,9 @@ public sealed record Parameter(Declares Declares, params string[] Carries)
 /// <param name="Where">That generic's constraint clauses.</param>
 public abstract record TypeArgumentKind(string Name, string Argument, string Parameters, string Where)
 {
+    /// <summary>Whether the kind needs .NET 11's reference assemblies and <see cref="TypeArgumentKinds.Candidates11"/>.</summary>
+    public bool Net11 { get; init; }
+
     /// <summary>The attributes the kind's own declaration carries, which a base package must declare for it to compile.</summary>
     public virtual IEnumerable<string> Mentions => [];
 
@@ -178,6 +187,39 @@ public static class TypeArgumentKinds
 
         """;
 
+    /// <summary>
+    /// C# 15's kinds, a file of their own, compiled against .NET 11's reference assemblies (<see cref="TypeArgumentKind.Net11"/>).
+    /// </summary>
+    /// <remarks>
+    /// The verifier runs Microsoft.CodeAnalysis 5.0.0, which compiles C# 14 and has no <c>ITypeSymbol.IsUnion</c> or
+    /// <c>IsClosed</c>. So a union is written in the attribute form, <c>[Union]</c> and <c>IUnion</c>, which C# 15 takes
+    /// as a union too, and a closed class as such a compiler reads one from metadata, an abstract class with
+    /// <c>[IsClosedType]</c>, which C# 15 refuses in source (CS8335) and writes on every closed class it emits (KB-080).
+    /// The analyzer reads the attributes where the compiler has no answer of its own. Unions declared with
+    /// <c>union</c> and <c>closed</c>, under the compiler's answer, are <c>UnionConstraintTests</c>' in the
+    /// CodoMetis.TypeKit.Unions.Tests project, on Microsoft.CodeAnalysis 5.9.0.
+    /// </remarks>
+    public const string Candidates11 =
+        """
+        public sealed class Kitten { }
+        [System.Runtime.CompilerServices.Union] public struct Pet : System.Runtime.CompilerServices.IUnion { public Pet(Kitten value) => Value = value; public Pet(int value) => Value = value; public object Value { get; } }
+        [System.Runtime.CompilerServices.Union] public readonly struct FrozenPet : System.Runtime.CompilerServices.IUnion { public FrozenPet(Kitten value) => Value = value; public object Value { get; } }
+        [System.Runtime.CompilerServices.Union] public class OpenPet : System.Runtime.CompilerServices.IUnion { public OpenPet(Kitten value) => Value = value; public object Value { get; } }
+        [System.Runtime.CompilerServices.Union] public sealed class SealedPet : System.Runtime.CompilerServices.IUnion { public SealedPet(Kitten value) => Value = value; public object Value { get; } }
+        public struct NotAUnion : System.Runtime.CompilerServices.IUnion { public object Value => null; }
+        [System.Runtime.CompilerServices.IsClosedType] public abstract class Shape { }
+        public sealed class Circle : Shape { }
+        [System.Runtime.CompilerServices.IsClosedType] public abstract record Animal;
+
+        """;
+
+    /// <summary>Compiles a verifier test against .NET 11's reference assemblies, with <see cref="Candidates11"/> beside its sources.</summary>
+    public static void UseNet11(Microsoft.CodeAnalysis.Testing.SolutionState state, Microsoft.CodeAnalysis.Testing.AnalyzerTest<Microsoft.CodeAnalysis.Testing.DefaultVerifier> test)
+    {
+        test.ReferenceAssemblies = Net11.ReferenceAssemblies;
+        state.Sources.Add(("Candidates11.cs", Candidates11));
+    }
+
     private const string ValueMarker = "CodoMetis.TypeKit.ValueObjects.IValue<int>";
 
     /// <summary>A file that writes <paramref name="generic"/> closed over <paramref name="arguments"/> as a field's type.</summary>
@@ -234,6 +276,17 @@ public static class TypeArgumentKinds
         new KindOfType("the abstract base MulticastDelegate", "MulticastDelegate", Is.Class | Is.Abstract | Is.SpecialBase),
         new KindOfType("the abstract base Array", "Array", Is.Class | Is.Abstract | Is.SpecialBase),
 
+        // C# 15's, as Candidates11 writes them.
+        new KindOfType("a union", "Pet", Is.Struct | Is.Union) { Net11 = true },
+        new KindOfType("a readonly union", "FrozenPet", Is.Struct | Is.ReadOnly | Is.Union) { Net11 = true },
+        new KindOfType("a union class", "OpenPet", Is.Class | Is.Union) { Net11 = true },
+        new KindOfType("a sealed union class", "SealedPet", Is.Class | Is.Sealed | Is.Union) { Net11 = true },
+        new KindOfType("a nullable union", "Pet?", Is.Struct) { Net11 = true },
+        new KindOfType("a struct implementing IUnion without [Union]", "NotAUnion", Is.Struct) { Net11 = true },
+        new KindOfType("a closed class", "Shape", Is.Class | Is.Abstract | Is.Closed) { Net11 = true },
+        new KindOfType("a closed record", "Animal", Is.Class | Is.Record | Is.Abstract | Is.Closed) { Net11 = true },
+        new KindOfType("a subtype of a closed class", "Circle", Is.Class | Is.Sealed) { Net11 = true },
+
         // Built from a type parameter: what it is does not depend on the parameter.
         new KindOfType("a class built from a parameter", "List<T>", Is.Class, "<T>"),
         new KindOfType("an array built from a parameter", "T[]", Is.Array | Is.Sealed, "<T>"),
@@ -262,6 +315,7 @@ public static class TypeArgumentKinds
         new KindOfParameter("a new() parameter bound by IValue<int>", "<T>", $"where T : {ValueMarker}, new()", new(Declares.New | Declares.InterfaceBound | Declares.ValueObjectBound)),
         new KindOfParameter("a new() parameter bound by an interface deriving from IValue<int>", "<T>", "where T : IDerivedValue, new()", new(Declares.New | Declares.InterfaceBound | Declares.ValueObjectBound)),
         new KindOfParameter("a parameter bound by a class and IValue<int>", "<T>", $"where T : Handler, {ValueMarker}", new(Declares.ClassBound | Declares.InterfaceBound | Declares.ValueObjectBound)),
+        new KindOfParameter("a parameter bound by a closed class", "<T>", "where T : Shape", new(Declares.ClassBound)) { Net11 = true },
         new KindOfParameter("a parameter bound by IClosedSet<T>", "<T>", "where T : class, CodoMetis.TypeKit.ClosedSets.IClosedSet<T>", new(Declares.Class | Declares.InterfaceBound | Declares.ClosedSetBound)),
         new KindOfParameter("T : U, U carrying [Sealed]", "<[Sealed] U, T>", "where T : U", new(Declares.Nothing) { BoundBy = new(Declares.Nothing, "Sealed") }),
         new KindOfParameter("T : U, U bound by an abstract record", "<U, T>", "where U : Command where T : U", new(Declares.Nothing) { BoundBy = new(Declares.ClassBound | Declares.RecordBound) }),
@@ -269,7 +323,7 @@ public static class TypeArgumentKinds
         new KindOfParameter("T : U, U bound by a class and IValue<int>", "<U, T>", $"where U : Handler, {ValueMarker} where T : U", new(Declares.Nothing) { BoundBy = new(Declares.ClassBound | Declares.InterfaceBound | Declares.ValueObjectBound) }),
         new KindOfParameter("a struct parameter carrying [ReadOnlyStruct]", "<[ReadOnlyStruct] T>", "where T : struct", new(Declares.Struct, "ReadOnlyStruct")),
         new KindOfParameter("a struct, Enum parameter carrying [FlagsEnum]", "<[FlagsEnum] T>", "where T : struct, Enum", new(Declares.Struct | Declares.ClassBound | Declares.EnumBound, "FlagsEnum")),
-        .. Carrying("Abstract", "Sealed", "Record", "Concrete", "Interface", "Unsealed", "ValueObject", "ClosedSet", "FlagsEnum", "ReadOnlyStruct"),
+        .. Carrying("Abstract", "Sealed", "Record", "Concrete", "Interface", "Unsealed", "ValueObject", "ClosedSet", "FlagsEnum", "ReadOnlyStruct", "UnionType", "ClosedHierarchy"),
     ];
 
     /// <summary>A parameter carrying each attribute, and nothing else.</summary>

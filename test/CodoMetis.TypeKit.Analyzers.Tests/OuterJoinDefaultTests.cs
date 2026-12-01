@@ -308,7 +308,7 @@ public sealed class OuterJoinDefaultTests
               """);
 
         test.TestState.Sources.Add(("Candidates.cs", TypeArgumentKinds.Candidates));
-        test.ReferenceAssemblies = Net11.ReferenceAssemblies;
+        TypeArgumentKinds.UseNet11(test.TestState, test);
         test.TestBehaviors = VariantSweep.Behaviors;
 
         if (reporting)

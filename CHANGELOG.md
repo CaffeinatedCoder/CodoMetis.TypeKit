@@ -12,6 +12,10 @@ section is the GitHub release's notes.
 
 ## 2.4.0-preview.3 — Unreleased
 
+### Added
+
+- Core and Analyzers: `[UnionType]` and `[ClosedHierarchy]` ask a type parameter for a C# 15 union or a `closed` class or record, as `where` can't, and CMTK0010 fails the build at any other type argument, a type that implements `IUnion` alone and a subtype of a closed class included; the compiler decides what each type is, so the check runs where a project compiles C# 15 ([CMTK0010](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010), [#209](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/209)).
+
 ### Changed
 
 - Analyzers: CMTK0008 now also warns at .NET 11's `FullJoin` whose key selectors unwrap two different value objects, `orders.FullJoin(customers, o => o.Id.Value, c => c.Id.Value, …)`, as at the other joins. In a build that treats warnings as errors, that can report code that built before ([CMTK0008](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008), [#273](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/273)).

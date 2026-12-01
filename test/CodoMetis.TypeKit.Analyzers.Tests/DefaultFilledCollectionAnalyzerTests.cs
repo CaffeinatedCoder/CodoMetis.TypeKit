@@ -337,7 +337,7 @@ public sealed class DefaultFilledCollectionAnalyzerTests
               }
               """;
 
-        var forms = await ReportedForms(source);
+        var forms = await ReportedForms(source, kind.Net11);
 
         var reported = forms.Contains("GC.AllocateArray");
         if (kind is KindOfType { Is: var type } && type.HasFlag(Is.Struct) && type.HasFlag(Is.ValueObjectMarker)) reported.ShouldBeTrue("a value object struct is the positive control");
@@ -353,13 +353,17 @@ public sealed class DefaultFilledCollectionAnalyzerTests
     private static bool Declared(string attribute) => RealTypeKit.Assembly.GetType($"CodoMetis.TypeKit.{attribute}Attribute") is not null;
 
     /// <summary>The form of each CMTK0005 the analyzer reports in <paramref name="source"/>, which must compile.</summary>
-    private static async Task<string[]> ReportedForms(string source)
+    private static async Task<string[]> ReportedForms(string source, bool net11 = false)
     {
         var cancellation = TestContext.Current.CancellationToken;
-        var references   = await ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, cancellation);
+        var references   = await (net11 ? Net11.ReferenceAssemblies : ReferenceAssemblies.Net.Net100).ResolveAsync(LanguageNames.CSharp, cancellation);
         var compilation  = CSharpCompilation.Create(
             "Kinds",
-            [CSharpSyntaxTree.ParseText(source, cancellationToken: cancellation), CSharpSyntaxTree.ParseText(TypeArgumentKinds.Candidates, cancellationToken: cancellation)],
+            [
+                CSharpSyntaxTree.ParseText(source, cancellationToken: cancellation),
+                CSharpSyntaxTree.ParseText(TypeArgumentKinds.Candidates, cancellationToken: cancellation),
+                .. net11 ? [CSharpSyntaxTree.ParseText(TypeArgumentKinds.Candidates11, cancellationToken: cancellation)] : Array.Empty<SyntaxTree>(),
+            ],
             [.. references, RealTypeKit.Reference],
             new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 

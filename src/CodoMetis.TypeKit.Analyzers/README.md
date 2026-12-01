@@ -35,7 +35,7 @@ project. The two packages share a version and move together.
 | CMTK0007 | Info | `FromKnownGood` given a value that comes straight from a parameter. |
 | CMTK0008 | Warning | The values inside two different value objects compared, `order.CustomerId.Value == product.Id.Value`, or the two value objects themselves compared through `Equals(object)`. |
 | CMTK0009 | Warning | A call that returns the `default` of such a type when it finds nothing: `FirstOrDefault()`, `GetValueOrDefault()`, `Option<T>.OrDefault()` and their kind, and the side of a `LeftJoin`, `RightJoin` or `FullJoin` with no match. Also `FirstOrNone`, `SingleOrNone` or `FirstOrError` on a query given a delegate, which reads every row. |
-| CMTK0010 | Error | A type argument that breaks a constraint its parameter declares by attribute: `[Abstract]`, `[Sealed]`, `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]` or `[ReadOnlyStruct]`. Also a pair of arguments for two parameters marked `[Distinct]` or `[Unrelated]` that are one type, or related by inheritance, implementation or boxing, reported once at the later argument. Checked at any closed use, written or inferred: a base type, a member, a parameter, a local, a `typeof`, an attribute, a call or a method group, a member of a generic extension block, whose arguments the receiver gives, and a method the compiler calls for a `foreach`, an `await`, a deconstruction, a positional pattern or a collection expression (there, `[Abstract]`, `[Sealed]`, `[Record]` and `[Concrete]` join in 3.0.0). A type parameter passed on without the attribute is a breach too. A method that implements an interface's method, or overrides one, carries the constraint of what it implements, a static one and one a base class declares included. |
+| CMTK0010 | Error | A type argument that breaks a constraint its parameter declares by attribute: `[Abstract]`, `[Sealed]`, `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]`, `[ReadOnlyStruct]`, `[UnionType]` or `[ClosedHierarchy]`. Also a pair of arguments for two parameters marked `[Distinct]` or `[Unrelated]` that are one type, or related by inheritance, implementation or boxing, reported once at the later argument. Checked at any closed use, written or inferred: a base type, a member, a parameter, a local, a `typeof`, an attribute, a call or a method group, a member of a generic extension block, whose arguments the receiver gives, and a method the compiler calls for a `foreach`, an `await`, a deconstruction, a positional pattern or a collection expression (there, `[Abstract]`, `[Sealed]`, `[Record]` and `[Concrete]` join in 3.0.0). A type parameter passed on without the attribute is a breach too. A method that implements an interface's method, or overrides one, carries the constraint of what it implements, a static one and one a base class declares included. |
 | CMTK0011 | Error | A concrete class that derives from or implements a type marked `[RequireParameterlessConstructor]`, directly or through another, without a parameterless constructor of the accessibility it asks for. A struct is never reported: its parameterless constructor is public and can be nothing else. The code fix writes or changes the constructor. |
 | CMTK0012 | Error | A closed set's `Match` given an argument by position. It binds to whichever member is declared at that place, so reordering the members swaps the branches. The code fix names every argument. |
 | CMTK0013 | Error | A closed set's member written outside its declaration: in the static constructor, after the generators named the instance it held, or in another static field's initializer, before. |
@@ -516,16 +516,18 @@ public abstract class Sound<[Abstract] TCommand> : Decider<TCommand, OrderPlaced
 
 | Attribute | Accepts | A forwarding type parameter satisfies it when |
 |---|---|---|
-| `[Abstract]` | an abstract class or record; not an interface | it carries `[Abstract]`; no C# constraint proves it |
+| `[Abstract]` | an abstract class or record, a `closed` one included; not an interface | it carries `[Abstract]` or `[ClosedHierarchy]`, since a closed class is abstract; no C# constraint proves it |
 | `[Sealed]` | a sealed class or record, a struct, an enum, a delegate, an array | it carries `[Sealed]`, is constrained to `struct` or `unmanaged`, or is bound (`where T : U`) to a parameter that proves `[Sealed]` |
 | `[Record]` | a record class or record struct | it carries `[Record]`, or is bound to a record or to a parameter that proves `[Record]`: only records derive from records |
 | `[Concrete]` | a class, record or struct that is not abstract, static or an interface, an enum, a delegate, an array; no constructor is demanded, unlike `new()` | it carries `[Concrete]`, is constrained to `new()`, or proves `[Sealed]`: a sealed type is never abstract |
 | `[Interface]` | an interface; not a class implementing one | it carries `[Interface]`; `where T : IContract` admits every implementer |
-| `[Unsealed]` | a class or record class that is neither sealed nor static, abstract included; not an interface, which is implemented rather than derived from, nor a struct. Until 3.0.0 also `Enum`, `Delegate`, `MulticastDelegate`, `ValueType` and `Array`, which nothing can derive from | it carries `[Unsealed]`; `class` and a class bound admit a sealed subclass |
+| `[Unsealed]` | a class or record class that is neither sealed nor static, abstract included; not an interface, which is implemented rather than derived from, nor a struct. Until 3.0.0 also `Enum`, `Delegate`, `MulticastDelegate`, `ValueType` and `Array`, which nothing can derive from, and a `closed` class, which only its own assembly can derive from | it carries `[Unsealed]`; `class` and a class bound admit a sealed subclass |
 | `[ValueObject]` | a type implementing `IValue<T>` or `IValidatedValue<TSelf, T, TFault>` for any `T`, struct or class, through any interface; not an interface, even one deriving from a marker | it carries `[ValueObject]`, or is bound to a marker, to a type implementing one, or to a parameter so bound, beside `struct`, `unmanaged`, `new()` or a class bound, since `where T : IValue<int>`, and `class` beside it, admit `IValue<int>` itself |
 | `[ClosedSet]` | a type implementing `IClosedSet<TSelf>`, a fault set (`IFaultSet<TSelf>`) included | it carries `[ClosedSet]`, or is bound to `IClosedSet<TSelf>`, to a closed set, or to a parameter so bound |
 | `[FlagsEnum]` | an enum marked `[Flags]` | it carries `[FlagsEnum]`; `Enum` admits a plain enum, and no bound names an enum |
 | `[ReadOnlyStruct]` | a `readonly struct` or `readonly record struct`, the primitives included; not a mutable struct, an enum or a class | it carries `[ReadOnlyStruct]`; `struct` and `unmanaged` admit a mutable struct |
+| `[UnionType]` | a C# 15 union, declared with `union` or as a type marked `[Union]` that implements `IUnion`, struct or class; not a type that implements `IUnion` without `[Union]`, nor a nullable union | it carries `[UnionType]`; `where T : IUnion` admits a type that is no union |
+| `[ClosedHierarchy]` | a C# 15 `closed` class or record; not a subtype of one, nor another abstract class | it carries `[ClosedHierarchy]`; a closed class as a bound admits its subtypes |
 
 A type parameter you pass as the argument must carry the attribute itself, or be constrained so that
 no argument can break it, as the table's last column says. Otherwise the requirement would end at the
@@ -586,6 +588,48 @@ public static class Kinds
 
 `[ValueObject]` and `[ClosedSet]` say what no `where T : IValue<?>` can: the marker interface with any
 type argument. A static class as a type argument is the compiler's error (CS0718), never this rule's.
+
+**Unions and closed classes.** On .NET 11, two more attributes ask for C# 15's kinds. `[UnionType]`
+takes a union, and `[ClosedHierarchy]` takes a `closed` class or record. Those are the types whose
+cases or subtypes a `switch` covers in full:
+
+<!-- not compiled: C# 15, which the samples' net10.0 project doesn't compile; the smoke test's net11 consumer builds this block (Consumers/net11/Guard.cs), and UnionConstraintTests holds each answer -->
+```csharp
+public sealed record Cat;
+public sealed record Dog;
+public union Pet(Cat, Dog);
+public struct Boxed : IUnion { public object? Value => null; }   // IUnion is in System.Runtime.CompilerServices
+
+public closed record Shape;
+public sealed record Circle(double Radius) : Shape;
+
+public sealed class Cases<[UnionType] TUnion> { }            // a switch over TUnion covers every case
+public sealed class Variants<[ClosedHierarchy] TRoot> { }    // a switch over TRoot covers every subtype
+
+public static class Kinds
+{
+    public static Cases<Pet> Pets = new();
+    public static Cases<Boxed> Boxes = new();                // CMTK0010: Boxed is not a union
+    public static Variants<Shape> Shapes = new();
+    public static Variants<Circle> Circles = new();          // CMTK0010: Circle is not a closed class or record
+}
+```
+
+- **The compiler decides what a union is.** `[UnionType]` accepts a union declared with `union`, and a
+  type marked `[Union]` that implements `IUnion`. Implementing `IUnion` alone doesn't make a type a
+  union, and neither does `Pet?`.
+- **A subtype of a closed class isn't closed.** `[ClosedHierarchy]` rejects `Circle`, though `Circle`
+  derives from `Shape`.
+- **A closed class is abstract.** So a type parameter you pass on with `[ClosedHierarchy]` also
+  satisfies `[Abstract]`.
+- **The other attributes see what the type is declared as.** A union is a struct: `[Sealed]` and
+  `[Concrete]` accept it, and `[ReadOnlyStruct]` accepts a `readonly union` only. A closed class is an
+  abstract class: `[Abstract]` accepts it, and `[Concrete]` and `[Sealed]` reject it. `[Unsealed]`
+  accepts it until 3.0.0, though only its own assembly can derive from it.
+
+The attributes are in the base package on every target. So a `net10.0` library can declare a
+`Cases<[UnionType] TUnion>`, and a `net11.0` application gets the check when it passes its union. The
+check needs the C# 15 compiler of the .NET 11 SDK, which is the only one that compiles a union.
 
 **Two parameters apart.** Two more attributes constrain two parameters against each other:
 
