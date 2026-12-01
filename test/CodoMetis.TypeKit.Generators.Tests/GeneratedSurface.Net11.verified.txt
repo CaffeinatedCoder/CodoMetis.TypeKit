@@ -1,4 +1,144 @@
 # CodoMetis.TypeKit.Generators.Tests
+BFloat16Amount
+  CompareTo(BFloat16Amount) : Int32 [IComparable<BFloat16Amount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(BFloat16Amount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : BFloat16 [IValueObject<BFloat16Amount, BFloat16>.Value]
+  attribute GeneratedValueObjectAttribute<BFloat16Amount, BFloat16>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>
+  implements IArithmetic<BFloat16Amount>
+  implements IComparable
+  implements IComparable<BFloat16Amount>
+  implements IComparisonOperators<BFloat16Amount, BFloat16Amount, Boolean>
+  implements IDivisionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>
+  implements IEqualityOperators<BFloat16Amount, BFloat16Amount, Boolean>
+  implements IEquatable<BFloat16Amount>
+  implements IFormattable
+  implements IMinMaxValue<BFloat16Amount>
+  implements IModulusOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>
+  implements IMultiplyOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>
+  implements IParsable<BFloat16Amount>
+  implements IPlainValueObject<BFloat16Amount, BFloat16>
+  implements ISpanFormattable
+  implements ISpanParsable<BFloat16Amount>
+  implements ISubtractionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>
+  implements IUnaryNegationOperators<BFloat16Amount, BFloat16Amount>
+  implements IUnaryPlusOperators<BFloat16Amount, BFloat16Amount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<BFloat16Amount>
+  implements IValue<BFloat16>
+  implements IValueObject<BFloat16Amount, BFloat16>
+  implements IValueObjectMaterializer<BFloat16Amount, BFloat16>
+  nested BFloat16AmountJsonConverter : JsonConverter<BFloat16Amount>, IStoredJsonConverterSource [IValue<BFloat16>.BFloat16AmountJsonConverter]
+  nested BFloat16AmountTypeConverter : TypeConverter [IValue<BFloat16>.BFloat16AmountTypeConverter]
+  new()
+  static From(BFloat16) : BFloat16Amount [IPlainValueObject<BFloat16Amount, BFloat16>.From]
+  static MaxValue : BFloat16Amount [IMinMaxValue<BFloat16Amount>.MaxValue]
+  static MinValue : BFloat16Amount [IMinMaxValue<BFloat16Amount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : BFloat16Amount [IUtf8SpanParsable<BFloat16Amount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : BFloat16Amount [ISpanParsable<BFloat16Amount>.Parse]
+  static Parse(String, IFormatProvider) : BFloat16Amount [IParsable<BFloat16Amount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out BFloat16Amount) : Boolean [IUtf8SpanParsable<BFloat16Amount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out BFloat16Amount) : Boolean [ISpanParsable<BFloat16Amount>.TryParse]
+  static TryParse(String, IFormatProvider, out BFloat16Amount) : Boolean [IParsable<BFloat16Amount>.TryParse]
+  static op_Addition(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IAdditionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_Addition]
+  static op_CheckedAddition(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IAdditionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_CheckedAddition]
+  static op_CheckedDivision(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IDivisionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_CheckedDivision]
+  static op_CheckedMultiply(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IMultiplyOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_CheckedMultiply]
+  static op_CheckedSubtraction(BFloat16Amount, BFloat16Amount) : BFloat16Amount [ISubtractionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(BFloat16Amount) : BFloat16Amount [IUnaryNegationOperators<BFloat16Amount, BFloat16Amount>.op_CheckedUnaryNegation]
+  static op_Division(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IDivisionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_Division]
+  static op_Equality(BFloat16Amount, BFloat16Amount) : Boolean
+  static op_GreaterThan(BFloat16Amount, BFloat16Amount) : Boolean [IComparisonOperators<BFloat16Amount, BFloat16Amount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(BFloat16Amount, BFloat16Amount) : Boolean [IComparisonOperators<BFloat16Amount, BFloat16Amount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(BFloat16Amount, BFloat16Amount) : Boolean
+  static op_LessThan(BFloat16Amount, BFloat16Amount) : Boolean [IComparisonOperators<BFloat16Amount, BFloat16Amount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(BFloat16Amount, BFloat16Amount) : Boolean [IComparisonOperators<BFloat16Amount, BFloat16Amount, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IModulusOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_Modulus]
+  static op_Multiply(BFloat16Amount, BFloat16Amount) : BFloat16Amount [IMultiplyOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_Multiply]
+  static op_Subtraction(BFloat16Amount, BFloat16Amount) : BFloat16Amount [ISubtractionOperators<BFloat16Amount, BFloat16Amount, BFloat16Amount>.op_Subtraction]
+  static op_UnaryNegation(BFloat16Amount) : BFloat16Amount [IUnaryNegationOperators<BFloat16Amount, BFloat16Amount>.op_UnaryNegation]
+  static op_UnaryPlus(BFloat16Amount) : BFloat16Amount [IUnaryPlusOperators<BFloat16Amount, BFloat16Amount>.op_UnaryPlus]
+  extension static BFloat16AmountExtensions.GetValue(BFloat16Amount) : BFloat16 [IValueObject<BFloat16Amount, BFloat16>.Value]
+  extension static BFloat16AmountExtensions.ValueOrNull(BFloat16Amount?) : BFloat16? [IValueObject<BFloat16Amount, BFloat16>.Value]
+BFloat16AmountClass
+  <Clone>$() : BFloat16AmountClass
+  CompareTo(BFloat16AmountClass) : Int32 [IComparable<BFloat16AmountClass>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(BFloat16AmountClass) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : BFloat16 [IValueObject<BFloat16AmountClass, BFloat16>.Value]
+  attribute GeneratedValueObjectAttribute<BFloat16AmountClass, BFloat16>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>
+  implements IArithmetic<BFloat16AmountClass>
+  implements IComparable
+  implements IComparable<BFloat16AmountClass>
+  implements IComparisonOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>
+  implements IDivisionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>
+  implements IEqualityOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>
+  implements IEquatable<BFloat16AmountClass>
+  implements IFormattable
+  implements IMinMaxValue<BFloat16AmountClass>
+  implements IModulusOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>
+  implements IMultiplyOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>
+  implements IParsable<BFloat16AmountClass>
+  implements IPlainValueObject<BFloat16AmountClass, BFloat16>
+  implements ISpanFormattable
+  implements ISpanParsable<BFloat16AmountClass>
+  implements ISubtractionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>
+  implements IUnaryNegationOperators<BFloat16AmountClass, BFloat16AmountClass>
+  implements IUnaryPlusOperators<BFloat16AmountClass, BFloat16AmountClass>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<BFloat16AmountClass>
+  implements IValue<BFloat16>
+  implements IValueObject<BFloat16AmountClass, BFloat16>
+  implements IValueObjectMaterializer<BFloat16AmountClass, BFloat16>
+  nested BFloat16AmountClassJsonConverter : JsonConverter<BFloat16AmountClass>, IStoredJsonConverterSource [IValue<BFloat16>.BFloat16AmountClassJsonConverter]
+  nested BFloat16AmountClassTypeConverter : TypeConverter [IValue<BFloat16>.BFloat16AmountClassTypeConverter]
+  static From(BFloat16) : BFloat16AmountClass [IPlainValueObject<BFloat16AmountClass, BFloat16>.From]
+  static MaxValue : BFloat16AmountClass [IMinMaxValue<BFloat16AmountClass>.MaxValue]
+  static MinValue : BFloat16AmountClass [IMinMaxValue<BFloat16AmountClass>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : BFloat16AmountClass [IUtf8SpanParsable<BFloat16AmountClass>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : BFloat16AmountClass [ISpanParsable<BFloat16AmountClass>.Parse]
+  static Parse(String, IFormatProvider) : BFloat16AmountClass [IParsable<BFloat16AmountClass>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out BFloat16AmountClass) : Boolean [IUtf8SpanParsable<BFloat16AmountClass>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out BFloat16AmountClass) : Boolean [ISpanParsable<BFloat16AmountClass>.TryParse]
+  static TryParse(String, IFormatProvider, out BFloat16AmountClass) : Boolean [IParsable<BFloat16AmountClass>.TryParse]
+  static op_Addition(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IAdditionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_Addition]
+  static op_CheckedAddition(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IAdditionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_CheckedAddition]
+  static op_CheckedDivision(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IDivisionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_CheckedDivision]
+  static op_CheckedMultiply(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IMultiplyOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_CheckedMultiply]
+  static op_CheckedSubtraction(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [ISubtractionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(BFloat16AmountClass) : BFloat16AmountClass [IUnaryNegationOperators<BFloat16AmountClass, BFloat16AmountClass>.op_CheckedUnaryNegation]
+  static op_Division(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IDivisionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_Division]
+  static op_Equality(BFloat16AmountClass, BFloat16AmountClass) : Boolean
+  static op_GreaterThan(BFloat16AmountClass, BFloat16AmountClass) : Boolean [IComparisonOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(BFloat16AmountClass, BFloat16AmountClass) : Boolean [IComparisonOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(BFloat16AmountClass, BFloat16AmountClass) : Boolean
+  static op_LessThan(BFloat16AmountClass, BFloat16AmountClass) : Boolean [IComparisonOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(BFloat16AmountClass, BFloat16AmountClass) : Boolean [IComparisonOperators<BFloat16AmountClass, BFloat16AmountClass, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IModulusOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_Modulus]
+  static op_Multiply(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [IMultiplyOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_Multiply]
+  static op_Subtraction(BFloat16AmountClass, BFloat16AmountClass) : BFloat16AmountClass [ISubtractionOperators<BFloat16AmountClass, BFloat16AmountClass, BFloat16AmountClass>.op_Subtraction]
+  static op_UnaryNegation(BFloat16AmountClass) : BFloat16AmountClass [IUnaryNegationOperators<BFloat16AmountClass, BFloat16AmountClass>.op_UnaryNegation]
+  static op_UnaryPlus(BFloat16AmountClass) : BFloat16AmountClass [IUnaryPlusOperators<BFloat16AmountClass, BFloat16AmountClass>.op_UnaryPlus]
+  extension static BFloat16AmountClassExtensions.GetValue(BFloat16AmountClass) : BFloat16 [IValueObject<BFloat16AmountClass, BFloat16>.Value]
+  extension static BFloat16AmountClassExtensions.ValueOrNull(BFloat16AmountClass) : BFloat16? [IValueObject<BFloat16AmountClass, BFloat16>.Value]
 CheckedPet
   Equals(CheckedPet) : Boolean
   Equals(Object) : Boolean
@@ -24,6 +164,385 @@ CheckedPet
   static op_Inequality(CheckedPet, CheckedPet) : Boolean
   extension static CheckedPetExtensions.GetValue(CheckedPet) : UnionPet [IValueObject<CheckedPet, UnionPet>.Value]
   extension static CheckedPetExtensions.ValueOrNull(CheckedPet?) : UnionPet? [IValueObject<CheckedPet, UnionPet>.Value]
+Decimal128Amount
+  CompareTo(Decimal128Amount) : Int32 [IComparable<Decimal128Amount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal128Amount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal128 [IValueObject<Decimal128Amount, Decimal128>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal128Amount, Decimal128>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>
+  implements IArithmetic<Decimal128Amount>
+  implements IComparable
+  implements IComparable<Decimal128Amount>
+  implements IComparisonOperators<Decimal128Amount, Decimal128Amount, Boolean>
+  implements IDivisionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>
+  implements IEqualityOperators<Decimal128Amount, Decimal128Amount, Boolean>
+  implements IEquatable<Decimal128Amount>
+  implements IFormattable
+  implements IMinMaxValue<Decimal128Amount>
+  implements IModulusOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>
+  implements IMultiplyOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>
+  implements IParsable<Decimal128Amount>
+  implements IPlainValueObject<Decimal128Amount, Decimal128>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal128Amount>
+  implements ISubtractionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>
+  implements IUnaryNegationOperators<Decimal128Amount, Decimal128Amount>
+  implements IUnaryPlusOperators<Decimal128Amount, Decimal128Amount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal128Amount>
+  implements IValue<Decimal128>
+  implements IValueObject<Decimal128Amount, Decimal128>
+  implements IValueObjectMaterializer<Decimal128Amount, Decimal128>
+  nested Decimal128AmountJsonConverter : JsonConverter<Decimal128Amount>, IStoredJsonConverterSource [IValue<Decimal128>.Decimal128AmountJsonConverter]
+  nested Decimal128AmountTypeConverter : TypeConverter [IValue<Decimal128>.Decimal128AmountTypeConverter]
+  new()
+  static From(Decimal128) : Decimal128Amount [IPlainValueObject<Decimal128Amount, Decimal128>.From]
+  static MaxValue : Decimal128Amount [IMinMaxValue<Decimal128Amount>.MaxValue]
+  static MinValue : Decimal128Amount [IMinMaxValue<Decimal128Amount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal128Amount [IUtf8SpanParsable<Decimal128Amount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal128Amount [ISpanParsable<Decimal128Amount>.Parse]
+  static Parse(String, IFormatProvider) : Decimal128Amount [IParsable<Decimal128Amount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal128Amount) : Boolean [IUtf8SpanParsable<Decimal128Amount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal128Amount) : Boolean [ISpanParsable<Decimal128Amount>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal128Amount) : Boolean [IParsable<Decimal128Amount>.TryParse]
+  static op_Addition(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IAdditionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_Addition]
+  static op_CheckedAddition(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IAdditionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_CheckedAddition]
+  static op_CheckedDivision(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IDivisionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_CheckedDivision]
+  static op_CheckedMultiply(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IMultiplyOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_CheckedMultiply]
+  static op_CheckedSubtraction(Decimal128Amount, Decimal128Amount) : Decimal128Amount [ISubtractionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(Decimal128Amount) : Decimal128Amount [IUnaryNegationOperators<Decimal128Amount, Decimal128Amount>.op_CheckedUnaryNegation]
+  static op_Division(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IDivisionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_Division]
+  static op_Equality(Decimal128Amount, Decimal128Amount) : Boolean
+  static op_GreaterThan(Decimal128Amount, Decimal128Amount) : Boolean [IComparisonOperators<Decimal128Amount, Decimal128Amount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal128Amount, Decimal128Amount) : Boolean [IComparisonOperators<Decimal128Amount, Decimal128Amount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal128Amount, Decimal128Amount) : Boolean
+  static op_LessThan(Decimal128Amount, Decimal128Amount) : Boolean [IComparisonOperators<Decimal128Amount, Decimal128Amount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal128Amount, Decimal128Amount) : Boolean [IComparisonOperators<Decimal128Amount, Decimal128Amount, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IModulusOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_Modulus]
+  static op_Multiply(Decimal128Amount, Decimal128Amount) : Decimal128Amount [IMultiplyOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_Multiply]
+  static op_Subtraction(Decimal128Amount, Decimal128Amount) : Decimal128Amount [ISubtractionOperators<Decimal128Amount, Decimal128Amount, Decimal128Amount>.op_Subtraction]
+  static op_UnaryNegation(Decimal128Amount) : Decimal128Amount [IUnaryNegationOperators<Decimal128Amount, Decimal128Amount>.op_UnaryNegation]
+  static op_UnaryPlus(Decimal128Amount) : Decimal128Amount [IUnaryPlusOperators<Decimal128Amount, Decimal128Amount>.op_UnaryPlus]
+  extension static Decimal128AmountExtensions.GetValue(Decimal128Amount) : Decimal128 [IValueObject<Decimal128Amount, Decimal128>.Value]
+  extension static Decimal128AmountExtensions.ValueOrNull(Decimal128Amount?) : Decimal128? [IValueObject<Decimal128Amount, Decimal128>.Value]
+Decimal128Price
+  CompareTo(Decimal128Price) : Int32 [IComparable<Decimal128Price>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal128Price) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal128 [IValueObject<Decimal128Price, Decimal128>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal128Price, Decimal128>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<Decimal128Price>
+  implements IComparisonOperators<Decimal128Price, Decimal128Price, Boolean>
+  implements IEqualityOperators<Decimal128Price, Decimal128Price, Boolean>
+  implements IEquatable<Decimal128Price>
+  implements IFormattable
+  implements IMinMaxValue<Decimal128Price>
+  implements IParsable<Decimal128Price>
+  implements IPlainValueObject<Decimal128Price, Decimal128>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal128Price>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal128Price>
+  implements IValue<Decimal128>
+  implements IValueObject<Decimal128Price, Decimal128>
+  implements IValueObjectMaterializer<Decimal128Price, Decimal128>
+  nested Decimal128PriceJsonConverter : JsonConverter<Decimal128Price>, IStoredJsonConverterSource [IValue<Decimal128>.Decimal128PriceJsonConverter]
+  nested Decimal128PriceTypeConverter : TypeConverter [IValue<Decimal128>.Decimal128PriceTypeConverter]
+  new()
+  static From(Decimal128) : Decimal128Price [IPlainValueObject<Decimal128Price, Decimal128>.From]
+  static MaxValue : Decimal128Price [IMinMaxValue<Decimal128Price>.MaxValue]
+  static MinValue : Decimal128Price [IMinMaxValue<Decimal128Price>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal128Price [IUtf8SpanParsable<Decimal128Price>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal128Price [ISpanParsable<Decimal128Price>.Parse]
+  static Parse(String, IFormatProvider) : Decimal128Price [IParsable<Decimal128Price>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal128Price) : Boolean [IUtf8SpanParsable<Decimal128Price>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal128Price) : Boolean [ISpanParsable<Decimal128Price>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal128Price) : Boolean [IParsable<Decimal128Price>.TryParse]
+  static op_Equality(Decimal128Price, Decimal128Price) : Boolean
+  static op_GreaterThan(Decimal128Price, Decimal128Price) : Boolean [IComparisonOperators<Decimal128Price, Decimal128Price, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal128Price, Decimal128Price) : Boolean [IComparisonOperators<Decimal128Price, Decimal128Price, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal128Price, Decimal128Price) : Boolean
+  static op_LessThan(Decimal128Price, Decimal128Price) : Boolean [IComparisonOperators<Decimal128Price, Decimal128Price, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal128Price, Decimal128Price) : Boolean [IComparisonOperators<Decimal128Price, Decimal128Price, Boolean>.op_LessThanOrEqual]
+  extension static Decimal128PriceExtensions.GetValue(Decimal128Price) : Decimal128 [IValueObject<Decimal128Price, Decimal128>.Value]
+  extension static Decimal128PriceExtensions.ValueOrNull(Decimal128Price?) : Decimal128? [IValueObject<Decimal128Price, Decimal128>.Value]
+Decimal128Quote
+  CompareTo(Decimal128Quote) : Int32 [IComparable<Decimal128Quote>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal128Quote) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<Decimal128Quote, String> [IValidatedValue<Decimal128Quote, Decimal128, String>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal128 [IValueObject<Decimal128Quote, Decimal128>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal128Quote, Decimal128>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<Decimal128Quote>
+  implements IComparisonOperators<Decimal128Quote, Decimal128Quote, Boolean>
+  implements IEqualityOperators<Decimal128Quote, Decimal128Quote, Boolean>
+  implements IEquatable<Decimal128Quote>
+  implements IFormattable
+  implements IParsable<Decimal128Quote>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal128Quote>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal128Quote>
+  implements IValidatedValue<Decimal128Quote, Decimal128, String>
+  implements IValueObject<Decimal128Quote, Decimal128>
+  implements IValueObjectMaterializer<Decimal128Quote, Decimal128>
+  nested Decimal128QuoteJsonConverter : JsonConverter<Decimal128Quote>, IStoredJsonConverterSource [IValidatedValue<Decimal128Quote, Decimal128, String>.Decimal128QuoteJsonConverter]
+  nested Decimal128QuoteTypeConverter : TypeConverter [IValidatedValue<Decimal128Quote, Decimal128, String>.Decimal128QuoteTypeConverter]
+  new()
+  static Create(Decimal128) : Result<Decimal128Quote, String>
+  static FromKnownGood(Decimal128, String) : Decimal128Quote [IValidatedValue<Decimal128Quote, Decimal128, String>.FromKnownGood]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal128Quote [IUtf8SpanParsable<Decimal128Quote>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal128Quote [ISpanParsable<Decimal128Quote>.Parse]
+  static Parse(String, IFormatProvider) : Decimal128Quote [IParsable<Decimal128Quote>.Parse]
+  static TryFrom(Decimal128) : Option<Decimal128Quote> [IValidatedValue<Decimal128Quote, Decimal128, String>.TryFrom]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal128Quote) : Boolean [IUtf8SpanParsable<Decimal128Quote>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal128Quote) : Boolean [ISpanParsable<Decimal128Quote>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal128Quote) : Boolean [IParsable<Decimal128Quote>.TryParse]
+  static op_Equality(Decimal128Quote, Decimal128Quote) : Boolean
+  static op_GreaterThan(Decimal128Quote, Decimal128Quote) : Boolean [IComparisonOperators<Decimal128Quote, Decimal128Quote, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal128Quote, Decimal128Quote) : Boolean [IComparisonOperators<Decimal128Quote, Decimal128Quote, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal128Quote, Decimal128Quote) : Boolean
+  static op_LessThan(Decimal128Quote, Decimal128Quote) : Boolean [IComparisonOperators<Decimal128Quote, Decimal128Quote, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal128Quote, Decimal128Quote) : Boolean [IComparisonOperators<Decimal128Quote, Decimal128Quote, Boolean>.op_LessThanOrEqual]
+  extension static Decimal128QuoteExtensions.GetValue(Decimal128Quote) : Decimal128 [IValueObject<Decimal128Quote, Decimal128>.Value]
+  extension static Decimal128QuoteExtensions.ValueOrNull(Decimal128Quote?) : Decimal128? [IValueObject<Decimal128Quote, Decimal128>.Value]
+Decimal32Amount
+  CompareTo(Decimal32Amount) : Int32 [IComparable<Decimal32Amount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal32Amount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal32 [IValueObject<Decimal32Amount, Decimal32>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal32Amount, Decimal32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>
+  implements IArithmetic<Decimal32Amount>
+  implements IComparable
+  implements IComparable<Decimal32Amount>
+  implements IComparisonOperators<Decimal32Amount, Decimal32Amount, Boolean>
+  implements IDivisionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>
+  implements IEqualityOperators<Decimal32Amount, Decimal32Amount, Boolean>
+  implements IEquatable<Decimal32Amount>
+  implements IFormattable
+  implements IMinMaxValue<Decimal32Amount>
+  implements IModulusOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>
+  implements IMultiplyOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>
+  implements IParsable<Decimal32Amount>
+  implements IPlainValueObject<Decimal32Amount, Decimal32>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal32Amount>
+  implements ISubtractionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>
+  implements IUnaryNegationOperators<Decimal32Amount, Decimal32Amount>
+  implements IUnaryPlusOperators<Decimal32Amount, Decimal32Amount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal32Amount>
+  implements IValue<Decimal32>
+  implements IValueObject<Decimal32Amount, Decimal32>
+  implements IValueObjectMaterializer<Decimal32Amount, Decimal32>
+  nested Decimal32AmountJsonConverter : JsonConverter<Decimal32Amount>, IStoredJsonConverterSource [IValue<Decimal32>.Decimal32AmountJsonConverter]
+  nested Decimal32AmountTypeConverter : TypeConverter [IValue<Decimal32>.Decimal32AmountTypeConverter]
+  new()
+  static From(Decimal32) : Decimal32Amount [IPlainValueObject<Decimal32Amount, Decimal32>.From]
+  static MaxValue : Decimal32Amount [IMinMaxValue<Decimal32Amount>.MaxValue]
+  static MinValue : Decimal32Amount [IMinMaxValue<Decimal32Amount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal32Amount [IUtf8SpanParsable<Decimal32Amount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal32Amount [ISpanParsable<Decimal32Amount>.Parse]
+  static Parse(String, IFormatProvider) : Decimal32Amount [IParsable<Decimal32Amount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal32Amount) : Boolean [IUtf8SpanParsable<Decimal32Amount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal32Amount) : Boolean [ISpanParsable<Decimal32Amount>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal32Amount) : Boolean [IParsable<Decimal32Amount>.TryParse]
+  static op_Addition(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IAdditionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_Addition]
+  static op_CheckedAddition(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IAdditionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_CheckedAddition]
+  static op_CheckedDivision(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IDivisionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_CheckedDivision]
+  static op_CheckedMultiply(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IMultiplyOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_CheckedMultiply]
+  static op_CheckedSubtraction(Decimal32Amount, Decimal32Amount) : Decimal32Amount [ISubtractionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(Decimal32Amount) : Decimal32Amount [IUnaryNegationOperators<Decimal32Amount, Decimal32Amount>.op_CheckedUnaryNegation]
+  static op_Division(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IDivisionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_Division]
+  static op_Equality(Decimal32Amount, Decimal32Amount) : Boolean
+  static op_GreaterThan(Decimal32Amount, Decimal32Amount) : Boolean [IComparisonOperators<Decimal32Amount, Decimal32Amount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal32Amount, Decimal32Amount) : Boolean [IComparisonOperators<Decimal32Amount, Decimal32Amount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal32Amount, Decimal32Amount) : Boolean
+  static op_LessThan(Decimal32Amount, Decimal32Amount) : Boolean [IComparisonOperators<Decimal32Amount, Decimal32Amount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal32Amount, Decimal32Amount) : Boolean [IComparisonOperators<Decimal32Amount, Decimal32Amount, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IModulusOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_Modulus]
+  static op_Multiply(Decimal32Amount, Decimal32Amount) : Decimal32Amount [IMultiplyOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_Multiply]
+  static op_Subtraction(Decimal32Amount, Decimal32Amount) : Decimal32Amount [ISubtractionOperators<Decimal32Amount, Decimal32Amount, Decimal32Amount>.op_Subtraction]
+  static op_UnaryNegation(Decimal32Amount) : Decimal32Amount [IUnaryNegationOperators<Decimal32Amount, Decimal32Amount>.op_UnaryNegation]
+  static op_UnaryPlus(Decimal32Amount) : Decimal32Amount [IUnaryPlusOperators<Decimal32Amount, Decimal32Amount>.op_UnaryPlus]
+  extension static Decimal32AmountExtensions.GetValue(Decimal32Amount) : Decimal32 [IValueObject<Decimal32Amount, Decimal32>.Value]
+  extension static Decimal32AmountExtensions.ValueOrNull(Decimal32Amount?) : Decimal32? [IValueObject<Decimal32Amount, Decimal32>.Value]
+Decimal64Amount
+  CompareTo(Decimal64Amount) : Int32 [IComparable<Decimal64Amount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal64Amount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal64 [IValueObject<Decimal64Amount, Decimal64>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal64Amount, Decimal64>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>
+  implements IArithmetic<Decimal64Amount>
+  implements IComparable
+  implements IComparable<Decimal64Amount>
+  implements IComparisonOperators<Decimal64Amount, Decimal64Amount, Boolean>
+  implements IDivisionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>
+  implements IEqualityOperators<Decimal64Amount, Decimal64Amount, Boolean>
+  implements IEquatable<Decimal64Amount>
+  implements IFormattable
+  implements IMinMaxValue<Decimal64Amount>
+  implements IModulusOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>
+  implements IMultiplyOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>
+  implements IParsable<Decimal64Amount>
+  implements IPlainValueObject<Decimal64Amount, Decimal64>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal64Amount>
+  implements ISubtractionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>
+  implements IUnaryNegationOperators<Decimal64Amount, Decimal64Amount>
+  implements IUnaryPlusOperators<Decimal64Amount, Decimal64Amount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal64Amount>
+  implements IValue<Decimal64>
+  implements IValueObject<Decimal64Amount, Decimal64>
+  implements IValueObjectMaterializer<Decimal64Amount, Decimal64>
+  nested Decimal64AmountJsonConverter : JsonConverter<Decimal64Amount>, IStoredJsonConverterSource [IValue<Decimal64>.Decimal64AmountJsonConverter]
+  nested Decimal64AmountTypeConverter : TypeConverter [IValue<Decimal64>.Decimal64AmountTypeConverter]
+  new()
+  static From(Decimal64) : Decimal64Amount [IPlainValueObject<Decimal64Amount, Decimal64>.From]
+  static MaxValue : Decimal64Amount [IMinMaxValue<Decimal64Amount>.MaxValue]
+  static MinValue : Decimal64Amount [IMinMaxValue<Decimal64Amount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal64Amount [IUtf8SpanParsable<Decimal64Amount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal64Amount [ISpanParsable<Decimal64Amount>.Parse]
+  static Parse(String, IFormatProvider) : Decimal64Amount [IParsable<Decimal64Amount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal64Amount) : Boolean [IUtf8SpanParsable<Decimal64Amount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal64Amount) : Boolean [ISpanParsable<Decimal64Amount>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal64Amount) : Boolean [IParsable<Decimal64Amount>.TryParse]
+  static op_Addition(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IAdditionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_Addition]
+  static op_CheckedAddition(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IAdditionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_CheckedAddition]
+  static op_CheckedDivision(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IDivisionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_CheckedDivision]
+  static op_CheckedMultiply(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IMultiplyOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_CheckedMultiply]
+  static op_CheckedSubtraction(Decimal64Amount, Decimal64Amount) : Decimal64Amount [ISubtractionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(Decimal64Amount) : Decimal64Amount [IUnaryNegationOperators<Decimal64Amount, Decimal64Amount>.op_CheckedUnaryNegation]
+  static op_Division(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IDivisionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_Division]
+  static op_Equality(Decimal64Amount, Decimal64Amount) : Boolean
+  static op_GreaterThan(Decimal64Amount, Decimal64Amount) : Boolean [IComparisonOperators<Decimal64Amount, Decimal64Amount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal64Amount, Decimal64Amount) : Boolean [IComparisonOperators<Decimal64Amount, Decimal64Amount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal64Amount, Decimal64Amount) : Boolean
+  static op_LessThan(Decimal64Amount, Decimal64Amount) : Boolean [IComparisonOperators<Decimal64Amount, Decimal64Amount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal64Amount, Decimal64Amount) : Boolean [IComparisonOperators<Decimal64Amount, Decimal64Amount, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IModulusOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_Modulus]
+  static op_Multiply(Decimal64Amount, Decimal64Amount) : Decimal64Amount [IMultiplyOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_Multiply]
+  static op_Subtraction(Decimal64Amount, Decimal64Amount) : Decimal64Amount [ISubtractionOperators<Decimal64Amount, Decimal64Amount, Decimal64Amount>.op_Subtraction]
+  static op_UnaryNegation(Decimal64Amount) : Decimal64Amount [IUnaryNegationOperators<Decimal64Amount, Decimal64Amount>.op_UnaryNegation]
+  static op_UnaryPlus(Decimal64Amount) : Decimal64Amount [IUnaryPlusOperators<Decimal64Amount, Decimal64Amount>.op_UnaryPlus]
+  extension static Decimal64AmountExtensions.GetValue(Decimal64Amount) : Decimal64 [IValueObject<Decimal64Amount, Decimal64>.Value]
+  extension static Decimal64AmountExtensions.ValueOrNull(Decimal64Amount?) : Decimal64? [IValueObject<Decimal64Amount, Decimal64>.Value]
+Decimal64AmountClass
+  <Clone>$() : Decimal64AmountClass
+  CompareTo(Decimal64AmountClass) : Int32 [IComparable<Decimal64AmountClass>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(Decimal64AmountClass) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal64 [IValueObject<Decimal64AmountClass, Decimal64>.Value]
+  attribute GeneratedValueObjectAttribute<Decimal64AmountClass, Decimal64>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>
+  implements IArithmetic<Decimal64AmountClass>
+  implements IComparable
+  implements IComparable<Decimal64AmountClass>
+  implements IComparisonOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>
+  implements IDivisionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>
+  implements IEqualityOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>
+  implements IEquatable<Decimal64AmountClass>
+  implements IFormattable
+  implements IMinMaxValue<Decimal64AmountClass>
+  implements IModulusOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>
+  implements IMultiplyOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>
+  implements IParsable<Decimal64AmountClass>
+  implements IPlainValueObject<Decimal64AmountClass, Decimal64>
+  implements ISpanFormattable
+  implements ISpanParsable<Decimal64AmountClass>
+  implements ISubtractionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>
+  implements IUnaryNegationOperators<Decimal64AmountClass, Decimal64AmountClass>
+  implements IUnaryPlusOperators<Decimal64AmountClass, Decimal64AmountClass>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<Decimal64AmountClass>
+  implements IValue<Decimal64>
+  implements IValueObject<Decimal64AmountClass, Decimal64>
+  implements IValueObjectMaterializer<Decimal64AmountClass, Decimal64>
+  nested Decimal64AmountClassJsonConverter : JsonConverter<Decimal64AmountClass>, IStoredJsonConverterSource [IValue<Decimal64>.Decimal64AmountClassJsonConverter]
+  nested Decimal64AmountClassTypeConverter : TypeConverter [IValue<Decimal64>.Decimal64AmountClassTypeConverter]
+  static From(Decimal64) : Decimal64AmountClass [IPlainValueObject<Decimal64AmountClass, Decimal64>.From]
+  static MaxValue : Decimal64AmountClass [IMinMaxValue<Decimal64AmountClass>.MaxValue]
+  static MinValue : Decimal64AmountClass [IMinMaxValue<Decimal64AmountClass>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : Decimal64AmountClass [IUtf8SpanParsable<Decimal64AmountClass>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Decimal64AmountClass [ISpanParsable<Decimal64AmountClass>.Parse]
+  static Parse(String, IFormatProvider) : Decimal64AmountClass [IParsable<Decimal64AmountClass>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out Decimal64AmountClass) : Boolean [IUtf8SpanParsable<Decimal64AmountClass>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Decimal64AmountClass) : Boolean [ISpanParsable<Decimal64AmountClass>.TryParse]
+  static TryParse(String, IFormatProvider, out Decimal64AmountClass) : Boolean [IParsable<Decimal64AmountClass>.TryParse]
+  static op_Addition(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IAdditionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_Addition]
+  static op_CheckedAddition(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IAdditionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_CheckedAddition]
+  static op_CheckedDivision(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IDivisionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_CheckedDivision]
+  static op_CheckedMultiply(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IMultiplyOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_CheckedMultiply]
+  static op_CheckedSubtraction(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [ISubtractionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_CheckedSubtraction]
+  static op_CheckedUnaryNegation(Decimal64AmountClass) : Decimal64AmountClass [IUnaryNegationOperators<Decimal64AmountClass, Decimal64AmountClass>.op_CheckedUnaryNegation]
+  static op_Division(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IDivisionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_Division]
+  static op_Equality(Decimal64AmountClass, Decimal64AmountClass) : Boolean
+  static op_GreaterThan(Decimal64AmountClass, Decimal64AmountClass) : Boolean [IComparisonOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Decimal64AmountClass, Decimal64AmountClass) : Boolean [IComparisonOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Decimal64AmountClass, Decimal64AmountClass) : Boolean
+  static op_LessThan(Decimal64AmountClass, Decimal64AmountClass) : Boolean [IComparisonOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Decimal64AmountClass, Decimal64AmountClass) : Boolean [IComparisonOperators<Decimal64AmountClass, Decimal64AmountClass, Boolean>.op_LessThanOrEqual]
+  static op_Modulus(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IModulusOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_Modulus]
+  static op_Multiply(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [IMultiplyOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_Multiply]
+  static op_Subtraction(Decimal64AmountClass, Decimal64AmountClass) : Decimal64AmountClass [ISubtractionOperators<Decimal64AmountClass, Decimal64AmountClass, Decimal64AmountClass>.op_Subtraction]
+  static op_UnaryNegation(Decimal64AmountClass) : Decimal64AmountClass [IUnaryNegationOperators<Decimal64AmountClass, Decimal64AmountClass>.op_UnaryNegation]
+  static op_UnaryPlus(Decimal64AmountClass) : Decimal64AmountClass [IUnaryPlusOperators<Decimal64AmountClass, Decimal64AmountClass>.op_UnaryPlus]
+  extension static Decimal64AmountClassExtensions.GetValue(Decimal64AmountClass) : Decimal64 [IValueObject<Decimal64AmountClass, Decimal64>.Value]
+  extension static Decimal64AmountClassExtensions.ValueOrNull(Decimal64AmountClass) : Decimal64? [IValueObject<Decimal64AmountClass, Decimal64>.Value]
 KeyOrderId
   CompareTo(KeyOrderId) : Int32 [IComparable<KeyOrderId>.CompareTo]
   CompareTo(Object) : Int32 [IComparable.CompareTo]

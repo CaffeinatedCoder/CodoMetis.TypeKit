@@ -1,0 +1,13 @@
+<Project>
+    <!-- Self-contained spike: nothing above this folder is inherited. -->
+    <PropertyGroup>
+        <LangVersion>14</LangVersion>
+        <Nullable>enable</Nullable>
+        <ImplicitUsings>enable</ImplicitUsings>
+        <TreatWarningsAsErrors>false</TreatWarningsAsErrors>
+    </PropertyGroup>
+    <!-- -p:PublicConverter=false keeps the converter internal, as it is in the package today. -->
+    <PropertyGroup Condition="'$(PublicConverter)' != 'false'">
+        <DefineConstants>$(DefineConstants);PUBLIC_CONVERTER</DefineConstants>
+    </PropertyGroup>
+</Project>

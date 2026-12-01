@@ -1,0 +1,17 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <!-- Both targets: net10.0 restores the candidate's net10.0 asset (the registry), net11.0 its net11.0 asset (the open converter). -->
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <!-- -p:Aot=true publishes with Native AOT, with the reflection resolver kept on so it can be measured too. -->
+  <PropertyGroup Condition="'$(Aot)' == 'true'">
+    <PublishAot>true</PublishAot>
+    <JsonSerializerIsReflectionEnabledByDefault>true</JsonSerializerIsReflectionEnabledByDefault>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Candidate/Candidate.csproj" />
+    <ProjectReference Include="../Old/Old.csproj" />
+  </ItemGroup>
+</Project>

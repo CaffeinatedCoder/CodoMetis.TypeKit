@@ -42,6 +42,14 @@ public sealed class MixedValueComparisonAnalyzerTests
         return test;
     }
 
+    /// <summary>A test against .NET 11's reference assemblies, which declare <c>FullJoin</c> and the joins that return tuples.</summary>
+    private static AnalyzerTest<MixedValueComparisonAnalyzer> Test11(string code, params DiagnosticResult[] expected)
+    {
+        var test = Test(code, expected);
+        test.ReferenceAssemblies = Net11.ReferenceAssemblies;
+        return test;
+    }
+
     /// <summary>The values of two value objects compared.</summary>
     private static DiagnosticResult Cmtk0008(int location, string left, string right) =>
         new DiagnosticResult("CMTK0008", DiagnosticSeverity.Warning).WithLocation(location).WithArguments($"the value of a '{left}'", $"the value of a '{right}'");
@@ -240,6 +248,48 @@ public sealed class MixedValueComparisonAnalyzerTests
                     var named = list.Join(people, resultSelector: (o, c) => o, innerKeySelector: {|#6:c => c.Id.Value, outerKeySelector: o => o.Id.Value|});
                     var compared = list.Join(people, {|#7:o => o.Tag!.Value, c => c.Heading!.Value|}, (o, c) => o, StringComparer.Ordinal);
                     var companions = list.Join(people, {|#8:(OrderRow o) => o.Previous.GetValue(), (CustomerRow c) => c.Referrer.ValueOrNull()|}, (o, c) => o);
+                }
+            }
+            """,
+            Cmtk0008(0, "OrderId", "CustomerId"),
+            Cmtk0008(1, "OrderId", "CustomerId"),
+            Cmtk0008(2, "OrderId", "CustomerId"),
+            Cmtk0008(3, "OrderId", "CustomerId"),
+            Cmtk0008(4, "OrderId", "CustomerId"),
+            Cmtk0008(5, "OrderId", "CustomerId"),
+            Cmtk0008(6, "OrderId", "CustomerId"),
+            Cmtk0008(7, "Label", "Title"),
+            Cmtk0008(8, "OrderId", "CustomerId"),
+            Cmtk0008(9, "OrderId", "CustomerId"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// .NET 11's <c>FullJoin</c> compares its two keys as the other joins do, on <c>Enumerable</c>, <c>Queryable</c> and
+    /// <c>AsyncEnumerable</c>, with a result selector or returning tuples, and so do the tuple forms of <c>LeftJoin</c>
+    /// and <c>RightJoin</c>. <c>FullJoin</c> was silent (#273).
+    /// </summary>
+    [Fact]
+    public Task A_FullJoin_on_the_values_of_two_value_objects_reports_on_every_host() =>
+        Test11(
+            Rows +
+            """
+            public static class C
+            {
+                public static void Run(IQueryable<OrderRow> orders, IQueryable<CustomerRow> customers, List<OrderRow> list, List<CustomerRow> people,
+                                       IAsyncEnumerable<OrderRow> stream, IAsyncEnumerable<CustomerRow> others)
+                {
+                    var listed = list.FullJoin(people, {|#0:o => o.Id.Value, c => c.Id.Value|}, (o, c) => o);
+                    var listedTuples = list.FullJoin(people, {|#1:o => o.Id.Value, c => c.Id.Value|});
+                    var queried = orders.FullJoin(customers, {|#2:o => o.Id.Value, c => c.Id.Value|}, (o, c) => o);
+                    var queriedTuples = orders.FullJoin(customers, {|#3:o => o.Id.Value, c => c.Id.Value|});
+                    var streamed = stream.FullJoin(others, {|#4:o => o.Id.Value, c => c.Id.Value|}, (o, c) => o);
+                    var streamedTuples = stream.FullJoin(others, {|#5:o => o.Id.Value, c => c.Id.Value|});
+                    var staticForm = Enumerable.FullJoin(list, people, {|#6:o => o.Id.Value, c => c.Id.Value|}, (o, c) => o);
+                    var compared = list.FullJoin(people, {|#7:o => o.Tag!.Value, c => c.Heading!.Value|}, (o, c) => o, StringComparer.Ordinal);
+                    var leftTuples = list.LeftJoin(people, {|#8:o => o.Id.Value, c => c.Id.Value|});
+                    var rightTuples = orders.RightJoin(customers, {|#9:o => o.Id.Value, c => c.Id.Value|});
+                    var sameType = list.FullJoin(people, o => o.CustomerId.Value, c => c.Id.Value, (o, c) => o);
+                    var typed = list.FullJoin(people, o => o.CustomerId, c => c.Id, (o, c) => o);
                 }
             }
             """,

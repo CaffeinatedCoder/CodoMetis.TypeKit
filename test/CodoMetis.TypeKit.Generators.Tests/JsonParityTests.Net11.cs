@@ -70,9 +70,9 @@ public sealed partial class JsonParityTests
     public void Every_family_every_System_Text_Json_11_setting_and_both_resolvers_are_a_cell() => Net11Cells.Length.ShouldBe(17 * 5 * 2);
 
     /// <summary>
-    /// Every cell, swept at once and judged against <c>test/oracles/candidates.json</c>: a class value object over its
-    /// wrapped type's default is written where the wrapped type is left out (#324), since the serializer compares the
-    /// property with <c>default</c>, which for a class is null, before it asks any converter.
+    /// Every cell, swept at once and judged against <c>test/oracles/candidates.json</c>. The options carry
+    /// <see cref="ValueObjectJsonModifiers.WhenWritingDefault"/>, without which a class value object over its wrapped
+    /// type's default is written where the wrapped type is left out (#324, <see cref="ValueObjectJsonModifierTests"/>).
     /// </summary>
     [Fact]
     public void Under_System_Text_Json_11_s_settings_a_value_object_writes_and_reads_what_its_wrapped_value_does()
@@ -162,12 +162,13 @@ public sealed partial class JsonParityTests
     {
         var options = new JsonSerializerOptions
         {
-            TypeInfoResolver = resolver switch
+            // With the modifier an ignore-default condition compares a value object's wrapped value (#324); it does nothing else.
+            TypeInfoResolver = (resolver switch
             {
                 "reflection" => new DefaultJsonTypeInfoResolver(),
-                "source-generated context" => Net11ParityJson.Default,
+                "source-generated context" => (IJsonTypeInfoResolver)Net11ParityJson.Default,
                 _ => throw new ArgumentOutOfRangeException(nameof(resolver), resolver, null),
-            },
+            }).WithAddedModifier(ValueObjectJsonModifiers.WhenWritingDefault),
         };
 
         if (setting == "type classifiers in the options")
