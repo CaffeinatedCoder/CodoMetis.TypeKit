@@ -2191,6 +2191,47 @@
     ]
   },
   {
+    "id": "C32-testing-should-be-case",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "claim": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError",
+      "OptionAssertions.ShouldBeSome"
+    ],
+    "heldBy": [
+      "UnionAssertionTests",
+      "UnionFaultTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-names-no-content",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "A failure names the case it expected and the case it found, never their content",
+    "claim": "A failure names the case it expected and the case it found, never their content",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-net11-only",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "The package's `net10.0` asset has no unions to check.",
+    "claim": "The package's `net10.0` asset has no unions to check.",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
     "id": "C32-union-over-value-objects-is-written-as-what-they-wrap",
     "source": "docs/json.md#the-wrapped-types-json",
     "quote": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",

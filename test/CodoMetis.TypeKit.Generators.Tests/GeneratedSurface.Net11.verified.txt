@@ -278,6 +278,49 @@ ShapeId
   static op_Inequality(ShapeId, ShapeId) : Boolean
   extension static ShapeIdExtensions.GetValue(ShapeId) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
   extension static ShapeIdExtensions.ValueOrNull(ShapeId?) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
+Slug
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(Slug) : Int32 [IComparable<Slug>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(Slug) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<Slug, SlugFault> [IValidatedValue<Slug, String, SlugFault>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : String [IValueObject<Slug, String>.Value]
+  attribute GeneratedValueObjectAttribute<Slug, String>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<Slug>
+  implements IComparisonOperators<Slug, Slug, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<Slug, Slug, Boolean>
+  implements IEquatable<Slug>
+  implements IFormattable
+  implements IParsable<Slug>
+  implements ISpanParsable<Slug>
+  implements IValidatedValue<Slug, String, SlugFault>
+  implements IValueObject<Slug, String>
+  implements IValueObjectMaterializer<Slug, String>
+  nested SlugJsonConverter : JsonConverter<Slug>, IStoredJsonConverterSource [IValidatedValue<Slug, String, SlugFault>.SlugJsonConverter]
+  nested SlugTypeConverter : TypeConverter [IValidatedValue<Slug, String, SlugFault>.SlugTypeConverter]
+  new()
+  static Create(String) : Result<Slug, SlugFault>
+  static FromKnownGood(String, String) : Slug [IValidatedValue<Slug, String, SlugFault>.FromKnownGood]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Slug [ISpanParsable<Slug>.Parse]
+  static Parse(String, IFormatProvider) : Slug [IParsable<Slug>.Parse]
+  static TryFrom(String) : Option<Slug> [IValidatedValue<Slug, String, SlugFault>.TryFrom]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Slug) : Boolean [ISpanParsable<Slug>.TryParse]
+  static TryParse(String, IFormatProvider, out Slug) : Boolean [IParsable<Slug>.TryParse]
+  static op_Equality(Slug, Slug) : Boolean
+  static op_GreaterThan(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Slug, Slug) : Boolean
+  static op_LessThan(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_LessThanOrEqual]
+  extension static SlugExtensions.GetValue(Slug) : String [IValueObject<Slug, String>.Value]
+  extension static SlugExtensions.ValueOrNull(Slug?) : String [IValueObject<Slug, String>.Value]
 UnionSuit
   Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<UnionSuit>.Match]
   Name : String [IClosedSet<UnionSuit>.Name]
