@@ -388,9 +388,10 @@ var meant = from o in orders join c in customers on o.CustomerId equals c.Id sel
 orders.Join(customers, o => o.Id.Value, c => c.Id.Value, (o, c) => o);                     // CMTK0008
 ```
 
-Query syntax is reported, with or without `into`. So are `Join`, `GroupJoin`, `LeftJoin` and
-`RightJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each
-return such a value. A composite key, `new { ... }` or a tuple, isn't looked into.
+Query syntax is reported, with or without `into`. So are `Join`, `GroupJoin`, `LeftJoin`,
+`RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their
+two key selectors each return such a value. That includes the joins that return tuples. A composite
+key, `new { ... }` or a tuple, isn't looked into.
 
 **`Equals(object)`.** Two value objects of different types, compared without unwrapping, compile
 through `Equals(object)` and are never equal. That is the same bug:

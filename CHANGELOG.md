@@ -10,6 +10,12 @@ A version's heading reads `## <version> — Unreleased` until the release is pre
 the release date. The release workflow refuses a tag whose section still says `Unreleased`, and the
 section is the GitHub release's notes.
 
+## 2.4.0-preview.3 — Unreleased
+
+### Changed
+
+- Analyzers: CMTK0008 now also warns at .NET 11's `FullJoin` whose key selectors unwrap two different value objects, `orders.FullJoin(customers, o => o.Id.Value, c => c.Id.Value, …)`, as at the other joins. In a build that treats warnings as errors, that can report code that built before ([CMTK0008](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008), [#273](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/273)).
+
 ## 2.4.0-preview.2 — 2026-11-30
 
 ### Fixed

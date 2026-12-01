@@ -1998,6 +1998,20 @@
     ]
   },
   {
+    "id": "C33-full-join-key-selectors",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008",
+    "quote": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "claim": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "oracle": "exception",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "MixedValueComparisonAnalyzerTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",

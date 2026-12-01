@@ -11,7 +11,7 @@ namespace CodoMetis.TypeKit.Analyzers.Tests;
 /// </summary>
 /// <remarks>
 /// .NET 10's reference assemblies have no <c>FullJoin</c> and no join that returns tuples, so the tests of those
-/// compile against .NET 11's (<see cref="Net110"/>), and the rest against .NET 10's, as every analyzer test does.
+/// compile against .NET 11's (<see cref="Net11"/>), and the rest against .NET 10's, as every analyzer test does.
 /// The element is judged as CMTK0001 judges a <c>default</c>, except an <c>Option</c>, whose default is
 /// <c>None</c>: the way out the message names.
 /// </remarks>
@@ -45,17 +45,10 @@ public sealed class OuterJoinDefaultTests
 
         """;
 
-    /// <summary>
-    /// .NET 11's reference assemblies, 11.0.0-rc.3, which declare <c>FullJoin</c> and the joins that return
-    /// tuples, resolved from NuGet as <see cref="ReferenceAssemblies.Net.Net100"/> is.
-    /// </summary>
-    private static readonly ReferenceAssemblies Net110 =
-        new("net11.0", new PackageIdentity("Microsoft.NETCore.App.Ref", "11.0.0-rc.3.26522.148"), Path.Combine("ref", "net11.0"));
-
     private static AnalyzerTest<DefaultProducingCallAnalyzer> Test(string code, bool net11 = false, params DiagnosticResult[] expected)
     {
         var test = new AnalyzerTest<DefaultProducingCallAnalyzer>(Subjects + code);
-        if (net11) test.ReferenceAssemblies = Net110;
+        if (net11) test.ReferenceAssemblies = Net11.ReferenceAssemblies;
         test.ExpectedDiagnostics.AddRange(expected);
         return test;
     }
@@ -315,7 +308,7 @@ public sealed class OuterJoinDefaultTests
               """);
 
         test.TestState.Sources.Add(("Candidates.cs", TypeArgumentKinds.Candidates));
-        test.ReferenceAssemblies = Net110;
+        test.ReferenceAssemblies = Net11.ReferenceAssemblies;
         test.TestBehaviors = VariantSweep.Behaviors;
 
         if (reporting)
