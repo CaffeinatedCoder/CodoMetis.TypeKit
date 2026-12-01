@@ -129,6 +129,10 @@ public static class Rules
         var ids = new OrderId[count];                // CMTK0005: count default instances
         OrderId[] kept = [.. rows.Select(r => OrderId.From(r.Id))];   // built from values
         // end sample
+        // sample: CodoMetis.TypeKit.Analyzers/cmtk0005-cleared
+        Array.Clear(kept);                           // CMTK0005: every slot holds a default OrderId again
+        kept.AsSpan().Clear();                       // CMTK0005: the same, through a span
+        // end sample
 #pragma warning restore CMTK0005
     }
 

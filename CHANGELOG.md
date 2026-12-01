@@ -19,6 +19,8 @@ section is the GitHub release's notes.
 ### Changed
 
 - Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
+- Analyzers: CMTK0005 now also warns where `ImmutableArray<OrderId>.Builder.Count` is set, `builder.Count = count`, which adds a default item for each one the count grows by; a constant zero, `--` and `-=` aren't reported. In a build that treats warnings as errors, that can report code that built before ([CMTK0005](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005)).
+- Analyzers: CMTK0005 now also warns at `Array.Clear(ids)` and `ids.AsSpan().Clear()` on an array or span of value objects, with a message of its own: clearing puts `default` back into every slot. A constant length of zero isn't reported. In a build that treats warnings as errors, that can report code that built before ([CMTK0005](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0005)).
 
 ### Fixed
 
