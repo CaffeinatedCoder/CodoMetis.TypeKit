@@ -158,6 +158,16 @@ internal sealed partial class ValueObjectContractAspect : TypeAspect
         return false;
     }
 
+    /// <summary>
+    /// What <c>From</c> refuses as null: a null reference, and a C# 15 union that holds no case, its <c>default</c>,
+    /// whose <c>Value</c> is null. A value object over such a union was written to JSON as <c>null</c>, which it
+    /// then refused to read, and absence is the value object's to say (<c>PetId?</c>), as for a nullable wrapped type.
+    /// </summary>
+    private static string? NullTest(IType valueType) =>
+        valueType.IsReferenceType == true      ? "value is null"
+      : valueType is INamedType { IsUnion: true } ? "value.Value is null"
+      : null;
+
     private static void ImplementValueWrapper(IAspectBuilder<INamedType> builder, IType valueType, IConstructor privateConstructor)
     {
         builder.IntroduceMethod(
@@ -171,7 +181,7 @@ internal sealed partial class ValueObjectContractAspect : TypeAspect
                 method.AddAttribute(CodeAnnotations.AggressiveInlining);
                 GeneratedMembers.From(builder.Target, valueType).Mark(method);
             },
-            args: new { constructor = privateConstructor, refusesNull = valueType.IsReferenceType == true }
+            args: new { constructor = privateConstructor, nullTest = NullTest(valueType) }
         );
 
         builder.ImplementInterface(TypeFactory.GetNamedType(typeof(IPlainValueObject<,>)).MakeGenericInstance(builder.Target, valueType));

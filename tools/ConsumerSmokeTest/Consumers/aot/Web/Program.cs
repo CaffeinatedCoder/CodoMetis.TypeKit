@@ -68,6 +68,18 @@ await Check("set-json-read", async () =>
     var tracking = JsonSerializer.Deserialize("""{"Status":"Open","Counts":{"Shipped":2}}""", ShopJson.Default.Tracking)!;
     return $"{ReferenceEquals(tracking.Status, OrderStatus.Open)} {tracking.Counts[OrderStatus.Shipped]}";
 });
+#if NET11_0_OR_GREATER
+// A value object over a C# 15 union, and over a closed hierarchy, through the context, which lists both wrapped types.
+await Check("union-json", async () =>
+    $"{JsonSerializer.Serialize(Ref.From(5), ShopJson.Default.Ref)} {JsonSerializer.Serialize(Ref.From("a"), ShopJson.Default.Ref)} " +
+    $"{JsonSerializer.Deserialize("\"a\"", ShopJson.Default.Ref).Value.Value} {JsonSerializer.Deserialize("5", ShopJson.Default.Ref).Value.Value}");
+await Check("union-no-case", async () => Ref.From(default).ToString());
+await Check("closed-json", async () =>
+{
+    var figure = JsonSerializer.Serialize(FigureId.From(new Disc(2)), ShopJson.Default.FigureId);
+    return $"{figure} {JsonSerializer.Deserialize(figure, ShopJson.Default.FigureId).Value}";
+});
+#endif
 
 // Arithmetic a value object declares: the wrapped type's operators, called directly, through generic code,
 // and in a checked context, which picks the checked operator as it would for an int.
@@ -218,6 +230,13 @@ public sealed class StringsFactory : JsonConverterFactory
 [JsonSerializable(typeof(Amount))]
 [JsonSerializable(typeof(Tagged))]
 [JsonSerializable(typeof(Tracking))]
+#if NET11_0_OR_GREATER
+// A union and a closed hierarchy have no converter of their own to build a contract from, so the context lists them.
+[JsonSerializable(typeof(Ref))]
+[JsonSerializable(typeof(NumberOrText))]
+[JsonSerializable(typeof(FigureId))]
+[JsonSerializable(typeof(Figure))]
+#endif
 internal partial class ShopJson : JsonSerializerContext;
 
 // The web host's: what the endpoints exchange, and what their value objects wrap, for the schemas.

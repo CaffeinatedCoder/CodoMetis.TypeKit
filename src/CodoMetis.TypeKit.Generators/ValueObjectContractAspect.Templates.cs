@@ -11,14 +11,16 @@ internal sealed partial class ValueObjectContractAspect
     /// <summary>
     /// Wraps any value but null, as <c>Option.Some</c> does: <c>notnull</c> is only an annotation, and
     /// a value object over a reference type would wrap a null that <c>Value</c> promises it never
-    /// holds. The check is compiled in only where the wrapped type can be null.
+    /// holds. The check is compiled in only where the wrapped type can be null: <paramref name="nullTest"/>
+    /// is <c>value is null</c> for a reference type, <c>value.Value is null</c> for a union, whose
+    /// <c>default</c> holds no case, and <see langword="null"/> for any other struct.
     /// </summary>
     [Template]
-    public static dynamic From(dynamic? value, [CompileTime] IConstructor constructor, [CompileTime] bool refusesNull)
+    public static dynamic From(dynamic? value, [CompileTime] IConstructor constructor, [CompileTime] string? nullTest)
     {
-        if (refusesNull)
+        if (nullTest is not null)
         {
-            if ((bool)ExpressionFactory.Parse("value is null", TypeFactory.GetType(SpecialType.Boolean), false).Value!)
+            if ((bool)ExpressionFactory.Parse(nullTest, TypeFactory.GetType(SpecialType.Boolean), false).Value!)
                 throw (Exception)ExpressionFactory.Parse(
                     $"global::CodoMetis.TypeKit.CompilerServices.GeneratedFactories.NullRefused<{ValueObjectTypes.SourceName(constructor.DeclaringType)}>(\"value\")").Value!;
         }

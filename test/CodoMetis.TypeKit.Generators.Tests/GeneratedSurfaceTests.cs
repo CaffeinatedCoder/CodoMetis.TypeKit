@@ -27,29 +27,43 @@ namespace CodoMetis.TypeKit.Generators.Tests;
 /// </remarks>
 public sealed class GeneratedSurfaceTests
 {
-    private const string Verified = "GeneratedSurface.verified.txt";
-    private const string Received = "GeneratedSurface.received.txt";
+    /// <summary>
+    /// The namespace of the value objects only the <c>net11.0</c> build declares, over a C# 15 union or a closed class
+    /// (<c>UnionWrappingTests</c>). They have a snapshot of their own, so the one above is the same on both targets.
+    /// </summary>
+    private const string Net11Namespace = "CodoMetis.TypeKit.Generators.Tests.Net11";
 
     [Fact]
-    public void The_generated_surface_matches_the_snapshot()
+    public void The_generated_surface_matches_the_snapshot() =>
+        Compare("GeneratedSurface", Render(typeof(ProbeId).Assembly, 19, _ => true) + Render(typeof(GeneratedSurfaceTests).Assembly, 70, type => type.Namespace != Net11Namespace));
+
+#if NET11_0_OR_GREATER
+    [Fact]
+    public void The_net11_generated_surface_matches_its_snapshot() =>
+        Compare("GeneratedSurface.Net11", Render(typeof(GeneratedSurfaceTests).Assembly, 7, type => type.Namespace == Net11Namespace));
+#endif
+
+    private static void Compare(string name, string actual)
     {
         var directory = Path.Combine(RepositoryRoot(), "test", "CodoMetis.TypeKit.Generators.Tests");
-        var actual    = Render(typeof(ProbeId).Assembly, 19) + Render(typeof(GeneratedSurfaceTests).Assembly, 70);
-        var expected  = File.Exists(Path.Combine(directory, Verified)) ? File.ReadAllText(Path.Combine(directory, Verified)) : "";
+        var verified  = $"{name}.verified.txt";
+        var received  = $"{name}.received.txt";
+        var expected  = File.Exists(Path.Combine(directory, verified)) ? File.ReadAllText(Path.Combine(directory, verified)) : "";
 
         if (actual == expected.ReplaceLineEndings("\n"))
         {
-            File.Delete(Path.Combine(directory, Received));
+            File.Delete(Path.Combine(directory, received));
             return;
         }
 
-        File.WriteAllText(Path.Combine(directory, Received), actual);
-        actual.ShouldBe(expected, $"The generated surface changed. Review {Received} and, if the change is intended, replace {Verified} with it.");
+        File.WriteAllText(Path.Combine(directory, received), actual);
+        actual.ShouldBe(expected, $"The generated surface changed. Review {received} and, if the change is intended, replace {verified} with it.");
     }
 
-    private static string Render(Assembly assembly, int floor)
+    private static string Render(Assembly assembly, int floor, Func<Type, bool> include)
     {
         var valueObjects = assembly.GetTypes()
+                                   .Where(include)
                                    .Where(type => type.GetInterfaces().Any(i => i.IsGenericType && (i.GetGenericTypeDefinition() == typeof(IValueObject<,>) || i.GetGenericTypeDefinition() == typeof(CodoMetis.TypeKit.ClosedSets.IClosedSet<>))))
                                    .OrderBy(type => type.FullName, StringComparer.Ordinal)
                                    .ToList();

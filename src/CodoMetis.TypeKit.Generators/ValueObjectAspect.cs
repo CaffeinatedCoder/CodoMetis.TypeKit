@@ -121,6 +121,17 @@ internal sealed partial class ValueObjectAspect : TypeAspect
         kind      = default;
         valueType = null;
 
+        // A C# 15 union is a struct that C# gives a Value of its own and that may hold no instance field, so the
+        // aspect has nowhere to keep the wrapped value: it was told to be partial, a record and readonly, which no
+        // union can be, and then failed introducing the field (LAMA0555) and crashed (LAMA0041). The attribute form,
+        // a struct or class with [Union], is a union too (IsUnion), and its Value is the language's.
+        if (target.IsUnion)
+        {
+            builder.Diagnostics.Report(UnsupportedValueObject.WithArguments((target,
+                "it is a union, which has a Value of its own, the case it holds, and no field to keep a wrapped value in; declare a readonly partial record struct that wraps the union, or make the value object one of the union's cases")));
+            return false;
+        }
+
         if (markers.Count != 1)
         {
             builder.Diagnostics.Report(MoreThanOneMarker.WithArguments((target, string.Join(", ", markers.Select(marker => marker.ToDisplayString())))));
