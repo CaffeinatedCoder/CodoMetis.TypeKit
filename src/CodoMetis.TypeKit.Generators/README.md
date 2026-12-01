@@ -624,6 +624,16 @@ and strings.
   ignore it.
 - **A default instance formats as `""` over a reference type**, as it always did over a string.
   CMTK0001 keeps such an instance out of your own code, but EF Core, MVC and serializers can make one.
+- **`"X"` writes a hex float on .NET 11.** There, `double`, `float` and `Half` format `"X"` and `"x"` as a
+  hexadecimal float: 1.5 is `0X1.8P+0`, or `0X1,8P+0` in a culture with a decimal comma. A value object over
+  one writes the same. On .NET 10 the format throws `FormatException`, for the value object as for the
+  underlying type.
+- **`Parse` doesn't read a hex float.** The underlying type's default parsing rejects `0X1.8P+0` on .NET 10 and
+  .NET 11, so the value object's `Parse` rejects it too, without quoting it. To read one, call the underlying
+  type's `Parse` with `NumberStyles.HexFloat` (.NET 11), then `From`.
+- **No `TryParsePartial`.** .NET 11 adds `TryParsePartial` to the number types. It reads a number from the start
+  of a text and tells you how much it read. A value object doesn't offer it, because its members are the same
+  on .NET 10 and .NET 11. Call it on the underlying type and pass the number to `From` or `TryFrom`.
 
 ### When text is rejected
 

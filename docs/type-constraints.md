@@ -42,16 +42,18 @@ Each attribute accepts some kinds of type and rejects the rest:
 
 | Attribute | Accepts | Rejects |
 |---|---|---|
-| `[Abstract]` | an abstract class or record | a concrete type, and an interface |
+| `[Abstract]` | an abstract class or record, a `closed` one included | a concrete type, and an interface |
 | `[Sealed]` | a sealed class or record, a struct, an enum | a type that can be derived from |
 | `[Record]` | a record class or record struct | a class or a struct |
 | `[Concrete]` | a class, record or struct that can be instantiated, an enum, a delegate | an abstract or static type, an interface, and the abstract bases `Enum`, `Delegate` and `ValueType`. Unlike `new()`, it demands no constructor |
 | `[Interface]` | an interface | a class, even one that implements the interface |
-| `[Unsealed]` | a class or record class that can be derived from, abstract included, and `dynamic`, which is `object`. Until 3.0.0 it also accepts `Enum`, `Delegate`, `MulticastDelegate`, `ValueType` and `Array`, which nothing can derive from | a sealed or static class, an interface, a struct |
+| `[Unsealed]` | a class or record class that can be derived from, abstract included, and `dynamic`, which is `object`. Until 3.0.0 it also accepts `Enum`, `Delegate`, `MulticastDelegate`, `ValueType` and `Array`, which nothing can derive from, and a `closed` class, which only its own assembly can derive from | a sealed or static class, an interface, a struct |
 | `[ValueObject]` | a struct or class that implements `IValue<T>` for any `T`, which no `where` can say | any other type, a closed set included, and an interface, even one that derives from `IValue<T>` |
 | `[ClosedSet]` | a type that implements `IClosedSet<TSelf>`, a fault set included | any other type, a value object or an enum included |
 | `[FlagsEnum]` | an enum marked `[Flags]` | a plain enum, which `where T : Enum` admits |
 | `[ReadOnlyStruct]` | a `readonly struct` or `readonly record struct`, the primitives included | a mutable struct, which `where T : struct` admits; an enum; a class |
+| `[UnionType]` | a C# 15 union, declared with `union` or as a type marked `[Union]` that implements `IUnion` | any other type, one that implements `IUnion` alone and a nullable union included |
+| `[ClosedHierarchy]` | a C# 15 `closed` class or record | any other type, a subtype of a closed class included |
 | `[Distinct]`, on two or more parameters | different types for them, related or not | one type twice, nullable annotations aside |
 | `[Unrelated]`, on two or more parameters | types with no implicit identity, reference or boxing conversion between them | a base and a derived type, an interface and an implementer, `object` and anything, a struct and `ValueType`. It implies `[Distinct]` |
 
@@ -95,6 +97,10 @@ Six of the attributes ask for a kind of type that C# has no constraint for:
 - **`[ValueObject]` and `[ClosedSet]`** accept their marker interface with any type argument. C# has
   no `where T : IValue<?>`, so a generic over every value object has had no constraint at all.
 - **`[FlagsEnum]` and `[ReadOnlyStruct]`** narrow what `where T : Enum` and `where T : struct` admit.
+
+On .NET 11, `[UnionType]` and `[ClosedHierarchy]` ask for C# 15's unions and `closed` classes, the
+types a `switch` covers in full. The compiler decides what each type is. Their example is in the
+[Analyzers README](../src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010), since a union needs C# 15.
 
 ```csharp
 public sealed class Proxy<[Interface] TContract>;                     // what DispatchProxy.Create, a mock or a REST client implements
@@ -191,12 +197,12 @@ break it:
 
 | Attribute | Proved by |
 |---|---|
-| `[Abstract]` | nothing but `[Abstract]`: no C# constraint excludes a concrete type |
+| `[Abstract]` | `[Abstract]`, or `[ClosedHierarchy]`, since a closed class is abstract: no C# constraint excludes a concrete type |
 | `[Sealed]` | `struct` or `unmanaged`, `[ReadOnlyStruct]` or `[FlagsEnum]`, or a bound `where T : U` with `U` proving `[Sealed]`, since a sealed type has no other subtype |
 | `[Record]` | a bound that is a record, `where T : AccountEvent`, or a `U` proving `[Record]`, since only records derive from records |
 | `[Concrete]` | `new()`, or anything that proves `[Sealed]`, `[Sealed]` itself included, since a sealed type is never abstract |
 | `[ValueObject]`, `[ClosedSet]` | a bound that is or implements the marker interface, `where T : struct, IValue<Guid>`, or a `U` proving it. For `[ValueObject]`, the bound counts only beside `struct`, `unmanaged`, `new()` or a class bound, since an interface meets `IValue<Guid>` and `class` alike |
-| `[Interface]`, `[Unsealed]`, `[FlagsEnum]`, `[ReadOnlyStruct]` | nothing but the attribute: an interface bound admits its implementers, `class` a sealed class, `Enum` a plain enum, `struct` a mutable one |
+| `[Interface]`, `[Unsealed]`, `[FlagsEnum]`, `[ReadOnlyStruct]`, `[UnionType]`, `[ClosedHierarchy]` | nothing but the attribute: an interface bound admits its implementers, `class` a sealed class, `Enum` a plain enum, `struct` a mutable one, `IUnion` a type that is no union, and a closed class its subtypes |
 
 A pair of parameters is proved apart by `[Distinct]` when:
 
