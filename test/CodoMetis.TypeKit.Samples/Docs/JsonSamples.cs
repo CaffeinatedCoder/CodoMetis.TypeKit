@@ -3,11 +3,11 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit;
 using CodoMetis.TypeKit.ValueObjects;
 // end sample
 using System.Globalization;
-using System.Text.Json.Serialization.Metadata;
 
 namespace ReadmeSamples.Docs.Json;
 
@@ -31,6 +31,12 @@ public sealed record Primitives(int Boxes, DayOfWeek Day, Dictionary<DayOfWeek, 
 
 // sample: json/parcel
 public sealed record Parcel(Quantity Boxes, Email? Contact);
+// end sample
+
+// sample: json/points
+public sealed partial record Points : IValue<int>;
+
+public sealed record Score(Points Points);
 // end sample
 
 // sample: json/product-code
@@ -170,6 +176,20 @@ public static class Usage
         return boxes;
     }
 
+    public static string IgnoreDefault()
+    {
+        // sample: json/ignore-default
+        var options = new JsonSerializerOptions
+        {
+            DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+            TypeInfoResolver = new DefaultJsonTypeInfoResolver().WithAddedModifier(ValueObjectJsonModifiers.WhenWritingDefault),
+        };
+        string json = JsonSerializer.Serialize(new Score(Points.From(0)), options);   // {}, left out like an int 0
+        // end sample
+
+        return json;
+    }
+
     public static string Stored()
     {
         // sample: json/stored
@@ -229,6 +249,14 @@ public sealed class JsonTests
         parity.ShouldBeShownIn(Readme, p => p ? "true" : "false", "json == JsonSerializer.Serialize(primitives, options)");
         quoted.Boxes.ShouldBe(Quantity.From(3));
         quoted.Day.ShouldBe(Weekday.From(DayOfWeek.Friday));
+    }
+
+    [Fact]
+    public void A_record_value_object_over_0_is_left_out_with_the_modifier_as_the_comment_says()
+    {
+        Usage.IgnoreDefault().ShouldBeShownIn(Readme, Json, "JsonSerializer.Serialize(new Score(Points.From(0)), options)");
+        JsonSerializer.Serialize(new Score(Points.From(0)), new JsonSerializerOptions { DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault })
+            .ShouldBe("""{"Points":0}""", "without the modifier, as the page says");
     }
 
     [Fact]

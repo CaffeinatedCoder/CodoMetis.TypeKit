@@ -24,6 +24,7 @@ section is the GitHub release's notes.
 
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
+- JSON: under `WhenWritingDefault`, a record value object holding its wrapped type's default (`Points.From(0)`) was written where an `int` 0 is left out. Add `ValueObjectJsonModifiers.WhenWritingDefault` to your resolver and it's left out too ([Leaving out a default](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/json.md#leaving-out-a-default), [#324](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/324)).
 
 ## 2.4.0-preview.2 — 2026-11-30
 

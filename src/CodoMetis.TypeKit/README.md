@@ -343,6 +343,12 @@ OpenAPI document, through CodoMetis.TypeKit.AspNetCore's `AddTypeKit()`. The
 [JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#decimals-in-one-spelling)
 page shows both.
 
+`ValueObjectJsonModifiers.WhenWritingDefault` is a resolver modifier. Under `WhenWritingDefault` it leaves a
+value object out where its wrapped value would be left out. Without it, a record value object holding 0 is
+still written, because a class's default is `null`. Add it with `WithAddedModifier`. The
+[JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#leaving-out-a-default)
+page shows how.
+
 ## Not wire types
 
 `Option` and `Result` never go over the wire. The one wire type in this package is `Patch<T>`, a

@@ -2,6 +2,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit;
 using CodoMetis.TypeKit.AspNetCore;
 using CodoMetis.TypeKit.ValueObjects;
@@ -60,6 +61,17 @@ await Check("stored", async () =>
 {
     var store = new JsonSerializerOptions { TypeInfoResolver = ShopJson.Default, Converters = { new StoredJsonConverterFactory() } };
     return JsonSerializer.Deserialize<Code>("\"abc\"", store)!.Value;
+});
+// Under WhenWritingDefault a class value object over 0 is left out as an int is, with the modifier, and written without it (issue 324).
+await Check("ignore-default", async () =>
+{
+    JsonSerializerOptions Options(bool modifier) => new()
+    {
+        TypeInfoResolver = modifier ? ShopJson.Default.WithAddedModifier(ValueObjectJsonModifiers.WhenWritingDefault) : ShopJson.Default,
+        DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+    };
+    string Write(Scored scored, bool modifier) => JsonSerializer.Serialize(scored, (JsonTypeInfo<Scored>)Options(modifier).GetTypeInfo(typeof(Scored)));
+    return $"{Write(new(Points.From(0), 0), true)} {Write(new(Points.From(7), 7), true)} {Write(new(Points.From(0), 0), false)}";
 });
 await Check("option-refused", async () => JsonSerializer.Serialize(new Holder(Option.Some(1)), ShopJson.Default.Holder));
 await Check("set-json", async () => JsonSerializer.Serialize(new Tracking(OrderStatus.Shipped, new() { [OrderStatus.Open] = 1 }), ShopJson.Default.Tracking));
@@ -212,6 +224,8 @@ public sealed record OrderPatch(Patch<Code> Code, Patch<string> Note);
 
 public sealed record Holder(Option<int> Value);
 
+public sealed record Scored(Points Points, int Raw);
+
 public sealed record Tracking(OrderStatus Status, Dictionary<OrderStatus, int> Counts);
 
 // Lists no wrapped type: the generated converters must not need one.
@@ -226,6 +240,7 @@ public sealed class StringsFactory : JsonConverterFactory
 
 [JsonSerializable(typeof(Line))]
 [JsonSerializable(typeof(Holder))]
+[JsonSerializable(typeof(Scored))]
 [JsonSerializable(typeof(Code))]
 [JsonSerializable(typeof(Amount))]
 [JsonSerializable(typeof(Tagged))]
