@@ -85,7 +85,7 @@ public sealed class OracleCatalogueTests
         OracleCatalogue.Claims.SelectMany(claim => claim.Surfaces.Select(surface => (claim.Id, surface)))
                        .Where(pair => ApiSurface.Matching(pair.surface).Count == 0)
                        .Select(pair => $"{pair.Id} -> '{pair.surface}'")
-                       .ShouldBeEmpty("A claim names a public member that does not exist (keys are TypeName.Member, nested types with '+', '*' is a wildcard).");
+                       .ShouldBeEmpty("A claim names a public member that does not exist on any target (keys are TypeName.Member, nested types with '+', '*' is a wildcard).");
 
     [Fact]
     public void Every_claim_names_at_least_one_surface() =>

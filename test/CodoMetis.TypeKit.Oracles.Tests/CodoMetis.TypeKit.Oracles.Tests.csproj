@@ -4,7 +4,7 @@
       The oracle kit's tests (design/adr/0112): the claim catalogue, the public surface it must cover, the oracle
       registry and its seeds, the candidates, and the seed verdict tools/Oracles applies. They reference every
       shipping library but the generators and the analyzers, whose public surface is diagnostics, not members, so
-      the surface is enumerated by reflection over what a consumer calls.
+      the surface is enumerated over what a consumer calls.
     -->
     <ItemGroup>
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit\CodoMetis.TypeKit.csproj" />
@@ -13,6 +13,40 @@
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Serilog\CodoMetis.TypeKit.Serilog.csproj" />
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Testing\CodoMetis.TypeKit.Testing.csproj" />
     </ItemGroup>
+
+    <!--
+      The surface is every target's (issue 330): a member that only a library's net11.0 asset has,
+      UnionAssertions.ShouldBeCase first, is held to a claim or a waiver like any other. The references above hand
+      this project one assembly of each library, the one nearest its own target. So each library is asked for its
+      targets, as the SDK asks one before it chooses, and is referenced once more per target, for the build alone.
+      The assemblies those builds hand back are written into this one as SurfaceAssemblies, and ApiSurface reads
+      each as metadata. No library and no target is named here: a library that gains a target is read on it with
+      its next build.
+
+      A library with one target is referenced as above, so that the SDK builds it once, with no target handed to
+      it. The other is handed each of its targets, of which one is the build the reference above already asks for.
+    -->
+    <Target Name="ReferenceEveryTargetOfTheSurface" BeforeTargets="AssignProjectConfiguration">
+        <MSBuild Projects="@(ProjectReference)" Targets="GetTargetFrameworks" BuildInParallel="$(BuildInParallel)">
+            <Output TaskParameter="TargetOutputs" ItemName="_SurfaceLibrary" />
+        </MSBuild>
+        <ItemGroup>
+            <_SurfaceAsset Include="%(_SurfaceLibrary.TargetFrameworks)" Library="%(_SurfaceLibrary.Identity)" OneTarget="%(_SurfaceLibrary.HasSingleTargetFramework)" />
+            <ProjectReference Include="%(_SurfaceAsset.Library)" Condition="'%(_SurfaceAsset.OneTarget)' == 'true'"
+                              ReferenceOutputAssembly="false" OutputItemType="SurfaceAssembly" />
+            <ProjectReference Include="%(_SurfaceAsset.Library)" Condition="'%(_SurfaceAsset.OneTarget)' != 'true'"
+                              SetTargetFramework="TargetFramework=%(_SurfaceAsset.Identity)" ReferenceOutputAssembly="false" OutputItemType="SurfaceAssembly" />
+        </ItemGroup>
+    </Target>
+
+    <Target Name="NameTheSurfaceAssemblies" AfterTargets="ResolveProjectReferences" BeforeTargets="GetAssemblyAttributes">
+        <ItemGroup>
+            <AssemblyAttribute Include="System.Reflection.AssemblyMetadataAttribute">
+                <_Parameter1>SurfaceAssemblies</_Parameter1>
+                <_Parameter2>@(SurfaceAssembly->'%(FullPath)')</_Parameter2>
+            </AssemblyAttribute>
+        </ItemGroup>
+    </Target>
 
     <ItemGroup>
         <Compile Include="..\oracles\Candidates.cs" Link="Oracles\Candidates.cs" />
