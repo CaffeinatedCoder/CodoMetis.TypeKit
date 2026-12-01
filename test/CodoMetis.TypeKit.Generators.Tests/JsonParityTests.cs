@@ -2,6 +2,7 @@ using System.Globalization;
 using System.Numerics;
 using System.Text.Json;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit.Generators.Probes;
 using CodoMetis.TypeKit.ValueObjects;
 using NodaTime;
@@ -122,7 +123,11 @@ public sealed class JsonParityTests
         ["Half"] = NumberCase(ParityHalf.From((Half)0.5), (Half)0.5),
         ["Int128"] = NumberCase(ParityInt128.From(Int128.MaxValue), Int128.MaxValue),
         ["UInt128"] = NumberCase(ParityUInt128.From(UInt128.MaxValue), UInt128.MaxValue),
+        ["double NaN"] = NumberCase(ProbeRatio.From(double.NaN), double.NaN, nonFinite: true),
     };
+
+    /// <summary>The number families: the fourteen types and a NaN.</summary>
+    private const int NumberFamilies = 15;
 
     private static readonly JsonNumberHandling[] NumberHandlings =
     [
@@ -142,7 +147,7 @@ public sealed class JsonParityTests
     ];
 
     [Fact]
-    public void Every_number_family_and_every_number_handling_is_a_cell() => NumberCells.Count.ShouldBe(14 * 6);
+    public void Every_number_family_and_every_number_handling_is_a_cell() => NumberCells.Count.ShouldBe(NumberFamilies * 6);
 
     [Theory]
     [MemberData(nameof(NumberCells))]
@@ -153,10 +158,51 @@ public sealed class JsonParityTests
         @case.AssertParity(new JsonSerializerOptions { NumberHandling = handling }, $"{family} under {handling}");
     }
 
-    private static ParityCase<TValueObject, T> NumberCase<TValueObject, T>(TValueObject valueObject, T raw)
+    /// <summary>
+    /// Number handling a resolver sets on the wrapped type's contract, beside the options' own: the serializer applies
+    /// the contract's, and the value object must too.
+    /// </summary>
+    /// <remarks>
+    /// On .NET 11 the serializer's number converters apply the options' number handling themselves when called
+    /// directly, and on .NET 10 they apply none (KB-082). A plan that called the converter directly wherever the
+    /// contract's handling changed nothing wrote <c>"0.25"</c> for a value object over a <see cref="double"/> where the
+    /// contract said <see cref="JsonNumberHandling.Strict"/> over options that write numbers as strings; and a value
+    /// object over a type the list does not name, as .NET 11's <c>Decimal128</c>, wrote <c>1.50</c> where its contract
+    /// said to write it as a string.
+    /// </remarks>
+    public static TheoryData<string, JsonNumberHandling, JsonNumberHandling> ContractCells =>
+    [
+        .. from family in Numbers.Keys
+           from contract in NumberHandlings
+           from options in new[] { JsonNumberHandling.Strict, JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowReadingFromString | JsonNumberHandling.AllowNamedFloatingPointLiterals }
+           where contract != options
+           select (family, contract, options)
+    ];
+
+    [Fact]
+    public void Every_number_family_has_a_contract_handling_cell() => ContractCells.Count.ShouldBe(NumberFamilies * (NumberHandlings.Length * 2 - 1));
+
+    [Theory]
+    [MemberData(nameof(ContractCells))]
+    public void A_number_value_object_follows_its_wrapped_types_contract_number_handling(string family, JsonNumberHandling contract, JsonNumberHandling options)
+    {
+        var @case = Numbers[family];
+
+        @case.AssertParity(
+            new JsonSerializerOptions
+            {
+                NumberHandling   = options,
+                TypeInfoResolver = new DefaultJsonTypeInfoResolver { Modifiers = { typeInfo => { if (typeInfo.Type == @case.WrappedType) typeInfo.NumberHandling = contract; } } },
+            },
+            $"{family} with {contract} on the contract under {options}");
+    }
+
+    // nonFinite: a NaN or an infinity, which the serializer refuses to write but as a named literal, and never as a
+    // key; the two refusals are compared like any other outcome.
+    private static ParityCase<TValueObject, T> NumberCase<TValueObject, T>(TValueObject valueObject, T raw, bool nonFinite = false)
         where TValueObject : IValueObject<TValueObject, T>
         where T : notnull, INumberBase<T> =>
-        new(valueObject, raw, number => number.ToString(null, CultureInfo.InvariantCulture), text => T.Parse(text, CultureInfo.InvariantCulture), nodaTime: false);
+        new(valueObject, raw, number => number.ToString(null, CultureInfo.InvariantCulture), text => T.Parse(text, CultureInfo.InvariantCulture), nodaTime: false, nonFinite);
 
     private static ParityCase<TValueObject, T> Case<TValueObject, T>(TValueObject valueObject, T raw, Func<T, string> format, Func<string, T> parse, bool nodaTime = false)
         where TValueObject : IValueObject<TValueObject, T>
@@ -165,15 +211,19 @@ public sealed class JsonParityTests
 
     public interface IParityCase
     {
+        Type WrappedType { get; }
+
         JsonSerializerOptions Options(string optionSet);
 
         void AssertParity(JsonSerializerOptions options, string cell);
     }
 
-    private sealed class ParityCase<TValueObject, T>(TValueObject valueObject, T raw, Func<T, string> format, Func<string, T> parse, bool nodaTime) : IParityCase
+    private sealed class ParityCase<TValueObject, T>(TValueObject valueObject, T raw, Func<T, string> format, Func<string, T> parse, bool nodaTime, bool nonFinite = false) : IParityCase
         where TValueObject : IValueObject<TValueObject, T>
         where T : notnull
     {
+        public Type WrappedType => typeof(T);
+
         public JsonSerializerOptions Options(string optionSet)
         {
             var options = optionSet switch
@@ -207,6 +257,8 @@ public sealed class JsonParityTests
             // key, but for an enum or NodaTime key under a host converter without key methods, which the
             // serializer refuses, having no built-in key converter to fall back to for those types (and
             // so does the value object, asserted above).
+            if (nonFinite) return;
+
             value.ShouldNotStartWith("!", customMessage: cell);
 
             if (cell.EndsWith("without key methods", StringComparison.Ordinal) && (nodaTime || typeof(T).IsEnum)) key.ShouldBe("!NotSupportedException", cell);
