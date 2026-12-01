@@ -1,6 +1,9 @@
 using System.Globalization;
 using System.Numerics;
 using CodoMetis.TypeKit.ValueObjects;
+#if NET11_0_OR_GREATER
+using CodoMetis.TypeKit.Generators.Tests.Net11;
+#endif
 
 namespace CodoMetis.TypeKit.Generators.Tests;
 
@@ -102,6 +105,15 @@ public sealed class ArithmeticParityTests
         ["double, record class"] = () => Disagreements<DoubleAmountClass, double>([0, 1, -1, double.MaxValue, double.NaN]),
         ["long, nested"]      = () => Disagreements<Ledger.Entry, long>([0, 1, -1, long.MinValue, long.MaxValue]),
         ["int, internal"]     = () => Disagreements<InternalAmount, int>([0, 1, -1, int.MinValue, int.MaxValue]),
+#if NET11_0_OR_GREATER
+        // The number types .NET 11 adds (issue 212), each with a value whose scale a decimal keeps.
+        ["Decimal32"]         = () => Disagreements<Decimal32Amount, Decimal32>([Decimal32.Zero, Decimal32.One, Decimal32.NegativeOne, Decimal32.Parse("0.10", CultureInfo.InvariantCulture), Decimal32.MinValue, Decimal32.MaxValue, Decimal32.Epsilon, Decimal32.NaN, Decimal32.PositiveInfinity]),
+        ["Decimal64"]         = () => Disagreements<Decimal64Amount, Decimal64>([Decimal64.Zero, Decimal64.One, Decimal64.NegativeOne, Decimal64.Parse("0.10", CultureInfo.InvariantCulture), Decimal64.MinValue, Decimal64.MaxValue, Decimal64.Epsilon, Decimal64.NaN, Decimal64.PositiveInfinity]),
+        ["Decimal128"]        = () => Disagreements<Decimal128Amount, Decimal128>([Decimal128.Zero, Decimal128.One, Decimal128.NegativeOne, Decimal128.Parse("0.10", CultureInfo.InvariantCulture), Decimal128.MinValue, Decimal128.MaxValue, Decimal128.Epsilon, Decimal128.NaN, Decimal128.PositiveInfinity]),
+        ["BFloat16"]          = () => Disagreements<BFloat16Amount, BFloat16>([BFloat16.Zero, BFloat16.One, BFloat16.NegativeOne, BFloat16.MinValue, BFloat16.MaxValue, BFloat16.Epsilon, BFloat16.NaN, BFloat16.PositiveInfinity]),
+        ["Decimal64, record class"] = () => Disagreements<Decimal64AmountClass, Decimal64>([Decimal64.Zero, Decimal64.One, Decimal64.NegativeOne, Decimal64.MaxValue, Decimal64.NaN]),
+        ["BFloat16, record class"]  = () => Disagreements<BFloat16AmountClass, BFloat16>([BFloat16.Zero, BFloat16.One, BFloat16.NegativeOne, BFloat16.MaxValue, BFloat16.NaN]),
+#endif
     };
 
     [Theory]

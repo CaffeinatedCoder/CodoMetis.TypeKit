@@ -43,6 +43,9 @@ public readonly partial record struct Day : IValue<NodaTime.LocalDate>;
 public readonly partial record struct Due : IValue<NodaTime.Instant>;
 public readonly partial record struct ShipmentNo : IValue<int>;
 
+// A class value object over a number, whose default is null where an int's is 0 (issue 324).
+public sealed partial record Points : IValue<int>;
+
 public enum CodeFault { Blank, NotUpperCase }
 
 // A record class: EF's compiled model cannot write the sentinel of a struct that wraps a reference
@@ -70,4 +73,10 @@ public closed record Figure;
 public sealed record Disc(double Radius) : Figure;
 
 public readonly partial record struct FigureId : IValue<Figure>;
+
+// The number types .NET 11 adds (issue 212): a decimal that keeps its scale, with the arithmetic it declares, and a
+// brain float. Neither is in the context: the generated converters use the serializer's own converters for them.
+public readonly partial record struct UnitPrice : IValue<System.Numerics.Decimal128>, System.Numerics.IAdditionOperators<UnitPrice, UnitPrice, UnitPrice>;
+
+public readonly partial record struct Signal : IValue<System.Numerics.BFloat16>;
 #endif

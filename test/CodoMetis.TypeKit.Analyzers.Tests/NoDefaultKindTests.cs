@@ -57,6 +57,7 @@ public sealed class NoDefaultKindTests
         var test      = new AnalyzerTest<TAnalyzer>("#nullable enable\n" + use(kind, code => reporting ? $"{{|#0:{code}|}}" : code));
 
         test.TestState.Sources.Add(("Candidates.cs", TypeArgumentKinds.Candidates));
+        if (kind.Net11) TypeArgumentKinds.UseNet11(test.TestState, test);
         if (reporting) test.ExpectedDiagnostics.Add(new DiagnosticResult(id, severity).WithLocation(0));
 
         return test.RunAsync(TestContext.Current.CancellationToken);

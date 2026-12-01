@@ -28,7 +28,7 @@ namespace CodoMetis.TypeKit.Analyzers;
 /// <para>
 /// A join is an equality of its keys, and <c>on o.Id equals c.Id</c> of two value objects of different
 /// types does not compile either. Reported: a query's <c>join … on a.Value equals b.Value</c>, with or
-/// without <c>into</c>, and <c>Join</c>, <c>GroupJoin</c>, <c>LeftJoin</c> and <c>RightJoin</c> of
+/// without <c>into</c>, and <c>Join</c>, <c>GroupJoin</c>, <c>LeftJoin</c>, <c>RightJoin</c> and .NET 11's <c>FullJoin</c> of
 /// <c>Enumerable</c>, <c>Queryable</c> and <c>AsyncEnumerable</c> whose two key selectors are lambdas
 /// that each return such a value, over the two keys. The methods are resolved by symbol; where a key
 /// selector does not bind, their candidates are. A composite key is not looked into.
@@ -141,8 +141,8 @@ public sealed class MixedValueComparisonAnalyzer : DiagnosticAnalyzer
 
     /// <summary>
     /// The LINQ joins by their original definitions, with where their key selectors are: <c>Join</c>,
-    /// <c>GroupJoin</c>, <c>LeftJoin</c> and <c>RightJoin</c> of <c>Enumerable</c>, <c>Queryable</c> and
-    /// <c>AsyncEnumerable</c> (<see cref="LinqJoins"/>).
+    /// <c>GroupJoin</c>, <c>LeftJoin</c>, <c>RightJoin</c> and <c>FullJoin</c> of <c>Enumerable</c>, <c>Queryable</c>
+    /// and <c>AsyncEnumerable</c> (<see cref="LinqJoins"/>), the overloads that return tuples included.
     /// </summary>
     private static Dictionary<IMethodSymbol, KeySelectors> Joins(Compilation compilation)
     {
@@ -160,7 +160,7 @@ public sealed class MixedValueComparisonAnalyzer : DiagnosticAnalyzer
         return joins;
     }
 
-    private static readonly string[] JoinNames = ["Join", "GroupJoin", "LeftJoin", "RightJoin"];
+    private static readonly string[] JoinNames = ["Join", "GroupJoin", "LeftJoin", "RightJoin", "FullJoin"];
 
     /// <summary>The ordinals of a join's two key selectors, in its unreduced definition.</summary>
     private readonly struct KeySelectors(int outer, int inner)

@@ -1,0 +1,5 @@
+<Solution>
+  <Project Path="Candidate/Candidate.csproj" />
+  <Project Path="Old/Old.csproj" />
+  <Project Path="App/App.csproj" />
+</Solution>

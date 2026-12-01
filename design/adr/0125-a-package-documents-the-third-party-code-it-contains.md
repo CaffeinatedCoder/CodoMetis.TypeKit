@@ -52,14 +52,28 @@ The other public repositories take the same rule and write it down where they ke
   dependencies, listing them is right. It would be wrong here on both counts: it would list what no package
   of ours contains, and a link is not the text.
 - **GitHub's SBOM** for this repository lists 187 packages, test and tooling packages included.
+- **What the shipping closure declares, 2026-12-01 (#181).** Read from the restore output of the eight project
+  files under `src/` (the seven packages and the code fixes nested in the analyzers) and each resolved package's
+  nuspec, distinct packages per target: `net10.0` resolves 20, 19 by expression (18 MIT, Serilog Apache-2.0) and
+  one by license file (`Metalama.Compiler`, whose `LICENSE.md` is the MIT text); `net11.0` resolves 10, all MIT by
+  expression; `netstandard2.0` resolves 25, 23 MIT by expression and two by `licenseUrl` alone
+  (`NETStandard.Library` 2.0.3, whose `LICENSE.TXT` is the MIT text, and its dependency
+  `Microsoft.NETCore.Platforms` 1.1.0, under the Microsoft .NET Library terms; the SDK references both for the
+  build of a `netstandard2.0` project, and the analyzer package neither depends on them nor contains them). None
+  declares no license. So rule 3's list is MIT and Apache-2.0, `AllowedLicenses` in `DependencyLicenseTests`, and
+  its `Exceptions` names those three packages, each with what it declares and why.
+- **Package contents, 2026-12-01 (#181).** The seven packages hold ten assemblies, each named after a project
+  file under `src/`. The packaging tests already pack every package once per run, so `PackageContentsTests` reads
+  those and packs nothing of its own.
 
 ## Consequences
 
 - No file is added to any package, and nothing new is maintained, until a package starts to contain third-party
   code. Rule 2 then applies from that pull request on.
-- Rule 2 has no guard yet. Nothing fails if a package starts to bundle an assembly; #181 records measuring a
-  pack-contents rule beside the allow-list.
-- A new package reference whose license is not allowed fails the conventions tests until the list is changed on
-  purpose, in a pull request that says why.
+- Rule 2 had no guard when this was written. Since #181, `PackageContentsTests` fails a package that packs an
+  assembly no project under `src/` builds without a `THIRD-PARTY-NOTICES.txt`. An assembly merged into one of
+  ours, and source copied into `src/`, still have none.
+- A new package reference whose license is not allowed fails the conventions tests (`DependencyLicenseTests`)
+  until its `AllowedLicenses` or `Exceptions` is changed on purpose, in a pull request that says why.
 - A README sentence that says the packages contain only TypeKit's code would be a promise, and needs a claim in
   `test/oracles/claims.json` and the test that holds it. It is not written here.

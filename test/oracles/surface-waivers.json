@@ -3,8 +3,6 @@
   "None.*": "the None marker's record equality and printing, compiler-generated",
   "Success.*": "the success marker's record equality and printing, compiler-generated",
   "ResultState.*": "enum members; what each state means is claimed through the members that read it",
-  "AbstractAttribute..ctor": "a constraint attribute's constructor; what it constrains is CMTK0010's, held by the analyzer tests",
-  "ConcreteAttribute..ctor": "a constraint attribute's constructor; what it constrains is CMTK0010's, held by the analyzer tests",
   "DistinctAttribute..ctor": "a constraint attribute's constructor; what it constrains is CMTK0010's, held by the analyzer tests",
   "ClosedSetAttribute..ctor": "a constraint attribute's constructor; what it constrains is CMTK0010's, held by the analyzer tests",
   "GeneratedClosedSetAttribute.*": "plumbing the generators write on a closed set, read by the satellites through Accept",
