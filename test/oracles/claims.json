@@ -2164,6 +2164,116 @@
     ]
   },
   {
+    "id": "C32-openapi-each-union-case",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A value-object case gets its underlying type's schema and a closed-set case the enum of its names, as if the union were over those types.",
+    "claim": "A value-object case gets its underlying type's schema and a closed-set case the enum of its names, as if the union were over those types.",
+    "oracle": "differential",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "UnionResponseTests"
+    ]
+  },
+  {
+    "id": "C32-openapi-nullable-union-case-fails",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "System.Text.Json's schema exporter throws for any struct case with its own converter made nullable, before the package runs.",
+    "claim": "System.Text.Json's schema exporter throws for any struct case with its own converter made nullable, before the package runs.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "UnionResponseTests",
+      "KB078"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "claim": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError",
+      "OptionAssertions.ShouldBeSome"
+    ],
+    "heldBy": [
+      "UnionAssertionTests",
+      "UnionFaultTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-names-no-content",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "A failure names the case it expected and the case it found, never their content",
+    "claim": "A failure names the case it expected and the case it found, never their content",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-net11-only",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "The package's `net10.0` asset has no unions to check.",
+    "claim": "The package's `net10.0` asset has no unions to check.",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C32-union-over-value-objects-is-written-as-what-they-wrap",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
+    "claim": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
+    "oracle": "differential",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "UnionCaseTests"
+    ]
+  },
+  {
+    "id": "C32-union-over-value-objects-other-token-is-ambiguous",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "Reading `5` throws a `JsonException` that calls the number ambiguous.",
+    "claim": "Reading `5` throws a `JsonException` that calls the number ambiguous.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "KB075"
+    ]
+  },
+  {
+    "id": "C32-union-with-a-classifier-reads-both-cases",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
+    "claim": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "KB079"
+    ]
+  },
+  {
     "id": "C34-a-decimal-keeps-its-trailing-zeros",
     "source": "docs/value-objects.md#numbers",
     "quote": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
