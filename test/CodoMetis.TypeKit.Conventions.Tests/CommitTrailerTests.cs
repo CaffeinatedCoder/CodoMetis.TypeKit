@@ -35,6 +35,9 @@ public sealed partial class CommitTrailerTests
         // fix: a nullable value object is its wrapped type at the same nullability in every position (PR #28): its
         // trailers stood a paragraph above Co-Authored-By, outside the trailer block.
         ["686682291de8060074fd26a2ce4ae121d6dc515c"] = ("FCI", "PR"),
+        // fix: a value object is left out where WhenWritingDefault leaves its wrapped default out (PR #337): a blank
+        // line stood between its trailers and Co-Authored-By, so the trailer block held only the latter.
+        ["fa451765f8e454373e5d9ce00124a969a53c4b00"] = ("FCI", "SF"),
     };
 
     [Fact]

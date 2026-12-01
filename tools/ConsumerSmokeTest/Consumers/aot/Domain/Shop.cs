@@ -43,6 +43,9 @@ public readonly partial record struct Day : IValue<NodaTime.LocalDate>;
 public readonly partial record struct Due : IValue<NodaTime.Instant>;
 public readonly partial record struct ShipmentNo : IValue<int>;
 
+// A class value object over a number, whose default is null where an int's is 0 (issue 324).
+public sealed partial record Points : IValue<int>;
+
 public enum CodeFault { Blank, NotUpperCase }
 
 // A record class: EF's compiled model cannot write the sentinel of a struct that wraps a reference

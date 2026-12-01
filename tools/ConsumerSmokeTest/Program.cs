@@ -654,6 +654,7 @@ namespace ConsumerSmokeTest
             AssertContains("composed-responses=204,400,409,422", $"{consumer}.out", "the document lists both types' statuses, ascending, without the member the route leaves out");
             AssertContains("malformed=400", $"{consumer}.out", "a malformed route parameter is a 400");
             AssertContains("patch=Value(ABC) Null", $"{consumer}.out", "a Patch<T> reads a value object and a null through the context under Native AOT");
+            AssertContains("""ignore-default={} {"Points":7,"Raw":7} {"Points":0}""", $"{consumer}.out", "under WhenWritingDefault the modifier leaves a class value object over 0 out as the int is, and without it the serializer writes it");
             AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", $"{consumer}.out", "a closed set writes its name through the context, as a value and as a dictionary key");
             AssertContains("set-json-read=True 2", $"{consumer}.out", "and reads the members themselves back");
             if (framework == HighFramework)
