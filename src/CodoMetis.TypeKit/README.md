@@ -767,6 +767,10 @@ property. `State` tells an uninitialized result apart without throwing.
 becomes a value object. The message names the rule and never the input, which can be a secret. See
 [Value objects](#value-objects).
 
+On .NET 11, when the error type is a C# 15 union, the message names the case the union holds:
+`ProductCode refused the input (TooShort { Length = 2 }).` A union prints only its type's name unless
+you write its `ToString()`, and then the message prints what you wrote.
+
 **Instead:** where the caller should learn which rule failed, call `ProductCode.Create(text)` and
 match the fault. Use `TryFrom` or `TryParse` where valid or not is the whole question. ASP.NET Core
 answers the `JsonException` of a request body with 400.

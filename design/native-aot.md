@@ -45,8 +45,9 @@ host, EF Core through `dotnet ef dbcontext optimize --precompile-queries --nativ
   The smoke test publishes the same consumers twice, `aot` on `net10.0` and `aot11` on `net11.0` with
   `Microsoft.AspNetCore.OpenApi` 11, EF Core 11 and `dotnet ef` 11 (measured 2026-11-29, SDK 11.0.100, osx-arm64).
   Every answer is the same on both, and each run is held to its target: the asset its restore chose, and the
-  runtime each native binary prints. The base and Generators packages have one `net10.0` asset, which is what the
-  `net11.0` binaries compile. `dotnet ef` is installed into a directory of the consumer, since a tool manifest's
+  runtime each native binary prints. The Generators package has one `net10.0` asset, which is what the
+  `net11.0` binaries compile. The base package has a `net11.0` asset since issue 331: a refusal reads the case a
+  union fault holds with a type test against `IUnion`, which is .NET 11's, and with no `GetInterfaces()`. `dotnet ef` is installed into a directory of the consumer, since a tool manifest's
   tool is found through a cache in the user's profile that outlives the run's package cache (issue 297).
 - **Third-party packages** report their own warnings (NodaTime.Serialization.SystemTextJson 1.4.0,
   EF Core). The smoke test asserts only that none names a CodoMetis package or a woven value object.

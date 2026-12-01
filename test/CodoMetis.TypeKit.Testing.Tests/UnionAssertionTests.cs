@@ -14,6 +14,15 @@ public sealed record Conflict(string Id, int Version);
 /// <summary>A union error, as a consumer declares one (issue 210).</summary>
 public union OrderFault(NotFound, Conflict);
 
+/// <summary>A union whose author wrote what it prints.</summary>
+public union MaskedFault(NotFound, Conflict)
+{
+    public override string ToString() => "masked";
+}
+
+/// <summary>A union with a case that is a union.</summary>
+public union StoreFault(OrderFault, TimeoutException);
+
 /// <summary>A union with a nullable case.</summary>
 public union CountOrText(int?, string);
 
@@ -82,6 +91,46 @@ public sealed class UnionAssertionTests
         Should.Throw<TypeKitAssertionException>(() => refused.ShouldBeCase<NotFound>())
               .Message.ShouldBe("Expected the case NotFound, but the HandWrittenFault is the case Conflict (its content is not printed).");
         Should.Throw<ArgumentNullException>(() => ((HandWrittenFault)null!).ShouldBeCase<NotFound>()).ParamName.ShouldBe("union");
+    }
+
+    /// <summary>
+    /// A failure that prints the error prints the case a union holds, as it prints an enum error's member: a union
+    /// declares no <c>ToString()</c>, so the message named the union, which the outcome's name already says (#331).
+    /// Both shapes of a result, and the error that was expected beside the one found.
+    /// </summary>
+    [Fact]
+    public void A_failure_that_prints_the_error_prints_the_case_a_union_holds()
+    {
+        Should.Throw<TypeKitAssertionException>(() => Missing.ShouldBeSuccess())
+              .Message.ShouldBe($"Expected a success, but the Result<String, OrderFault> is the error NotFound {{ Id = {Secret} }}.");
+        Should.Throw<TypeKitAssertionException>(() => Stale.ShouldBeSuccess())
+              .Message.ShouldBe($"Expected a success, but the Result<OrderFault> is the error Conflict {{ Id = {Secret}, Version = 3 }}.");
+        Should.Throw<TypeKitAssertionException>(() => Missing.ShouldBeError(new Conflict("a", 1)))
+              .Message.ShouldBe($"Expected the error Conflict {{ Id = a, Version = 1 }}, but the Result<String, OrderFault> is the error NotFound {{ Id = {Secret} }}.");
+        Should.Throw<TypeKitAssertionException>(() => Stale.ShouldBeError(new NotFound("a")))
+              .Message.ShouldBe($"Expected the error NotFound {{ Id = a }}, but the Result<OrderFault> is the error Conflict {{ Id = {Secret}, Version = 3 }}.");
+    }
+
+    /// <summary>
+    /// Across what a union error is: written by hand as a class, holding a union, holding no case, which prints
+    /// the union as before, and with a <c>ToString()</c> of its own, which is kept.
+    /// </summary>
+    [Fact]
+    public void Each_kind_of_union_error_prints_its_case_or_what_its_author_wrote()
+    {
+        Result<HandWrittenFault> byHand = Result.Error(new HandWrittenFault(new NotFound("a")));
+        Result<StoreFault> nested = Result.Error<StoreFault>(new OrderFault(new NotFound("a")));
+        Result<OrderFault> noCase = Result.Error(default(OrderFault));
+        Result<MaskedFault> masked = Result.Error<MaskedFault>(new NotFound(Secret));
+
+        Should.Throw<TypeKitAssertionException>(() => byHand.ShouldBeSuccess())
+              .Message.ShouldBe("Expected a success, but the Result<HandWrittenFault> is the error NotFound { Id = a }.");
+        Should.Throw<TypeKitAssertionException>(() => nested.ShouldBeSuccess())
+              .Message.ShouldBe("Expected a success, but the Result<StoreFault> is the error NotFound { Id = a }.");
+        Should.Throw<TypeKitAssertionException>(() => noCase.ShouldBeSuccess())
+              .Message.ShouldBe("Expected a success, but the Result<OrderFault> is the error CodoMetis.TypeKit.Testing.Tests.OrderFault.");
+        Should.Throw<TypeKitAssertionException>(() => masked.ShouldBeSuccess())
+              .Message.ShouldBe("Expected a success, but the Result<MaskedFault> is the error masked.");
     }
 
     /// <summary>A task's error is asserted on once awaited, through <c>ShouldBeError()</c>'s own form on the task.</summary>
