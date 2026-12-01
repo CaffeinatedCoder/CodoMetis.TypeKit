@@ -127,6 +127,11 @@ element schema, so `Quantity` gets no component at all, and both parameters are 
   - A parameter is what ASP.NET makes of a parameter of the underlying type. That's its schema for a
     number, a `Guid`, a date or an enum. For any other parsable type, such as NodaTime's `Instant` or
     a range, it's a bare `string`, whatever its JSON schema or another transformer says.
+  - On .NET 11, each case of a C# 15 union is described too. A value-object case gets its underlying
+    type's schema and a closed-set case the enum of its names, as if the union were over those types.
+  - A union with a nullable value-object case, such as `union(OrderId?, string)`, fails the whole
+    document on ASP.NET Core 11.0.0 with an `InvalidOperationException`. System.Text.Json's schema
+    exporter throws for any struct case with its own converter made nullable, before the package runs.
 - **Other transformers compose.** Say the document has a transformer for an underlying type, such as
   one that describes NodaTime's `Instant` as a date-time. Then a value object over `Instant` gets
   that description too, whichever of the two you added first.

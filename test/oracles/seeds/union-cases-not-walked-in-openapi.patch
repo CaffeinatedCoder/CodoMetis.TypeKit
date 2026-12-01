@@ -1,0 +1,24 @@
+Seed: The transformers walk no case of a C# 15 union, which ASP.NET Core 11 hands to none of them
+Oracles: UnionResponseTests
+Fails: every inlined row, the closed set as a component, and the cases with no component made elsewhere
+
+diff --git a/src/CodoMetis.TypeKit.AspNetCore/PolymorphicBaseBranch.cs b/src/CodoMetis.TypeKit.AspNetCore/PolymorphicBaseBranch.cs
+index 790533c..8d24969 100644
+--- a/src/CodoMetis.TypeKit.AspNetCore/PolymorphicBaseBranch.cs
++++ b/src/CodoMetis.TypeKit.AspNetCore/PolymorphicBaseBranch.cs
+@@ -53,15 +53,6 @@ internal static class PolymorphicBaseBranch
+     {
+         var info = context.JsonTypeInfo;
+ 
+-#if NET11_0_OR_GREATER
+-        if (UnionCases(schema, info) is { } cases)
+-        {
+-            for (var i = 0; i < cases.Count; i++)
+-                await VisitAsync(schema.AnyOf![i], info.Options.GetTypeInfo(cases[i].CaseType), property: null, Origin(context), transformer, cancellationToken);
+-            return;
+-        }
+-#endif
+-
+         if (info.PolymorphismOptions is not { } polymorphism || schema.AnyOf is not { } branches) return;
+ 
+         for (var i = polymorphism.DerivedTypes.Count; i < branches.Count; i++)

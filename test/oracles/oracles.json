@@ -84,6 +84,12 @@
     "against": "the same server-sent events endpoint over the wrapped type: the event's payload schema with every reference followed, and the event around it, in each OpenAPI 3.x version, as components and inlined"
   },
   {
+    "class": "UnionResponseTests",
+    "project": "CodoMetis.TypeKit.AspNetCore.Tests",
+    "kind": "differential",
+    "against": "the same union over the wrapped types: each case of a C# 15 union described as what it wraps, a closed set as its names, per document version, as components and inlined, in a response, a body property, a nullable property, a list element and a union's case"
+  },
+  {
     "class": "CollectionVariantTests",
     "project": "CodoMetis.TypeKit.EntityFrameworkCore.Tests",
     "kind": "differential",
