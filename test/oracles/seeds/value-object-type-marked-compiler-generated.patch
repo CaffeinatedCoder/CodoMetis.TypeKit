@@ -1,6 +1,6 @@
 Seed: The JSON aspect and the closed-set aspect mark the type itself [CompilerGenerated], so System.Text.Json's reflection resolver takes it as no case of a union
-Oracles: UnionCaseTests
-Fails: every reflection row: the cases, the write and read of each shape, and the union of generated types alone
+Oracles: UnionCaseTests, UnionJsonTests
+Fails: every reflection row: the cases, the write and read of each shape, and the union of generated types alone; in a woven project, the cases and the write of each union
 
 diff --git a/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs b/src/CodoMetis.TypeKit.Generators/ClosedSetAspect.cs
 index d92068f..a41a19c 100644

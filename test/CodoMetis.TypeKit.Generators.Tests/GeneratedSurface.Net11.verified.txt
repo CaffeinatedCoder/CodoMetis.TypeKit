@@ -24,6 +24,145 @@ CheckedPet
   static op_Inequality(CheckedPet, CheckedPet) : Boolean
   extension static CheckedPetExtensions.GetValue(CheckedPet) : UnionPet [IValueObject<CheckedPet, UnionPet>.Value]
   extension static CheckedPetExtensions.ValueOrNull(CheckedPet?) : UnionPet? [IValueObject<CheckedPet, UnionPet>.Value]
+KeyOrderId
+  CompareTo(KeyOrderId) : Int32 [IComparable<KeyOrderId>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(KeyOrderId) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Guid [IValueObject<KeyOrderId, Guid>.Value]
+  attribute GeneratedValueObjectAttribute<KeyOrderId, Guid>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<KeyOrderId>
+  implements IComparisonOperators<KeyOrderId, KeyOrderId, Boolean>
+  implements IEqualityOperators<KeyOrderId, KeyOrderId, Boolean>
+  implements IEquatable<KeyOrderId>
+  implements IFormattable
+  implements IParsable<KeyOrderId>
+  implements IPlainValueObject<KeyOrderId, Guid>
+  implements ISpanFormattable
+  implements ISpanParsable<KeyOrderId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<KeyOrderId>
+  implements IValue<Guid>
+  implements IValueObject<KeyOrderId, Guid>
+  implements IValueObjectMaterializer<KeyOrderId, Guid>
+  nested KeyOrderIdJsonConverter : JsonConverter<KeyOrderId>, IStoredJsonConverterSource [IValue<Guid>.KeyOrderIdJsonConverter]
+  nested KeyOrderIdTypeConverter : TypeConverter [IValue<Guid>.KeyOrderIdTypeConverter]
+  new()
+  static From(Guid) : KeyOrderId [IPlainValueObject<KeyOrderId, Guid>.From]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : KeyOrderId [IUtf8SpanParsable<KeyOrderId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : KeyOrderId [ISpanParsable<KeyOrderId>.Parse]
+  static Parse(String, IFormatProvider) : KeyOrderId [IParsable<KeyOrderId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out KeyOrderId) : Boolean [IUtf8SpanParsable<KeyOrderId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out KeyOrderId) : Boolean [ISpanParsable<KeyOrderId>.TryParse]
+  static TryParse(String, IFormatProvider, out KeyOrderId) : Boolean [IParsable<KeyOrderId>.TryParse]
+  static op_Equality(KeyOrderId, KeyOrderId) : Boolean
+  static op_GreaterThan(KeyOrderId, KeyOrderId) : Boolean [IComparisonOperators<KeyOrderId, KeyOrderId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(KeyOrderId, KeyOrderId) : Boolean [IComparisonOperators<KeyOrderId, KeyOrderId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(KeyOrderId, KeyOrderId) : Boolean
+  static op_LessThan(KeyOrderId, KeyOrderId) : Boolean [IComparisonOperators<KeyOrderId, KeyOrderId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(KeyOrderId, KeyOrderId) : Boolean [IComparisonOperators<KeyOrderId, KeyOrderId, Boolean>.op_LessThanOrEqual]
+  extension static KeyOrderIdExtensions.GetValue(KeyOrderId) : Guid [IValueObject<KeyOrderId, Guid>.Value]
+  extension static KeyOrderIdExtensions.ValueOrNull(KeyOrderId?) : Guid? [IValueObject<KeyOrderId, Guid>.Value]
+KeyQuantity
+  CompareTo(KeyQuantity) : Int32 [IComparable<KeyQuantity>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(KeyQuantity) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<KeyQuantity, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<KeyQuantity, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<KeyQuantity>
+  implements IComparisonOperators<KeyQuantity, KeyQuantity, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<KeyQuantity, KeyQuantity, Boolean>
+  implements IEquatable<KeyQuantity>
+  implements IFormattable
+  implements IMinMaxValue<KeyQuantity>
+  implements IParsable<KeyQuantity>
+  implements IPlainValueObject<KeyQuantity, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<KeyQuantity>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<KeyQuantity>
+  implements IValue<Int32>
+  implements IValueObject<KeyQuantity, Int32>
+  implements IValueObjectMaterializer<KeyQuantity, Int32>
+  nested KeyQuantityJsonConverter : JsonConverter<KeyQuantity>, IStoredJsonConverterSource [IValue<Int32>.KeyQuantityJsonConverter]
+  nested KeyQuantityTypeConverter : TypeConverter [IValue<Int32>.KeyQuantityTypeConverter]
+  new()
+  static From(Int32) : KeyQuantity [IPlainValueObject<KeyQuantity, Int32>.From]
+  static MaxValue : KeyQuantity [IMinMaxValue<KeyQuantity>.MaxValue]
+  static MinValue : KeyQuantity [IMinMaxValue<KeyQuantity>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : KeyQuantity [IUtf8SpanParsable<KeyQuantity>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : KeyQuantity [ISpanParsable<KeyQuantity>.Parse]
+  static Parse(String, IFormatProvider) : KeyQuantity [IParsable<KeyQuantity>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out KeyQuantity) : Boolean [IUtf8SpanParsable<KeyQuantity>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out KeyQuantity) : Boolean [ISpanParsable<KeyQuantity>.TryParse]
+  static TryParse(String, IFormatProvider, out KeyQuantity) : Boolean [IParsable<KeyQuantity>.TryParse]
+  static op_Equality(KeyQuantity, KeyQuantity) : Boolean
+  static op_GreaterThan(KeyQuantity, KeyQuantity) : Boolean [IComparisonOperators<KeyQuantity, KeyQuantity, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(KeyQuantity, KeyQuantity) : Boolean [IComparisonOperators<KeyQuantity, KeyQuantity, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(KeyQuantity, KeyQuantity) : Boolean
+  static op_LessThan(KeyQuantity, KeyQuantity) : Boolean [IComparisonOperators<KeyQuantity, KeyQuantity, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(KeyQuantity, KeyQuantity) : Boolean [IComparisonOperators<KeyQuantity, KeyQuantity, Boolean>.op_LessThanOrEqual]
+  extension static KeyQuantityExtensions.GetValue(KeyQuantity) : Int32 [IValueObject<KeyQuantity, Int32>.Value]
+  extension static KeyQuantityExtensions.ValueOrNull(KeyQuantity?) : Int32? [IValueObject<KeyQuantity, Int32>.Value]
+KeySku
+  CompareTo(KeySku) : Int32 [IComparable<KeySku>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(KeySku) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : String [IValueObject<KeySku, String>.Value]
+  attribute GeneratedValueObjectAttribute<KeySku, String>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<KeySku>
+  implements IComparisonOperators<KeySku, KeySku, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<KeySku, KeySku, Boolean>
+  implements IEquatable<KeySku>
+  implements IFormattable
+  implements IParsable<KeySku>
+  implements IPlainValueObject<KeySku, String>
+  implements ISpanParsable<KeySku>
+  implements IValue<String>
+  implements IValueObject<KeySku, String>
+  implements IValueObjectMaterializer<KeySku, String>
+  nested KeySkuJsonConverter : JsonConverter<KeySku>, IStoredJsonConverterSource [IValue<String>.KeySkuJsonConverter]
+  nested KeySkuTypeConverter : TypeConverter [IValue<String>.KeySkuTypeConverter]
+  new()
+  static From(String) : KeySku [IPlainValueObject<KeySku, String>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : KeySku [ISpanParsable<KeySku>.Parse]
+  static Parse(String, IFormatProvider) : KeySku [IParsable<KeySku>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out KeySku) : Boolean [ISpanParsable<KeySku>.TryParse]
+  static TryParse(String, IFormatProvider, out KeySku) : Boolean [IParsable<KeySku>.TryParse]
+  static op_Equality(KeySku, KeySku) : Boolean
+  static op_GreaterThan(KeySku, KeySku) : Boolean [IComparisonOperators<KeySku, KeySku, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(KeySku, KeySku) : Boolean [IComparisonOperators<KeySku, KeySku, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(KeySku, KeySku) : Boolean
+  static op_LessThan(KeySku, KeySku) : Boolean [IComparisonOperators<KeySku, KeySku, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(KeySku, KeySku) : Boolean [IComparisonOperators<KeySku, KeySku, Boolean>.op_LessThanOrEqual]
+  extension static KeySkuExtensions.GetValue(KeySku) : String [IValueObject<KeySku, String>.Value]
+  extension static KeySkuExtensions.ValueOrNull(KeySku?) : String [IValueObject<KeySku, String>.Value]
 NumberOrTextId
   Equals(NumberOrTextId) : Boolean
   Equals(Object) : Boolean
@@ -139,6 +278,49 @@ ShapeId
   static op_Inequality(ShapeId, ShapeId) : Boolean
   extension static ShapeIdExtensions.GetValue(ShapeId) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
   extension static ShapeIdExtensions.ValueOrNull(ShapeId?) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
+Slug
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(Slug) : Int32 [IComparable<Slug>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(Slug) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<Slug, SlugFault> [IValidatedValue<Slug, String, SlugFault>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : String [IValueObject<Slug, String>.Value]
+  attribute GeneratedValueObjectAttribute<Slug, String>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<Slug>
+  implements IComparisonOperators<Slug, Slug, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<Slug, Slug, Boolean>
+  implements IEquatable<Slug>
+  implements IFormattable
+  implements IParsable<Slug>
+  implements ISpanParsable<Slug>
+  implements IValidatedValue<Slug, String, SlugFault>
+  implements IValueObject<Slug, String>
+  implements IValueObjectMaterializer<Slug, String>
+  nested SlugJsonConverter : JsonConverter<Slug>, IStoredJsonConverterSource [IValidatedValue<Slug, String, SlugFault>.SlugJsonConverter]
+  nested SlugTypeConverter : TypeConverter [IValidatedValue<Slug, String, SlugFault>.SlugTypeConverter]
+  new()
+  static Create(String) : Result<Slug, SlugFault>
+  static FromKnownGood(String, String) : Slug [IValidatedValue<Slug, String, SlugFault>.FromKnownGood]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : Slug [ISpanParsable<Slug>.Parse]
+  static Parse(String, IFormatProvider) : Slug [IParsable<Slug>.Parse]
+  static TryFrom(String) : Option<Slug> [IValidatedValue<Slug, String, SlugFault>.TryFrom]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out Slug) : Boolean [ISpanParsable<Slug>.TryParse]
+  static TryParse(String, IFormatProvider, out Slug) : Boolean [IParsable<Slug>.TryParse]
+  static op_Equality(Slug, Slug) : Boolean
+  static op_GreaterThan(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(Slug, Slug) : Boolean
+  static op_LessThan(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_LessThanOrEqual]
+  extension static SlugExtensions.GetValue(Slug) : String [IValueObject<Slug, String>.Value]
+  extension static SlugExtensions.ValueOrNull(Slug?) : String [IValueObject<Slug, String>.Value]
 UnionSuit
   Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<UnionSuit>.Match]
   Name : String [IClosedSet<UnionSuit>.Name]

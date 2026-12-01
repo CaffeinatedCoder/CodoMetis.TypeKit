@@ -6,6 +6,14 @@
     </PropertyGroup>
 
     <!--
+      C# 15 on net11.0, the SDK's default there, so this project, which the fabric weaves, can declare a union over
+      value objects and return it from an endpoint (UnionResponseTests, issue 272). net10.0 stays on C# 14.
+    -->
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <LangVersion>15</LangVersion>
+    </PropertyGroup>
+
+    <!--
       The OpenAPI satellite against value objects the real generators wove: a probe host with minimal
       APIs and MVC controllers, whose emitted document the tests read. Every value-object shape sits
       beside a control that uses the wrapped type directly, and the two must publish the same schema.

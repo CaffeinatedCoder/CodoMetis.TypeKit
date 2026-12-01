@@ -32,7 +32,9 @@
 //            host that reaches the generators through a domain library, and one project with everything. The
 //            OpenAPI package's source generator is the newest analyzer a consumer loads, and it comes from NuGet,
 //            so no installed SDK has an older one to fall back to: a Generators package whose Metalama compiles
-//            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has. And a
+//            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has. A
+//            third project, a woven console with the test assertions, checks a union error's case through the
+//            Testing package's net11.0 asset (issue 210). And a
 //            woven class library at C# 15 whose build must fail with CMTK0010 at a type that is no union or no closed
 //            class, and only there (decision 142).
 //   aot11    aot on net11.0, with OpenAPI 11, EF Core 11 and its `dotnet ef`: the Native AOT run of the second target
@@ -809,6 +811,11 @@ namespace ConsumerSmokeTest
             File.WriteAllText(web, File.ReadAllText(web).Replace("</PropertyGroup>", "  <NoWarn>$(NoWarn);ASP0020</NoWarn>\n  </PropertyGroup>", StringComparison.Ordinal));
             BuildAndRun("net11.web");
 
+            Console.WriteLine("==> net11: Checks has the generators and the test assertions, and asserts on a union error's case");
+            NewProject(framework, "console", "net11/Checks", ["CodoMetis.TypeKit.Generators", "CodoMetis.TypeKit.Testing"]);
+            Write("Program.cs", "net11/Program.cs");
+            BuildAndRun("net11.checks");
+
             Console.WriteLine("==> net11: asserting");
             foreach (var consumer in (string[])["net11.host", "net11.web"])
             {
@@ -832,6 +839,13 @@ namespace ConsumerSmokeTest
                 AssertContains("\"o\".\"Code\" LIKE", $"{consumer}.out", ".Value in a query translates to the bare column on EF Core 11");
                 AssertContains("found=ABC:2", $"{consumer}.out", "value objects round-trip through the database");
             }
+
+            Console.WriteLine("  net11.checks:");
+            AssertVersions("net11.checks.packages");
+            AssertContains($"\"lib/{framework}/CodoMetis.TypeKit.Testing.dll\": {{", "net11.checks.assets", $"the restore chose the {framework} asset of CodoMetis.TypeKit.Testing");
+            AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.Testing.dll\": {", "net11.checks.assets", "and not the net10.0 one");
+            AssertContains("case=SlugTooLong:13", "net11.checks.out", "ShouldBeCase hands back the case of a union error, in a woven net11.0 project");
+            AssertContains("case-failed=Expected the case SlugTooLong, but the SlugFault is the case SlugBlank (its content is not printed).", "net11.checks.out", "a failed ShouldBeCase names both cases");
 
             Net11Guard();
         }
