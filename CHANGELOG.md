@@ -15,6 +15,7 @@ section is the GitHub release's notes.
 ### Added
 
 - Generators: on .NET 11, a value object can wrap a C# 15 union or a `closed` class, and is written to JSON as what it wraps, byte for byte. A source-generated context, which Native AOT needs, lists the union or the closed class beside the value object ([Unions and closed classes](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes), [#223](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/223)).
+- Generators README: on .NET 11, `"X"` formats a value object over a `double`, `float` or `Half` as a hex float, as it does the underlying type, and `Parse` rejects one; a value object offers no `TryParsePartial` ([Parsing and formatting](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting), [#319](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/319)).
 
 ### Changed
 

@@ -2164,6 +2164,59 @@
     ]
   },
   {
+    "id": "C34-no-try-parse-partial",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "A value object doesn't offer it, because its members are the same on .NET 10 and .NET 11.",
+    "claim": "A value object doesn't offer it, because its members are the same on .NET 10 and .NET 11.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-parse-rejects-a-hex-float",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "so the value object's `Parse` rejects it too, without quoting it.",
+    "claim": "so the value object's `Parse` rejects it too, without quoting it.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-x-is-a-hex-float-on-net-11",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "A value object over one writes the same.",
+    "claim": "A value object over one writes the same.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-x-throws-on-net-10",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "On .NET 10 the format throws `FormatException`, for the value object as for the underlying type.",
+    "claim": "On .NET 10 the format throws `FormatException`, for the value object as for the underlying type.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",
