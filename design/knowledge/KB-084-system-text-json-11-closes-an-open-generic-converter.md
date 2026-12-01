@@ -1,0 +1,30 @@
+---
+verified: 2026-12-01
+pins:
+  - sdk 11.0.1xx
+  - external System.Text.Json 11.0.0
+  - external System.Text.Json 10.0.15
+source: measured on runtimes 10.0.15 and 11.0.0 with SDK 11.0.100 (test/CodoMetis.TypeKit.Facts/KB084.cs; spikes/OpenGenericPatchConverter, JIT and Native AOT on osx-arm64); dotnet/runtime pull request 123209 ("JsonConverterAttribute now supports open generic converter types on generic types when the type parameter arity matches"), listed in What's new in .NET 11 libraries
+turned-on: issue 262 and decision 146 (Patch<T> keeps its registry on net11.0)
+test: test/CodoMetis.TypeKit.Facts/KB084.cs
+---
+
+# KB-084. System.Text.Json 11 closes an open generic converter over the type's arguments, and the generator needs it accessible
+
+`[JsonConverter(typeof(BoxConverter<>))]` on `Box<T>`:
+
+| | System.Text.Json 10.0.15 | System.Text.Json 11.0.0 |
+|---|---|---|
+| Reflection resolver | refuses at run time (`ContainsGenericParameters`) | `BoxConverter<T>` for each `Box<T>`, made with `MakeGenericType` |
+| Source generator, converter public | SYSLIB1220, no metadata for `Box<T>` | `new BoxConverter<T>()` in the context's code, the arguments closed |
+| Source generator, converter internal to another assembly | SYSLIB1220 | SYSLIB1220 ("is not a converter type or does not contain an accessible parameterless constructor") and SYSLIB1030, no metadata for `Box<T>` |
+
+**Under Native AOT** (ILCompiler 11.0.0, measured in spikes/OpenGenericPatchConverter): the context's path reads and
+writes, and so does the reflection resolver for a `Box<T>` at the root of the call, where the context already
+compiled the closed converter.
+
+**The generator generates nothing for `T`.** Behind the converter it sees no `T`, as behind a factory: a class `T`
+must still be listed in the context, and the serializer's refusal names it.
+
+**What it does not change.** A context compiled against an assembly whose attribute names a factory keeps calling
+that factory, whichever assembly it runs against; the attribute is read when the context is compiled.

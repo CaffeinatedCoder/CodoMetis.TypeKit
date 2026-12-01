@@ -5397,6 +5397,57 @@ ParityByte
   static op_LessThanOrEqual(ParityByte, ParityByte) : Boolean [IComparisonOperators<ParityByte, ParityByte, Boolean>.op_LessThanOrEqual]
   extension static ParityByteExtensions.GetValue(ParityByte) : Byte [IValueObject<ParityByte, Byte>.Value]
   extension static ParityByteExtensions.ValueOrNull(ParityByte?) : Byte? [IValueObject<ParityByte, Byte>.Value]
+ParityClassAmount
+  <Clone>$() : ParityClassAmount
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassAmount) : Int32 [IComparable<ParityClassAmount>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassAmount) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal [IValueObject<ParityClassAmount, Decimal>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassAmount, Decimal>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassAmount>
+  implements IComparisonOperators<ParityClassAmount, ParityClassAmount, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassAmount, ParityClassAmount, Boolean>
+  implements IEquatable<ParityClassAmount>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassAmount>
+  implements IParsable<ParityClassAmount>
+  implements IPlainValueObject<ParityClassAmount, Decimal>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassAmount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ParityClassAmount>
+  implements IValue<Decimal>
+  implements IValueObject<ParityClassAmount, Decimal>
+  implements IValueObjectMaterializer<ParityClassAmount, Decimal>
+  nested ParityClassAmountJsonConverter : JsonConverter<ParityClassAmount>, IStoredJsonConverterSource [IValue<Decimal>.ParityClassAmountJsonConverter]
+  nested ParityClassAmountTypeConverter : TypeConverter [IValue<Decimal>.ParityClassAmountTypeConverter]
+  static From(Decimal) : ParityClassAmount [IPlainValueObject<ParityClassAmount, Decimal>.From]
+  static MaxValue : ParityClassAmount [IMinMaxValue<ParityClassAmount>.MaxValue]
+  static MinValue : ParityClassAmount [IMinMaxValue<ParityClassAmount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ParityClassAmount [IUtf8SpanParsable<ParityClassAmount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassAmount [ISpanParsable<ParityClassAmount>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassAmount [IParsable<ParityClassAmount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ParityClassAmount) : Boolean [IUtf8SpanParsable<ParityClassAmount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassAmount) : Boolean [ISpanParsable<ParityClassAmount>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassAmount) : Boolean [IParsable<ParityClassAmount>.TryParse]
+  static op_Equality(ParityClassAmount, ParityClassAmount) : Boolean
+  static op_GreaterThan(ParityClassAmount, ParityClassAmount) : Boolean [IComparisonOperators<ParityClassAmount, ParityClassAmount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassAmount, ParityClassAmount) : Boolean [IComparisonOperators<ParityClassAmount, ParityClassAmount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassAmount, ParityClassAmount) : Boolean
+  static op_LessThan(ParityClassAmount, ParityClassAmount) : Boolean [IComparisonOperators<ParityClassAmount, ParityClassAmount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassAmount, ParityClassAmount) : Boolean [IComparisonOperators<ParityClassAmount, ParityClassAmount, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassAmountExtensions.GetValue(ParityClassAmount) : Decimal [IValueObject<ParityClassAmount, Decimal>.Value]
+  extension static ParityClassAmountExtensions.ValueOrNull(ParityClassAmount) : Decimal? [IValueObject<ParityClassAmount, Decimal>.Value]
 ParityClassCount
   <Clone>$() : ParityClassCount
   CompareTo(Object) : Int32 [IComparable.CompareTo]
@@ -5448,6 +5499,374 @@ ParityClassCount
   static op_LessThanOrEqual(ParityClassCount, ParityClassCount) : Boolean [IComparisonOperators<ParityClassCount, ParityClassCount, Boolean>.op_LessThanOrEqual]
   extension static ParityClassCountExtensions.GetValue(ParityClassCount) : Int32 [IValueObject<ParityClassCount, Int32>.Value]
   extension static ParityClassCountExtensions.ValueOrNull(ParityClassCount) : Int32? [IValueObject<ParityClassCount, Int32>.Value]
+ParityClassDate
+  <Clone>$() : ParityClassDate
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassDate) : Int32 [IComparable<ParityClassDate>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassDate) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : DateOnly [IValueObject<ParityClassDate, DateOnly>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassDate, DateOnly>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassDate>
+  implements IComparisonOperators<ParityClassDate, ParityClassDate, Boolean>
+  implements IEqualityOperators<ParityClassDate, ParityClassDate, Boolean>
+  implements IEquatable<ParityClassDate>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassDate>
+  implements IParsable<ParityClassDate>
+  implements IPlainValueObject<ParityClassDate, DateOnly>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassDate>
+  implements IUtf8SpanFormattable
+  implements IValue<DateOnly>
+  implements IValueObject<ParityClassDate, DateOnly>
+  implements IValueObjectMaterializer<ParityClassDate, DateOnly>
+  nested ParityClassDateJsonConverter : JsonConverter<ParityClassDate>, IStoredJsonConverterSource [IValue<DateOnly>.ParityClassDateJsonConverter]
+  nested ParityClassDateTypeConverter : TypeConverter [IValue<DateOnly>.ParityClassDateTypeConverter]
+  static From(DateOnly) : ParityClassDate [IPlainValueObject<ParityClassDate, DateOnly>.From]
+  static MaxValue : ParityClassDate [IMinMaxValue<ParityClassDate>.MaxValue]
+  static MinValue : ParityClassDate [IMinMaxValue<ParityClassDate>.MinValue]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassDate [ISpanParsable<ParityClassDate>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassDate [IParsable<ParityClassDate>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassDate) : Boolean [ISpanParsable<ParityClassDate>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassDate) : Boolean [IParsable<ParityClassDate>.TryParse]
+  static op_Equality(ParityClassDate, ParityClassDate) : Boolean
+  static op_GreaterThan(ParityClassDate, ParityClassDate) : Boolean [IComparisonOperators<ParityClassDate, ParityClassDate, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassDate, ParityClassDate) : Boolean [IComparisonOperators<ParityClassDate, ParityClassDate, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassDate, ParityClassDate) : Boolean
+  static op_LessThan(ParityClassDate, ParityClassDate) : Boolean [IComparisonOperators<ParityClassDate, ParityClassDate, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassDate, ParityClassDate) : Boolean [IComparisonOperators<ParityClassDate, ParityClassDate, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassDateExtensions.GetValue(ParityClassDate) : DateOnly [IValueObject<ParityClassDate, DateOnly>.Value]
+  extension static ParityClassDateExtensions.ValueOrNull(ParityClassDate) : DateOnly? [IValueObject<ParityClassDate, DateOnly>.Value]
+ParityClassFlag
+  <Clone>$() : ParityClassFlag
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassFlag) : Int32 [IComparable<ParityClassFlag>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassFlag) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : Boolean [IValueObject<ParityClassFlag, Boolean>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassFlag, Boolean>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassFlag>
+  implements IComparisonOperators<ParityClassFlag, ParityClassFlag, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassFlag, ParityClassFlag, Boolean>
+  implements IEquatable<ParityClassFlag>
+  implements IFormattable
+  implements IParsable<ParityClassFlag>
+  implements IPlainValueObject<ParityClassFlag, Boolean>
+  implements ISpanParsable<ParityClassFlag>
+  implements IValue<Boolean>
+  implements IValueObject<ParityClassFlag, Boolean>
+  implements IValueObjectMaterializer<ParityClassFlag, Boolean>
+  nested ParityClassFlagJsonConverter : JsonConverter<ParityClassFlag>, IStoredJsonConverterSource [IValue<Boolean>.ParityClassFlagJsonConverter]
+  nested ParityClassFlagTypeConverter : TypeConverter [IValue<Boolean>.ParityClassFlagTypeConverter]
+  static From(Boolean) : ParityClassFlag [IPlainValueObject<ParityClassFlag, Boolean>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassFlag [ISpanParsable<ParityClassFlag>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassFlag [IParsable<ParityClassFlag>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassFlag) : Boolean [ISpanParsable<ParityClassFlag>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassFlag) : Boolean [IParsable<ParityClassFlag>.TryParse]
+  static op_Equality(ParityClassFlag, ParityClassFlag) : Boolean
+  static op_GreaterThan(ParityClassFlag, ParityClassFlag) : Boolean [IComparisonOperators<ParityClassFlag, ParityClassFlag, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassFlag, ParityClassFlag) : Boolean [IComparisonOperators<ParityClassFlag, ParityClassFlag, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassFlag, ParityClassFlag) : Boolean
+  static op_LessThan(ParityClassFlag, ParityClassFlag) : Boolean [IComparisonOperators<ParityClassFlag, ParityClassFlag, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassFlag, ParityClassFlag) : Boolean [IComparisonOperators<ParityClassFlag, ParityClassFlag, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassFlagExtensions.GetValue(ParityClassFlag) : Boolean [IValueObject<ParityClassFlag, Boolean>.Value]
+  extension static ParityClassFlagExtensions.ValueOrNull(ParityClassFlag) : Boolean? [IValueObject<ParityClassFlag, Boolean>.Value]
+ParityClassId
+  <Clone>$() : ParityClassId
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassId) : Int32 [IComparable<ParityClassId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Guid [IValueObject<ParityClassId, Guid>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassId, Guid>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassId>
+  implements IComparisonOperators<ParityClassId, ParityClassId, Boolean>
+  implements IEqualityOperators<ParityClassId, ParityClassId, Boolean>
+  implements IEquatable<ParityClassId>
+  implements IFormattable
+  implements IParsable<ParityClassId>
+  implements IPlainValueObject<ParityClassId, Guid>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ParityClassId>
+  implements IValue<Guid>
+  implements IValueObject<ParityClassId, Guid>
+  implements IValueObjectMaterializer<ParityClassId, Guid>
+  nested ParityClassIdJsonConverter : JsonConverter<ParityClassId>, IStoredJsonConverterSource [IValue<Guid>.ParityClassIdJsonConverter]
+  nested ParityClassIdTypeConverter : TypeConverter [IValue<Guid>.ParityClassIdTypeConverter]
+  static From(Guid) : ParityClassId [IPlainValueObject<ParityClassId, Guid>.From]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ParityClassId [IUtf8SpanParsable<ParityClassId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassId [ISpanParsable<ParityClassId>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassId [IParsable<ParityClassId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ParityClassId) : Boolean [IUtf8SpanParsable<ParityClassId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassId) : Boolean [ISpanParsable<ParityClassId>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassId) : Boolean [IParsable<ParityClassId>.TryParse]
+  static op_Equality(ParityClassId, ParityClassId) : Boolean
+  static op_GreaterThan(ParityClassId, ParityClassId) : Boolean [IComparisonOperators<ParityClassId, ParityClassId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassId, ParityClassId) : Boolean [IComparisonOperators<ParityClassId, ParityClassId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassId, ParityClassId) : Boolean
+  static op_LessThan(ParityClassId, ParityClassId) : Boolean [IComparisonOperators<ParityClassId, ParityClassId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassId, ParityClassId) : Boolean [IComparisonOperators<ParityClassId, ParityClassId, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassIdExtensions.GetValue(ParityClassId) : Guid [IValueObject<ParityClassId, Guid>.Value]
+  extension static ParityClassIdExtensions.ValueOrNull(ParityClassId) : Guid? [IValueObject<ParityClassId, Guid>.Value]
+ParityClassMoment
+  <Clone>$() : ParityClassMoment
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassMoment) : Int32 [IComparable<ParityClassMoment>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassMoment) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : DateTimeOffset [IValueObject<ParityClassMoment, DateTimeOffset>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassMoment, DateTimeOffset>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassMoment>
+  implements IComparisonOperators<ParityClassMoment, ParityClassMoment, Boolean>
+  implements IEqualityOperators<ParityClassMoment, ParityClassMoment, Boolean>
+  implements IEquatable<ParityClassMoment>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassMoment>
+  implements IParsable<ParityClassMoment>
+  implements IPlainValueObject<ParityClassMoment, DateTimeOffset>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassMoment>
+  implements IUtf8SpanFormattable
+  implements IValue<DateTimeOffset>
+  implements IValueObject<ParityClassMoment, DateTimeOffset>
+  implements IValueObjectMaterializer<ParityClassMoment, DateTimeOffset>
+  nested ParityClassMomentJsonConverter : JsonConverter<ParityClassMoment>, IStoredJsonConverterSource [IValue<DateTimeOffset>.ParityClassMomentJsonConverter]
+  nested ParityClassMomentTypeConverter : TypeConverter [IValue<DateTimeOffset>.ParityClassMomentTypeConverter]
+  static From(DateTimeOffset) : ParityClassMoment [IPlainValueObject<ParityClassMoment, DateTimeOffset>.From]
+  static MaxValue : ParityClassMoment [IMinMaxValue<ParityClassMoment>.MaxValue]
+  static MinValue : ParityClassMoment [IMinMaxValue<ParityClassMoment>.MinValue]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassMoment [ISpanParsable<ParityClassMoment>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassMoment [IParsable<ParityClassMoment>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassMoment) : Boolean [ISpanParsable<ParityClassMoment>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassMoment) : Boolean [IParsable<ParityClassMoment>.TryParse]
+  static op_Equality(ParityClassMoment, ParityClassMoment) : Boolean
+  static op_GreaterThan(ParityClassMoment, ParityClassMoment) : Boolean [IComparisonOperators<ParityClassMoment, ParityClassMoment, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassMoment, ParityClassMoment) : Boolean [IComparisonOperators<ParityClassMoment, ParityClassMoment, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassMoment, ParityClassMoment) : Boolean
+  static op_LessThan(ParityClassMoment, ParityClassMoment) : Boolean [IComparisonOperators<ParityClassMoment, ParityClassMoment, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassMoment, ParityClassMoment) : Boolean [IComparisonOperators<ParityClassMoment, ParityClassMoment, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassMomentExtensions.GetValue(ParityClassMoment) : DateTimeOffset [IValueObject<ParityClassMoment, DateTimeOffset>.Value]
+  extension static ParityClassMomentExtensions.ValueOrNull(ParityClassMoment) : DateTimeOffset? [IValueObject<ParityClassMoment, DateTimeOffset>.Value]
+ParityClassRatio
+  <Clone>$() : ParityClassRatio
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassRatio) : Int32 [IComparable<ParityClassRatio>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassRatio) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Double [IValueObject<ParityClassRatio, Double>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassRatio, Double>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassRatio>
+  implements IComparisonOperators<ParityClassRatio, ParityClassRatio, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassRatio, ParityClassRatio, Boolean>
+  implements IEquatable<ParityClassRatio>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassRatio>
+  implements IParsable<ParityClassRatio>
+  implements IPlainValueObject<ParityClassRatio, Double>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassRatio>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ParityClassRatio>
+  implements IValue<Double>
+  implements IValueObject<ParityClassRatio, Double>
+  implements IValueObjectMaterializer<ParityClassRatio, Double>
+  nested ParityClassRatioJsonConverter : JsonConverter<ParityClassRatio>, IStoredJsonConverterSource [IValue<Double>.ParityClassRatioJsonConverter]
+  nested ParityClassRatioTypeConverter : TypeConverter [IValue<Double>.ParityClassRatioTypeConverter]
+  static From(Double) : ParityClassRatio [IPlainValueObject<ParityClassRatio, Double>.From]
+  static MaxValue : ParityClassRatio [IMinMaxValue<ParityClassRatio>.MaxValue]
+  static MinValue : ParityClassRatio [IMinMaxValue<ParityClassRatio>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ParityClassRatio [IUtf8SpanParsable<ParityClassRatio>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassRatio [ISpanParsable<ParityClassRatio>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassRatio [IParsable<ParityClassRatio>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ParityClassRatio) : Boolean [IUtf8SpanParsable<ParityClassRatio>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassRatio) : Boolean [ISpanParsable<ParityClassRatio>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassRatio) : Boolean [IParsable<ParityClassRatio>.TryParse]
+  static op_Equality(ParityClassRatio, ParityClassRatio) : Boolean
+  static op_GreaterThan(ParityClassRatio, ParityClassRatio) : Boolean [IComparisonOperators<ParityClassRatio, ParityClassRatio, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassRatio, ParityClassRatio) : Boolean [IComparisonOperators<ParityClassRatio, ParityClassRatio, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassRatio, ParityClassRatio) : Boolean
+  static op_LessThan(ParityClassRatio, ParityClassRatio) : Boolean [IComparisonOperators<ParityClassRatio, ParityClassRatio, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassRatio, ParityClassRatio) : Boolean [IComparisonOperators<ParityClassRatio, ParityClassRatio, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassRatioExtensions.GetValue(ParityClassRatio) : Double [IValueObject<ParityClassRatio, Double>.Value]
+  extension static ParityClassRatioExtensions.ValueOrNull(ParityClassRatio) : Double? [IValueObject<ParityClassRatio, Double>.Value]
+ParityClassTime
+  <Clone>$() : ParityClassTime
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassTime) : Int32 [IComparable<ParityClassTime>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassTime) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : TimeOnly [IValueObject<ParityClassTime, TimeOnly>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassTime, TimeOnly>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassTime>
+  implements IComparisonOperators<ParityClassTime, ParityClassTime, Boolean>
+  implements IEqualityOperators<ParityClassTime, ParityClassTime, Boolean>
+  implements IEquatable<ParityClassTime>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassTime>
+  implements IParsable<ParityClassTime>
+  implements IPlainValueObject<ParityClassTime, TimeOnly>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassTime>
+  implements IUtf8SpanFormattable
+  implements IValue<TimeOnly>
+  implements IValueObject<ParityClassTime, TimeOnly>
+  implements IValueObjectMaterializer<ParityClassTime, TimeOnly>
+  nested ParityClassTimeJsonConverter : JsonConverter<ParityClassTime>, IStoredJsonConverterSource [IValue<TimeOnly>.ParityClassTimeJsonConverter]
+  nested ParityClassTimeTypeConverter : TypeConverter [IValue<TimeOnly>.ParityClassTimeTypeConverter]
+  static From(TimeOnly) : ParityClassTime [IPlainValueObject<ParityClassTime, TimeOnly>.From]
+  static MaxValue : ParityClassTime [IMinMaxValue<ParityClassTime>.MaxValue]
+  static MinValue : ParityClassTime [IMinMaxValue<ParityClassTime>.MinValue]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassTime [ISpanParsable<ParityClassTime>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassTime [IParsable<ParityClassTime>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassTime) : Boolean [ISpanParsable<ParityClassTime>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassTime) : Boolean [IParsable<ParityClassTime>.TryParse]
+  static op_Equality(ParityClassTime, ParityClassTime) : Boolean
+  static op_GreaterThan(ParityClassTime, ParityClassTime) : Boolean [IComparisonOperators<ParityClassTime, ParityClassTime, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassTime, ParityClassTime) : Boolean [IComparisonOperators<ParityClassTime, ParityClassTime, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassTime, ParityClassTime) : Boolean
+  static op_LessThan(ParityClassTime, ParityClassTime) : Boolean [IComparisonOperators<ParityClassTime, ParityClassTime, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassTime, ParityClassTime) : Boolean [IComparisonOperators<ParityClassTime, ParityClassTime, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassTimeExtensions.GetValue(ParityClassTime) : TimeOnly [IValueObject<ParityClassTime, TimeOnly>.Value]
+  extension static ParityClassTimeExtensions.ValueOrNull(ParityClassTime) : TimeOnly? [IValueObject<ParityClassTime, TimeOnly>.Value]
+ParityClassTimestamp
+  <Clone>$() : ParityClassTimestamp
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassTimestamp) : Int32 [IComparable<ParityClassTimestamp>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassTimestamp) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : DateTime [IValueObject<ParityClassTimestamp, DateTime>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassTimestamp, DateTime>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassTimestamp>
+  implements IComparisonOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>
+  implements IEquatable<ParityClassTimestamp>
+  implements IFormattable
+  implements IMinMaxValue<ParityClassTimestamp>
+  implements IParsable<ParityClassTimestamp>
+  implements IPlainValueObject<ParityClassTimestamp, DateTime>
+  implements ISpanFormattable
+  implements ISpanParsable<ParityClassTimestamp>
+  implements IUtf8SpanFormattable
+  implements IValue<DateTime>
+  implements IValueObject<ParityClassTimestamp, DateTime>
+  implements IValueObjectMaterializer<ParityClassTimestamp, DateTime>
+  nested ParityClassTimestampJsonConverter : JsonConverter<ParityClassTimestamp>, IStoredJsonConverterSource [IValue<DateTime>.ParityClassTimestampJsonConverter]
+  nested ParityClassTimestampTypeConverter : TypeConverter [IValue<DateTime>.ParityClassTimestampTypeConverter]
+  static From(DateTime) : ParityClassTimestamp [IPlainValueObject<ParityClassTimestamp, DateTime>.From]
+  static MaxValue : ParityClassTimestamp [IMinMaxValue<ParityClassTimestamp>.MaxValue]
+  static MinValue : ParityClassTimestamp [IMinMaxValue<ParityClassTimestamp>.MinValue]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ParityClassTimestamp [ISpanParsable<ParityClassTimestamp>.Parse]
+  static Parse(String, IFormatProvider) : ParityClassTimestamp [IParsable<ParityClassTimestamp>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ParityClassTimestamp) : Boolean [ISpanParsable<ParityClassTimestamp>.TryParse]
+  static TryParse(String, IFormatProvider, out ParityClassTimestamp) : Boolean [IParsable<ParityClassTimestamp>.TryParse]
+  static op_Equality(ParityClassTimestamp, ParityClassTimestamp) : Boolean
+  static op_GreaterThan(ParityClassTimestamp, ParityClassTimestamp) : Boolean [IComparisonOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassTimestamp, ParityClassTimestamp) : Boolean [IComparisonOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassTimestamp, ParityClassTimestamp) : Boolean
+  static op_LessThan(ParityClassTimestamp, ParityClassTimestamp) : Boolean [IComparisonOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassTimestamp, ParityClassTimestamp) : Boolean [IComparisonOperators<ParityClassTimestamp, ParityClassTimestamp, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassTimestampExtensions.GetValue(ParityClassTimestamp) : DateTime [IValueObject<ParityClassTimestamp, DateTime>.Value]
+  extension static ParityClassTimestampExtensions.ValueOrNull(ParityClassTimestamp) : DateTime? [IValueObject<ParityClassTimestamp, DateTime>.Value]
+ParityClassWeekday
+  <Clone>$() : ParityClassWeekday
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ParityClassWeekday) : Int32 [IComparable<ParityClassWeekday>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ParityClassWeekday) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : DayOfWeek [IValueObject<ParityClassWeekday, DayOfWeek>.Value]
+  attribute GeneratedValueObjectAttribute<ParityClassWeekday, DayOfWeek>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ParityClassWeekday>
+  implements IComparisonOperators<ParityClassWeekday, ParityClassWeekday, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ParityClassWeekday, ParityClassWeekday, Boolean>
+  implements IEquatable<ParityClassWeekday>
+  implements IFormattable
+  implements IParsable<ParityClassWeekday>
+  implements IPlainValueObject<ParityClassWeekday, DayOfWeek>
+  implements ISpanFormattable
+  implements IValue<DayOfWeek>
+  implements IValueObject<ParityClassWeekday, DayOfWeek>
+  implements IValueObjectMaterializer<ParityClassWeekday, DayOfWeek>
+  nested ParityClassWeekdayJsonConverter : JsonConverter<ParityClassWeekday>, IStoredJsonConverterSource [IValue<DayOfWeek>.ParityClassWeekdayJsonConverter]
+  nested ParityClassWeekdayTypeConverter : TypeConverter [IValue<DayOfWeek>.ParityClassWeekdayTypeConverter]
+  static From(DayOfWeek) : ParityClassWeekday [IPlainValueObject<ParityClassWeekday, DayOfWeek>.From]
+  static Parse(String, IFormatProvider) : ParityClassWeekday [IParsable<ParityClassWeekday>.Parse]
+  static TryParse(String, IFormatProvider, out ParityClassWeekday) : Boolean [IParsable<ParityClassWeekday>.TryParse]
+  static op_Equality(ParityClassWeekday, ParityClassWeekday) : Boolean
+  static op_GreaterThan(ParityClassWeekday, ParityClassWeekday) : Boolean [IComparisonOperators<ParityClassWeekday, ParityClassWeekday, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ParityClassWeekday, ParityClassWeekday) : Boolean [IComparisonOperators<ParityClassWeekday, ParityClassWeekday, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ParityClassWeekday, ParityClassWeekday) : Boolean
+  static op_LessThan(ParityClassWeekday, ParityClassWeekday) : Boolean [IComparisonOperators<ParityClassWeekday, ParityClassWeekday, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ParityClassWeekday, ParityClassWeekday) : Boolean [IComparisonOperators<ParityClassWeekday, ParityClassWeekday, Boolean>.op_LessThanOrEqual]
+  extension static ParityClassWeekdayExtensions.GetValue(ParityClassWeekday) : DayOfWeek [IValueObject<ParityClassWeekday, DayOfWeek>.Value]
+  extension static ParityClassWeekdayExtensions.ValueOrNull(ParityClassWeekday) : DayOfWeek? [IValueObject<ParityClassWeekday, DayOfWeek>.Value]
 ParityFloat
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ParityFloat) : Int32 [IComparable<ParityFloat>.CompareTo]

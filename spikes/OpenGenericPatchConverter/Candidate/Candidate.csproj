@@ -1,0 +1,10 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <!-- The candidate of issue 262: the registry on net10.0, an open generic [JsonConverter] on net11.0. -->
+  <PropertyGroup>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <IsAotCompatible>true</IsAotCompatible>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../../../src/CodoMetis.TypeKit/CodoMetis.TypeKit.csproj" />
+  </ItemGroup>
+</Project>
