@@ -84,6 +84,12 @@ of options.
   `InvalidOperationException`, because the attribute is valid only on a number. Set the number handling
   on the options instead, or in a source-generated context's
   `[JsonSourceGenerationOptions(NumberHandling = ...)]`. Both reach the value object.
+- **A C# 15 union over value objects is written as what they wrap, and reads only their own token.** On .NET 11,
+  `union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `"…"` reads back as the `OrderId`
+  case. Reading `5` throws a `JsonException` that calls the number ambiguous. A value object has a converter of its
+  own, so the serializer expects it to take any token. Give the union a classifier that names the case for each
+  token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back. The build warns about such a union
+  until it has one (SYSLIB1227).
 - **An array of value objects over `byte` is a JSON array of numbers.** Each element is written as its byte,
   so you get `[7,255]`, not the base64 string `"B/8="` that a `byte[]` becomes. Keep a `byte[]` where a client
   expects base64.
