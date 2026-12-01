@@ -43,6 +43,13 @@ Fault<EditFault> stale = refusal.ShouldHold(EditFault.Stale);   // this fault, o
 string? detail = stale.Detail;                                  // for the test's own assertions
 ```
 
+On .NET 11, an error can be a C# 15 union, such as `union OrderFault(NotFound, Conflict)`.
+`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your
+test needs no `switch`: `NotFound missing = orders.Place(order).ShouldBeError().ShouldBeCase<NotFound>();`.
+It works on any union, so `option.ShouldBeSome().ShouldBeCase<Cat>()` works too. A failure names the
+case it expected and the case it found, never their content: `Expected the case Conflict, but the
+OrderFault is the case NotFound (its content is not printed).`
+
 Every assertion also works on a `Task` or a `ValueTask` of what it checks. Put `await` in front, and
 it waits for the task, then checks what the task returned:
 
@@ -66,5 +73,8 @@ await signups.FindAsync("ops@example.com").ShouldBeNone();                      
 - **Await an assertion on a task.** It fails your test only through the task it returns, so without
   `await` the test passes whatever the task holds. The analyzer reports that line (CMTK0003), in a
   test method that isn't `async` too, where C# itself says nothing.
+- **`ShouldBeCase` is on .NET 11 only.** The package's `net10.0` asset has no unions to check. On a
+  task, await `ShouldBeError()` or `ShouldBeSome()` first:
+  `(await orders.PlaceAsync(order).ShouldBeError()).ShouldBeCase<NotFound>()`.
 - **A task that throws fails your test with its own exception**, as it was thrown, and not as an
   assertion failure. The assertion never sees an outcome.
