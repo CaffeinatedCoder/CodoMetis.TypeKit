@@ -86,18 +86,18 @@ public sealed class MissingCreateVariantTests
 
         if (NotAnArgument.TryGetValue(kind.Argument, out var refused))
         {
-            var before = await CompileAsync(Project(source, generated));
+            var before = await CompileAsync(Project(source, generated, kind.Net11));
             before.GetDiagnostics(TestContext.Current.CancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error).Select(d => d.Id).ShouldContain(refused);
             return;
         }
 
-        await Verify(source, generated, metadata);
+        await Verify(source, generated, metadata, kind.Net11);
     }
 
-    private static async Task Verify(string source, string generated, string metadataName)
+    private static async Task Verify(string source, string generated, string metadataName, bool net11 = false)
     {
         var cancellationToken = TestContext.Current.CancellationToken;
-        var project           = Project(source, generated);
+        var project           = Project(source, generated, net11);
         var before            = await CompileAsync(project);
 
         var errors = before.GetDiagnostics(cancellationToken).Where(d => d.Severity == DiagnosticSeverity.Error).ToList();
@@ -149,21 +149,25 @@ public sealed class MissingCreateVariantTests
 
     private static string Wrap(string? outer, string member) => outer is null ? member : $"{outer} {{ {member} }}";
 
-    private static Project Project(string source, string generated)
+    private static Project Project(string source, string generated, bool net11 = false)
     {
         var workspace = new AdhocWorkspace();
         var project   = workspace.AddProject("Variants", LanguageNames.CSharp)
                                  .WithCompilationOptions(new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable))
                                  .WithParseOptions(new CSharpParseOptions(LanguageVersion.Preview))
-                                 .WithMetadataReferences(References.Value);
+                                 .WithMetadataReferences(net11 ? References11.Value : References.Value);
 
         project = project.AddDocument("Candidates.cs", TypeArgumentKinds.Candidates).Project;
+        if (net11) project = project.AddDocument("Candidates11.cs", TypeArgumentKinds.Candidates11).Project;
         project = project.AddDocument("Generated.cs", generated).Project;
         return project.AddDocument("Subject.cs", source).Project;
     }
 
     private static readonly Lazy<ImmutableArray<MetadataReference>> References = new(() =>
         ReferenceAssemblies.Net.Net100.ResolveAsync(LanguageNames.CSharp, CancellationToken.None).GetAwaiter().GetResult().Add(RealTypeKit.Reference));
+
+    private static readonly Lazy<ImmutableArray<MetadataReference>> References11 = new(() =>
+        Net11.ReferenceAssemblies.ResolveAsync(LanguageNames.CSharp, CancellationToken.None).GetAwaiter().GetResult().Add(RealTypeKit.Reference));
 
     private static async Task<Compilation> CompileAsync(Project project) =>
         (await project.GetCompilationAsync(TestContext.Current.CancellationToken)).ShouldNotBeNull();

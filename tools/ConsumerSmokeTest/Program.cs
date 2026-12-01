@@ -34,7 +34,9 @@
 //            so no installed SDK has an older one to fall back to: a Generators package whose Metalama compiles
 //            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has. A
 //            third project, a woven console with the test assertions, checks a union error's case through the
-//            Testing package's net11.0 asset (issue 210).
+//            Testing package's net11.0 asset (issue 210). And a
+//            woven class library at C# 15 whose build must fail with CMTK0010 at a type that is no union or no closed
+//            class, and only there (decision 142).
 //   aot11    aot on net11.0, with OpenAPI 11, EF Core 11 and its `dotnet ef`: the Native AOT run of the second target
 //            (design/adr/0136). Each of the two is held to the asset its restore chose and to the runtime its
 //            binaries say they are.
@@ -844,6 +846,26 @@ namespace ConsumerSmokeTest
             AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.Testing.dll\": {", "net11.checks.assets", "and not the net10.0 one");
             AssertContains("case=SlugTooLong:13", "net11.checks.out", "ShouldBeCase hands back the case of a union error, in a woven net11.0 project");
             AssertContains("case-failed=Expected the case SlugTooLong, but the SlugFault is the case SlugBlank (its content is not printed).", "net11.checks.out", "a failed ShouldBeCase names both cases");
+
+            Net11Guard();
+        }
+
+        // net11's guard: CMTK0010 over C# 15's unions and closed classes, in a woven project. The analyzer asks the compiler whether a type is a union or a closed class (decision 142), and where Metalama
+        // compiles a project, the compiler is Metalama's: a union declared with `union` shows no [Union] in source, so a
+        // compiler without the answer would refuse it. The verifier tests run Microsoft.CodeAnalysis 5.0.0 and the
+        // Unions tests 5.9.0; this is the build a consumer runs.
+        private void Net11Guard()
+        {
+            Console.WriteLine("==> net11: Guard is woven, and constrains type parameters to unions and closed classes");
+            NewProject(HighFramework, "classlib", "net11/Guard", ["CodoMetis.TypeKit.Generators"]);
+            Write("Guard.cs", "net11/Guard.cs");
+            Save("net11.guard", RunFailing("dotnet", "build", "--no-incremental"));
+
+            Console.WriteLine("==> net11: asserting the guard");
+            AssertContains("error CMTK0010: 'Boxed', the type argument for 'TUnion' of 'Cases<TUnion>', is not a union", "net11.guard", "CMTK0010 fires for [UnionType] given an IUnion that is no union");
+            AssertContains("error CMTK0010: 'Circle', the type argument for 'TRoot' of 'Variants<TRoot>', is not a closed class or record", "net11.guard", "CMTK0010 fires for [ClosedHierarchy] given a closed class's subtype");
+            AssertNotContains("'Pet', the type argument", "net11.guard", "a union declared with `union` meets [UnionType] under Metalama's compiler");
+            AssertNotContains("'Shape', the type argument", "net11.guard", "a closed class meets [ClosedHierarchy] under Metalama's compiler");
         }
 
         // ── floors: a net11.0 application that holds the 10 line of EF Core and OpenAPI ────────────────

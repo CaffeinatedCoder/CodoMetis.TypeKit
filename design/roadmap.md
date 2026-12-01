@@ -95,6 +95,8 @@ Small, each closable in a minor version. Found by the reviews named.
 - CMTK0010 refuses `Enum`, `Delegate`, `MulticastDelegate`, `ValueType` and `Array` under `[Unsealed]`: abstract
   classes nothing can derive from, which 2.x accepts since refusing them reports more under an Error
   ([decision 34](adr/0034-errors-fixed-within-major-version-warnings.md); found by `TypeArgumentKinds`, 2026-10-15).
+  So is a C# 15 `closed` class, which only its own assembly can derive from (KB-081,
+  [decision 143](adr/0143-the-other-attributes-read-a-union-as-its-struct-and-a-closed-class-as-abstract.md)).
 - An endpoint whose fault types write one name for two members stops the host, where 2.x logs a
   warning ([decision 90](adr/0090-faults-alike-are-a-warning-until-3-0.md)).
 - CMTK1023, a base record's equality that the generated one does not call, becomes an Error
