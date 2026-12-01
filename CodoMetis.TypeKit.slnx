@@ -15,6 +15,7 @@
     <Project Path="test/CodoMetis.TypeKit.BuildVerdict.Tests/CodoMetis.TypeKit.BuildVerdict.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.CiLanes.Tests/CodoMetis.TypeKit.CiLanes.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.AspNetCore.Tests/CodoMetis.TypeKit.AspNetCore.Tests.csproj" />
+    <Project Path="test/CodoMetis.TypeKit.AspNetCore.Validation.Tests/CodoMetis.TypeKit.AspNetCore.Validation.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.Conventions.Tests/CodoMetis.TypeKit.Conventions.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.DocsQuery.Tests/CodoMetis.TypeKit.DocsQuery.Tests.csproj" />
     <Project Path="test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/CodoMetis.TypeKit.EntityFrameworkCore.Tests.csproj" />

@@ -2521,6 +2521,19 @@
     ]
   },
   {
+    "id": "C36-add-validation-checks-around-value-objects",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#binding",
+    "quote": "**`AddValidation()` checks the body around your value objects.**",
+    "claim": "**`AddValidation()` checks the body around your value objects.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.Value"
+    ],
+    "heldBy": [
+      "ValidationTests"
+    ]
+  },
+  {
     "id": "C36-contains-at-level-170-reads-row-by-row",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
     "quote": "**At compatibility level 170, `Contains` over a list of value objects reads the list row by row.**",
@@ -2535,6 +2548,19 @@
     ]
   },
   {
+    "id": "C36-list-or-array-described-as-underlying",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "**A list or an array of value objects is described like one of the underlying type.**",
+    "claim": "**A list or an array of value objects is described like one of the underlying type.**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "ArrayComponentTests"
+    ]
+  },
+  {
     "id": "C36-nullable-struct-contains-refused-at-170",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
     "quote": "**A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.**",
@@ -2545,6 +2571,19 @@
     ],
     "heldBy": [
       "SqlServer2025ContainsTests"
+    ]
+  },
+  {
+    "id": "C36-obsolete-value-object-property-deprecated",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "**`[Obsolete]` on a value-object property makes it deprecated**",
+    "claim": "**`[Obsolete]` on a value-object property makes it deprecated**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "DeprecatedPropertyTests"
     ]
   },
   {

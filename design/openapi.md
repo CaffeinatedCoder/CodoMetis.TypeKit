@@ -109,6 +109,10 @@ position, and the change lands in the hoisted component.
     ([KB-072](knowledge/KB-072-asp-net-core-11-keeps-every-type-declared-for-a-status.md)). Where a fault answers
     that status, `fault` and `rule` go on the alternative that is a declared problem type, its component or its
     inline schema, and never on the `anyOf` (issue 299).
+  - *`[Obsolete]`, arrays and `AddValidation()`* are ASP.NET's own over a value object
+    ([decision 149](adr/0149-on-asp-net-core-11-deprecated-arrays-and-validation-are-asp-net-s-and-documented.md), issue 317):
+    `deprecated` beside the reference, lost in 3.0 as for any component; an array named after its element in a generic
+    type's component; the validator never walks into a value object, and a length attribute on one fails every request.
   - *A null* is ASP.NET's to add around a nullable body or response there, where the transformer added it on
     ASP.NET Core 10; an operation's statuses are written ascending
     ([KB-061](knowledge/KB-061-asp-net-core-11-writes-an-operation-s-statuses-ascending.md)).

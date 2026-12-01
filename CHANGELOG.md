@@ -24,6 +24,7 @@ section is the GitHub release's notes.
 
 - Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
 - Analyzers: CMTK0008 now also warns at .NET 11's `FullJoin` whose key selectors unwrap two different value objects, `orders.FullJoin(customers, o => o.Id.Value, c => c.Id.Value, …)`, as at the other joins. In a build that treats warnings as errors, that can report code that built before ([CMTK0008](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008), [#273](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/273)).
+- ASP.NET Core: the README says what ASP.NET Core 11 does with value objects: `[Obsolete]` on a value-object property is `deprecated`, except in an OpenAPI 3.0 document with components; a list or an array is named after its element; `AddValidation()` checks the body around a value object, and `[StringLength]` or `[MaxLength]` on a value-object property fails every request ([Binding](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/v2.4.0-preview.3/src/CodoMetis.TypeKit.AspNetCore/README.md#binding)).
 
 ### Fixed
 

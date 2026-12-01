@@ -117,6 +117,16 @@ element schema, so `Quantity` gets no component at all, and both parameters are 
   (`[MaxLength]`, `[Range]`) ends up in the value object's shared component, as ASP.NET does for any
   referenced schema. From there it applies to every other use too. `Create` is where every way of
   creating the value runs the rule anyway.
+- **`[Obsolete]` on a value-object property makes it deprecated**, on ASP.NET Core 11, as it does for a
+  `Guid` property: `"old": { "deprecated": true, "$ref": "#/components/schemas/OrderId" }`. The `OrderId`
+  component itself isn't deprecated, so its other uses aren't either. OpenAPI 3.0 can't put anything
+  beside a reference, so there the property loses `deprecated`, as a property of any type with a
+  component does. Turn on `InlineValueObjects`, or write 3.1 or later, if your 3.0 document needs it.
+- **A list or an array of value objects is described like one of the underlying type.**
+  `List<OrderId>` and `OrderId[]` are `{"type": "array", "items": {"$ref": "#/components/schemas/OrderId"}}`
+  in place, with no component of their own. In a generic type's name, an array is named after its
+  element, as for any type: `Page<OrderId[]>` is `PageOfArrayOfOrderId` on ASP.NET Core 11, beside
+  `PageOfArrayOfGuid`, and `PageOfOrderId[]` on ASP.NET Core 10.
 - **It works everywhere a value object appears**: a property, a nullable property, a request or
   response body, the elements of a list, an array, a set or a nested container, a dictionary value,
   and a route, query or header parameter. That holds in minimal APIs and in MVC, and in OpenAPI 3.1
@@ -777,6 +787,14 @@ The generated members handle the request itself:
   property nor the rule. On ASP.NET Core 11, a minimal API with `AddProblemDetails()` answers as MVC
   does: a validation problem with that message under the property's path. Without
   `AddProblemDetails()` it's still an empty 400.
+- **`AddValidation()` checks the body around your value objects.** A valid body reaches the endpoint
+  unchanged. An attribute on the body's own properties is reported by its path, `Lines[1].Sku` in a
+  list too, and nothing is reported for a value object itself: its rules ran in `Create` when it was
+  read. An attribute on a value-object property is checked against the value object, not the value
+  inside. `[Range(1, 10)]` on a value object over a number works. `[StringLength]` and `[MaxLength]`
+  fail on every request, valid or not: ASP.NET Core 10 answers 400 with the attribute's error, "Unable
+  to cast object of type 'OrderCode' to type 'System.String'", and ASP.NET Core 11 throws, a 500. Put
+  those rules in `Create` instead.
 - **A property missing from the body isn't rejected.** System.Text.Json calls no converter for an
   absent property, so it stays `default`: a `Guid.Empty` order id, or a validated value object that
   never went through `Create`. Where a value object is required, say so. Use `required` on the
