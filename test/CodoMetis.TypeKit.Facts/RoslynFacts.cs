@@ -14,8 +14,11 @@ internal static class Roslyn
 
     private static readonly CSharpCompilationOptions Options = new(OutputKind.DynamicallyLinkedLibrary, nullableContextOptions: NullableContextOptions.Enable);
 
+    /// <summary>The running framework's managed assemblies, as the runtime lists them; on Windows its folder also holds native <c>*.dll</c> files (CS0009).</summary>
     private static readonly Lazy<MetadataReference[]> Framework = new(() =>
-        [.. Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll").Select(path => MetadataReference.CreateFromFile(path))]);
+        [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+             .Where(path => string.Equals(Path.GetDirectoryName(path), Path.GetDirectoryName(typeof(object).Assembly.Location), StringComparison.OrdinalIgnoreCase))
+             .Select(path => MetadataReference.CreateFromFile(path))]);
 
     public static CSharpCompilation Compile(string name, string source, params MetadataReference[] references) =>
         CSharpCompilation.Create(name, [CSharpSyntaxTree.ParseText(source, Parse)], [.. Framework.Value, .. references], Options);

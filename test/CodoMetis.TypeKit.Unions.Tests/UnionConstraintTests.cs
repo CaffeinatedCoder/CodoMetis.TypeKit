@@ -165,7 +165,13 @@ public sealed class UnionConstraintTests
         return await compilation.WithAnalyzers([new TypeArgumentConstraintAnalyzer()]).GetAnalyzerDiagnosticsAsync(cancellation);
     }
 
-    /// <summary>The shared framework this test runs on, .NET 11, which declares <c>UnionAttribute</c>, <c>IUnion</c> and <c>IsClosedTypeAttribute</c>.</summary>
+    /// <summary>
+    /// The shared framework this test runs on, .NET 11, which declares <c>UnionAttribute</c>, <c>IUnion</c> and
+    /// <c>IsClosedTypeAttribute</c>: its managed assemblies, as the runtime lists them. The folder also holds native
+    /// libraries, named <c>*.dll</c> on Windows, which the compiler refuses (CS0009).
+    /// </summary>
     private static readonly Lazy<MetadataReference[]> Framework = new(() =>
-        [.. Directory.GetFiles(Path.GetDirectoryName(typeof(object).Assembly.Location)!, "*.dll").Select(path => MetadataReference.CreateFromFile(path))]);
+        [.. ((string)AppContext.GetData("TRUSTED_PLATFORM_ASSEMBLIES")!).Split(Path.PathSeparator)
+             .Where(path => string.Equals(Path.GetDirectoryName(path), Path.GetDirectoryName(typeof(object).Assembly.Location), StringComparison.OrdinalIgnoreCase))
+             .Select(path => MetadataReference.CreateFromFile(path))]);
 }
