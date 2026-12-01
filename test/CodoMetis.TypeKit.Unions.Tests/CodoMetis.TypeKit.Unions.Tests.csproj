@@ -5,6 +5,10 @@
       Generators package: the base package, and value objects woven elsewhere (the probes). It is what a host
       project is beside a domain project that keeps the generators to itself, the shape issue 213 names. A union
       declared in a woven project is UnionJsonTests, in the Generators tests (issue 272).
+
+      It is also where CMTK0010 runs under a compiler that compiles C# 15 (UnionConstraintTests): the analyzer
+      referenced as a library, Microsoft.CodeAnalysis 5.9.0 on this target, which has ITypeSymbol.IsUnion and IsClosed,
+      where the analyzers' own tests run 5.0.0 (decision 142).
     -->
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
@@ -24,7 +28,12 @@
     -->
     <ItemGroup>
         <ProjectReference Include="..\..\src\CodoMetis.TypeKit\CodoMetis.TypeKit.csproj" />
+        <ProjectReference Include="..\..\src\CodoMetis.TypeKit.Analyzers\CodoMetis.TypeKit.Analyzers.csproj" />
         <ProjectReference Include="..\CodoMetis.TypeKit.Generators.Probes\CodoMetis.TypeKit.Generators.Probes.csproj" ExcludeAssets="build;buildTransitive;analyzers" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <PackageReference Include="Microsoft.CodeAnalysis.CSharp" />
     </ItemGroup>
 
     <Target Name="KeepMetalamaAnalyzersOut" BeforeTargets="CoreCompile">

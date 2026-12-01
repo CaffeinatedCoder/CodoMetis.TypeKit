@@ -653,8 +653,9 @@ They arrive with this package, so every project that can see the interfaces gets
   `ids.FirstOrDefault()` or `ProductCode.TryFrom(s).OrDefault()`. `FirstOrNone()`, `GetValueOrNone()`
   and `Or(fallback)` say what happens then.
 - **CMTK0010**: a type argument that breaks what its parameter declares with `[Abstract]`, `[Sealed]`,
-  `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]`
-  or `[ReadOnlyStruct]`, the constraints C# has no `where` for, at any closed use. Also a pair of
+  `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]`,
+  `[ReadOnlyStruct]`, `[UnionType]` or `[ClosedHierarchy]`, the constraints C# has no `where` for, at
+  any closed use. Also a pair of
   arguments for two parameters marked `[Distinct]` or `[Unrelated]` that are one type, or related. A
   method that implements an interface's method, or overrides one, carries the constraint of what it
   implements.
