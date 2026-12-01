@@ -29,7 +29,7 @@ public sealed class GeneratedSurfaceTests
 {
     /// <summary>
     /// The namespace of the value objects only the <c>net11.0</c> build declares, over a C# 15 union or a closed class
-    /// (<c>UnionWrappingTests</c>). They have a snapshot of their own, so the one above is the same on both targets.
+    /// (<c>UnionWrappingTests</c>) and over a number type .NET 11 adds (<c>Net11NumberTypeTests</c>). They have a snapshot of their own, so the one above is the same on both targets.
     /// </summary>
     private const string Net11Namespace = "CodoMetis.TypeKit.Generators.Tests.Net11";
 

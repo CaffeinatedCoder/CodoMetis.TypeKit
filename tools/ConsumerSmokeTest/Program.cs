@@ -661,6 +661,7 @@ namespace ConsumerSmokeTest
                 AssertContains("union-json=5 \"a\" a 5", $"{consumer}.out", "a value object over a C# 15 union writes and reads each case as the union does, through a context that lists the union");
                 AssertContains("union-no-case=THREW ArgumentNullException: Ref wraps no null.", $"{consumer}.out", "From rejects a union that holds no case");
                 AssertContains("""closed-json={"$type":"Disc","Radius":2} Disc { Radius = 2 }""", $"{consumer}.out", "a value object over a closed hierarchy writes and reads its discriminator");
+                AssertContains("""net11-numbers={"Price":3.75,"Signal":0.5,"Counts":{"3.75":1}} "3.75" 3.750 3.750 -2""", $"{consumer}.out", "a value object over Decimal128 or BFloat16 writes, reads, parses, formats and adds as the wrapped type, through a context that lists neither");
             }
             AssertContains("patch-refused=400", $"{consumer}.out", "a value object a patch wraps still refuses");
             AssertContains("""openapi-patch={"type":["null","string"],"description":"A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."} required=none""", $"{consumer}.out", "a patch property is its wrapped type's schema, inlined and nullable, and not required");

@@ -79,6 +79,16 @@ await Check("closed-json", async () =>
     var figure = JsonSerializer.Serialize(FigureId.From(new Disc(2)), ShopJson.Default.FigureId);
     return $"{figure} {JsonSerializer.Deserialize(figure, ShopJson.Default.FigureId).Value}";
 });
+// A value object over Decimal128 and one over BFloat16, through the context, which lists neither wrapped type: values,
+// keys, the options' number handling, parsing, formatting and arithmetic, each the wrapped type's.
+await Check("net11-numbers", async () =>
+{
+    var price = UnitPrice.Parse("1.50", null) + UnitPrice.Parse("2.25", null);
+    var asString = new JsonSerializerOptions(ShopJson.Default.Options) { NumberHandling = JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowReadingFromString };
+    var read = (UnitPrice)JsonSerializer.Deserialize("\"3.750\"", asString.GetTypeInfo(typeof(UnitPrice)))!;
+    return $"{JsonSerializer.Serialize(new Prices(price, Signal.From(System.Numerics.BFloat16.Parse("0.5", System.Globalization.CultureInfo.InvariantCulture)), new() { [price] = 1 }), ShopJson.Default.Prices)} " +
+           $"{JsonSerializer.Serialize(price, asString)} {read} {price.ToString("F3", null)} {Signal.Parse("-2", null)}";
+});
 #endif
 
 // Arithmetic a value object declares: the wrapped type's operators, called directly, through generic code,
@@ -212,6 +222,10 @@ public sealed record OrderPatch(Patch<Code> Code, Patch<string> Note);
 
 public sealed record Holder(Option<int> Value);
 
+#if NET11_0_OR_GREATER
+public sealed record Prices(UnitPrice Price, Signal Signal, Dictionary<UnitPrice, int> Counts);
+#endif
+
 public sealed record Tracking(OrderStatus Status, Dictionary<OrderStatus, int> Counts);
 
 // Lists no wrapped type: the generated converters must not need one.
@@ -236,6 +250,7 @@ public sealed class StringsFactory : JsonConverterFactory
 [JsonSerializable(typeof(NumberOrText))]
 [JsonSerializable(typeof(FigureId))]
 [JsonSerializable(typeof(Figure))]
+[JsonSerializable(typeof(Prices))]
 #endif
 internal partial class ShopJson : JsonSerializerContext;
 
