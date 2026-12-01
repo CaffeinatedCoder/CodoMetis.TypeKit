@@ -169,8 +169,12 @@ public sealed class AsyncAssertionTests
     [Fact]
     public void Every_assertion_has_a_Task_and_a_ValueTask_form()
     {
+        // A C# 14 extension block's marker, <Extension>$ in a nested grouping type, is the compiler's and no assertion.
+        // ShouldBeCase extends IUnion, and a task of a union is no Task<IUnion>: the union is reached awaited, through
+        // the task forms of ShouldBeError and ShouldBeSome (decision 141).
         var methods = (from type in typeof(TypeKitAssertionException).Assembly.GetExportedTypes()
                        from method in type.GetMethods(BindingFlags.Public | BindingFlags.Static | BindingFlags.DeclaredOnly)
+                       where !method.Name.StartsWith('<') && method.Name != "ShouldBeCase"
                        select method).ToList();
 
         var synchronous = methods.Where(method => Pending(method.GetParameters()[0].ParameterType) is null).ToList();
