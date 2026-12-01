@@ -13,7 +13,31 @@ internal static class Outcomes
     public static void ThrowIfOtherError<TOutcome, TError>(TError actual, TError expected)
     {
         if (!EqualityComparer<TError>.Default.Equals(actual, expected))
-            throw new TypeKitAssertionException($"Expected the error {expected}, but the {Name<TOutcome>()} is the error {actual}.");
+            throw new TypeKitAssertionException($"Expected the error {Print(expected)}, but the {Name<TOutcome>()} is the error {Print(actual)}.");
+    }
+
+    /// <summary>
+    /// What an error prints, and for a C# 15 union what the case it holds prints.
+    /// </summary>
+    /// <remarks>
+    /// A union declares no <c>ToString()</c> unless its author writes one, so it prints its type's name, as
+    /// <see cref="ValueType.ToString()"/> does: the failure named the union, which the outcome's name already
+    /// says, and never the case (#331). A union that prints anything else has a <c>ToString()</c> of its own,
+    /// and keeps it. A case that is a union is read the same way. The base package's refusals print a fault
+    /// by the same rule (<c>FaultText</c> there, which is internal to it).
+    /// </remarks>
+    public static string? Print<TError>(TError error)
+    {
+#if NET11_0_OR_GREATER
+        object? printed = error;
+
+        for (var depth = 0; depth < 8 && printed is System.Runtime.CompilerServices.IUnion { Value: { } held } && string.Equals(printed.ToString(), printed.GetType().ToString(), StringComparison.Ordinal); depth++)
+            printed = held;
+
+        return printed?.ToString();
+#else
+        return error?.ToString();
+#endif
     }
 
     /// <summary>The task an asynchronous assertion awaits, refused when null: awaited, it was a <see cref="NullReferenceException"/> naming nothing.</summary>

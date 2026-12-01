@@ -35,7 +35,7 @@ public static class GeneratedFactories
     {
         if (result.TryGetValue(out var value, out var fault)) return value;
 
-        throw new JsonException($"{typeof(TValueObject).Name} refused the JSON value ({fault}).{Refusals.RefusedValue}");
+        throw new JsonException($"{typeof(TValueObject).Name} refused the JSON value ({FaultText.Of(fault)}).{Refusals.RefusedValue}");
     }
 
     /// <summary>Unwraps what <c>Create</c> accepted from text, or throws the exception parsing reports.</summary>
@@ -50,7 +50,7 @@ public static class GeneratedFactories
     {
         if (result.TryGetValue(out var value, out var fault)) return value;
 
-        throw new FormatException($"{typeof(TValueObject).Name} refused the input ({fault}).{Refusals.RefusedValue}");
+        throw new FormatException($"{typeof(TValueObject).Name} refused the input ({FaultText.Of(fault)}).{Refusals.RefusedValue}");
     }
 
     /// <summary>
@@ -75,8 +75,8 @@ public static class GeneratedFactories
 
         throw new InvalidOperationException(
             source is null
-                ? $"{typeof(TValueObject).Name} refused a value the call site declared known-good ({fault}).{Refusals.RefusedKnownGood}"
-                : $"{typeof(TValueObject).Name} refused {source}, which the call site declared known-good ({fault}).{Refusals.RefusedKnownGood}"
+                ? $"{typeof(TValueObject).Name} refused a value the call site declared known-good ({FaultText.Of(fault)}).{Refusals.RefusedKnownGood}"
+                : $"{typeof(TValueObject).Name} refused {source}, which the call site declared known-good ({FaultText.Of(fault)}).{Refusals.RefusedKnownGood}"
         );
     }
 

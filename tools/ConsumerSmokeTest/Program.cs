@@ -844,6 +844,11 @@ namespace ConsumerSmokeTest
             AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.Testing.dll\": {", "net11.checks.assets", "and not the net10.0 one");
             AssertContains("case=SlugTooLong:13", "net11.checks.out", "ShouldBeCase hands back the case of a union error, in a woven net11.0 project");
             AssertContains("case-failed=Expected the case SlugTooLong, but the SlugFault is the case SlugBlank (its content is not printed).", "net11.checks.out", "a failed ShouldBeCase names both cases");
+            // The base package's net11.0 asset is the one that reads a union's case (issue 331); the net10.0 one prints the union's type.
+            AssertContains($"\"lib/{framework}/CodoMetis.TypeKit.dll\": {{", "net11.checks.assets", $"the restore chose the {framework} asset of CodoMetis.TypeKit");
+            AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.dll\": {", "net11.checks.assets", "and not the net10.0 one");
+            AssertContains("refused=Slug refused \"much-too-long\", which the call site declared known-good (SlugTooLong { Length = 13 }).", "net11.checks.out", "FromKnownGood's refusal names the case of the union error, not the union");
+            AssertContains("success-failed=Expected a success, but the Result<Slug, SlugFault> is the error SlugBlank { }.", "net11.checks.out", "and so does a failed ShouldBeSuccess");
         }
 
         // ── floors: a net11.0 application that holds the 10 line of EF Core and OpenAPI ────────────────

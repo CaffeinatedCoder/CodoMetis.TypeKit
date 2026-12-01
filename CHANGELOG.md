@@ -20,12 +20,14 @@ section is the GitHub release's notes.
 ### Changed
 
 - Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
+- Core: the package has a `net11.0` asset beside `net10.0`, with the same dependencies, for the one thing that differs there: reading the case a C# 15 union holds. A `net11.0` project gets it with no change of its own.
 
 ### Fixed
 
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
 - ASP.NET Core: on .NET 11, each case of a C# 15 union is described in the OpenAPI document, a value object as its underlying type and a closed set as the enum of its names. A case was `{}`, which accepts anything, unless another endpoint had made its component ([What the document says](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says), [#321](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/321)).
+- Core, Testing: on .NET 11, a message that prints an error prints the case a C# 15 union holds, as it prints an enum error's member: `Slug refused the input (SlugTooLong { Length = 13 }).` from `Parse`, a JSON read and `FromKnownGood`, and `is the error SlugTooLong { Length = 13 }.` from `ShouldBeSuccess()` and `ShouldBeError(expected)`. Each printed the union's type name, which says nothing about which rule failed. A union with a `ToString()` of its own prints that ([A value object refused a value](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit/README.md#a-value-object-refused-a-value), [#331](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/331)).
 
 ## 2.4.0-preview.2 — 2026-11-30
 

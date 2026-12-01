@@ -2274,6 +2274,47 @@
     ]
   },
   {
+    "id": "C33-a-refusal-names-the-case-of-a-union-error",
+    "source": "src/CodoMetis.TypeKit/README.md#a-value-object-refused-a-value",
+    "quote": "On .NET 11, when the error type is a C# 15 union, the message names the case the union holds:",
+    "claim": "On .NET 11, when the error type is a C# 15 union, the message names the case the union holds:",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionFaultTextTests",
+      "UnionFaultTests"
+    ]
+  },
+  {
+    "id": "C33-testing-a-union-error-prints-its-case",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "On .NET 11, a failure prints the case a C# 15 union error holds:",
+    "claim": "On .NET 11, a failure prints the case a C# 15 union error holds:",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeSuccess",
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C33-union-error-with-its-own-to-string-prints-that",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "A union prints only its type's name unless you write its `ToString()`, and then the failure prints what you wrote.",
+    "claim": "A union prints only its type's name unless you write its `ToString()`, and then the failure prints what you wrote.",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeSuccess"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",

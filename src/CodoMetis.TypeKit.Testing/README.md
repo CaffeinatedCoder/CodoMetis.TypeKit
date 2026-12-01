@@ -68,6 +68,9 @@ await signups.FindAsync("ops@example.com").ShouldBeNone();                      
   the error NoAt.` It prints the error through its `ToString()`, which is what you need to see in a
   test. So an exception's message or a `Fault`'s detail shows up. It never prints a value, just as
   `Option`, `Result` and `Patch<T>` themselves never do.
+- **A union error prints its case.** On .NET 11, a failure prints the case a C# 15 union error holds:
+  `is the error NotFound { Id = 7 }`. A union prints only its type's name unless you write its
+  `ToString()`, and then the failure prints what you wrote.
 - **An uninitialized result fails every assertion.** The message says it is a default instance,
   neither a success nor an error.
 - **Await an assertion on a task.** It fails your test only through the task it returns, so without

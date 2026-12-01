@@ -40,5 +40,20 @@ public sealed class UnionFaultTests
         Slug.TryFrom("ok").ShouldBeSome().Value.ShouldBe("ok");
         Should.Throw<InvalidOperationException>(() => Slug.FromKnownGood("much-too-long"));
     }
+
+    /// <summary>
+    /// Each generated refusal names the case that refused the value, as it names an enum fault's member: a union
+    /// declares no <c>ToString()</c>, so the message named <c>SlugFault</c> and never the case (#331).
+    /// </summary>
+    [Fact]
+    public void A_refusal_names_the_case_of_the_union_error()
+    {
+        Should.Throw<InvalidOperationException>(() => Slug.FromKnownGood("much-too-long"))
+              .Message.ShouldStartWith("Slug refused \"much-too-long\", which the call site declared known-good (SlugTooLong { Length = 13 }).");
+        Should.Throw<FormatException>(() => Slug.Parse("much-too-long", null))
+              .Message.ShouldStartWith("Slug refused the input (SlugTooLong { Length = 13 }).");
+        Should.Throw<System.Text.Json.JsonException>(() => System.Text.Json.JsonSerializer.Deserialize<Slug>("\"\""))
+              .Message.ShouldStartWith("Slug refused the JSON value (SlugBlank { }).");
+    }
 }
 #endif

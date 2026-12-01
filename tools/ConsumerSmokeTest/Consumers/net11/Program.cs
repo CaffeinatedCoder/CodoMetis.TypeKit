@@ -18,6 +18,27 @@ catch (TypeKitAssertionException failure)
     Console.WriteLine($"case-failed={failure.Message}");
 }
 
+// A refusal prints the case the union error holds, read by the base package's net11.0 asset (issue 331).
+try
+{
+    Slug.FromKnownGood("much-too-long");
+    Console.WriteLine("refused=nothing");
+}
+catch (InvalidOperationException refusal)
+{
+    Console.WriteLine($"refused={refusal.Message}");
+}
+
+try
+{
+    Slug.Create("").ShouldBeSuccess();
+    Console.WriteLine("success-failed=nothing");
+}
+catch (TypeKitAssertionException failure)
+{
+    Console.WriteLine($"success-failed={failure.Message}");
+}
+
 public sealed record SlugBlank;
 
 public sealed record SlugTooLong(int Length);
