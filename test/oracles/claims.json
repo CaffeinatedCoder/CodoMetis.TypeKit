@@ -2191,6 +2191,50 @@
     ]
   },
   {
+    "id": "C32-testing-should-be-case",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "claim": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError",
+      "OptionAssertions.ShouldBeSome",
+      "UnionAssertions.ShouldBeCase"
+    ],
+    "heldBy": [
+      "UnionAssertionTests",
+      "UnionFaultTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-names-no-content",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "A failure names the case it expected and the case it found, never their content",
+    "claim": "A failure names the case it expected and the case it found, never their content",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError",
+      "UnionAssertions.ShouldBeCase"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C32-testing-should-be-case-net11-only",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "The package's `net10.0` asset has no unions to check.",
+    "claim": "The package's `net10.0` asset has no unions to check.",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeError",
+      "UnionAssertions.ShouldBeCase"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
     "id": "C32-union-over-value-objects-is-written-as-what-they-wrap",
     "source": "docs/json.md#the-wrapped-types-json",
     "quote": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
@@ -2230,6 +2274,360 @@
     "heldBy": [
       "UnionJsonTests",
       "KB079"
+    ]
+  },
+  {
+    "id": "C33-a-closed-class-s-subtype-is-not-closed",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[ClosedHierarchy]` rejects `Circle`, though `Circle` derives from `Shape`.",
+    "claim": "`[ClosedHierarchy]` rejects `Circle`, though `Circle` derives from `Shape`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests",
+      "TypeArgumentConstraintVariantTests"
+    ]
+  },
+  {
+    "id": "C33-closed-hierarchy-proves-abstract",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "So a type parameter you pass on with `[ClosedHierarchy]` also satisfies `[Abstract]`.",
+    "claim": "So a type parameter you pass on with `[ClosedHierarchy]` also satisfies `[Abstract]`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "AbstractAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
+    "id": "C33-full-join-key-selectors",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008",
+    "quote": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "claim": "So are `Join`, `GroupJoin`, `LeftJoin`, `RightJoin` and .NET 11's `FullJoin` of `Enumerable`, `Queryable` and `AsyncEnumerable`, when their two key selectors each return such a value. That includes the joins that return tuples.",
+    "oracle": "exception",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "MixedValueComparisonAnalyzerTests"
+    ]
+  },
+  {
+    "id": "C33-the-compiler-decides-what-a-union-is",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[UnionType]` accepts a union declared with `union`, and a type marked `[Union]` that implements `IUnion`. Implementing `IUnion` alone doesn't make a type a union, and neither does `Pet?`.",
+    "claim": "`[UnionType]` accepts a union declared with `union`, and a type marked `[Union]` that implements `IUnion`. Implementing `IUnion` alone doesn't make a type a union, and neither does `Pet?`.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests",
+      "TypeArgumentConstraintVariantTests"
+    ]
+  },
+  {
+    "id": "C33-the-other-attributes-see-the-declaration",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "A union is a struct: `[Sealed]` and `[Concrete]` accept it, and `[ReadOnlyStruct]` accepts a `readonly union` only. A closed class is an abstract class: `[Abstract]` accepts it, and `[Concrete]` and `[Sealed]` reject it.",
+    "claim": "A union is a struct: `[Sealed]` and `[Concrete]` accept it, and `[ReadOnlyStruct]` accepts a `readonly union` only. A closed class is an abstract class: `[Abstract]` accepts it, and `[Concrete]` and `[Sealed]` reject it.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "SealedAttribute.*",
+      "ConcreteAttribute.*",
+      "ReadOnlyStructAttribute.*",
+      "AbstractAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
+    "id": "C33-unsealed-takes-a-closed-class-until-3",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
+    "quote": "`[Unsealed]` accepts it until 3.0.0, though only its own assembly can derive from it.",
+    "claim": "`[Unsealed]` accepts it until 3.0.0, though only its own assembly can derive from it.",
+    "oracle": "exception",
+    "surfaces": [
+      "UnionTypeAttribute.*",
+      "ClosedHierarchyAttribute.*",
+      "UnsealedAttribute.*"
+    ],
+    "heldBy": [
+      "TypeArgumentConstraintKindTests",
+      "UnionConstraintTests"
+    ]
+  },
+  {
+    "id": "C34-a-decimal-keeps-its-trailing-zeros",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
+    "claim": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests",
+      "JsonParityTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-type-gets-its-surface",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "Each value object gets what its underlying type supports: JSON, parsing, formatting, comparison, `MinValue` and `MaxValue`, and the operators you declare.",
+    "claim": "Each value object gets what its underlying type supports: JSON, parsing, formatting, comparison, `MinValue` and `MaxValue`, and the operators you declare.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests",
+      "ArithmeticParityTests",
+      "GeneratedSurfaceTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-type-is-wrapped",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "In a .NET 11 project you can wrap `Decimal32`, `Decimal64`, `Decimal128` and `BFloat16` too, as `IValue<Decimal128>`.",
+    "claim": "In a .NET 11 project you can wrap `Decimal32`, `Decimal64`, `Decimal128` and `BFloat16` too, as `IValue<Decimal128>`.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "Net11NumberTypeTests"
+    ]
+  },
+  {
+    "id": "C34-a-net11-number-types-json-and-schema",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "Its JSON and its OpenAPI schema are the underlying type's.",
+    "claim": "Its JSON and its OpenAPI schema are the underlying type's.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "JsonParityTests",
+      "NumberTypeSchemaTests"
+    ]
+  },
+  {
+    "id": "C34-ef-core-11-maps-none-of-them",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "EF Core 11 has no column type for any of the four, so a model with one fails to build and names the property, as it does for the type itself.",
+    "claim": "EF Core 11 has no column type for any of the four, so a model with one fails to build and names the property, as it does for the type itself.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeMappingTests"
+    ]
+  },
+  {
+    "id": "C34-every-option-for-the-type-applies",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "So every option you set for that type applies to the value object too:",
+    "claim": "So every option you set for that type applies to the value object too:",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "JsonParityTests"
+    ]
+  },
+  {
+    "id": "C34-no-try-parse-partial",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "A value object doesn't offer it, because its members are the same on .NET 10 and .NET 11.",
+    "claim": "A value object doesn't offer it, because its members are the same on .NET 10 and .NET 11.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-parse-rejects-a-hex-float",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "so the value object's `Parse` rejects it too, without quoting it.",
+    "claim": "so the value object's `Parse` rejects it too, without quoting it.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-x-is-a-hex-float-on-net-11",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "A value object over one writes the same.",
+    "claim": "A value object over one writes the same.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-x-throws-on-net-10",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#parsing-and-formatting",
+    "quote": "On .NET 10 the format throws `FormatException`, for the value object as for the underlying type.",
+    "claim": "On .NET 10 the format throws `FormatException`, for the value object as for the underlying type.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C35-ignore-default-modifier",
+    "source": "docs/json.md#leaving-out-a-default",
+    "quote": "Add `ValueObjectJsonModifiers.WhenWritingDefault` to your resolver, and it compares the value inside",
+    "claim": "With the modifier, a value object is left out under WhenWritingDefault exactly where its wrapped value is, however the condition is set and under either resolver.",
+    "oracle": "differential",
+    "surfaces": [
+      "ValueObjectJsonModifiers.*"
+    ],
+    "heldBy": [
+      "ValueObjectJsonModifierTests"
+    ]
+  },
+  {
+    "id": "C36-add-validation-checks-around-value-objects",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#binding",
+    "quote": "**`AddValidation()` checks the body around your value objects.**",
+    "claim": "**`AddValidation()` checks the body around your value objects.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.Value"
+    ],
+    "heldBy": [
+      "ValidationTests"
+    ]
+  },
+  {
+    "id": "C36-contains-at-level-170-reads-row-by-row",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "**At compatibility level 170, `Contains` over a list of value objects reads the list row by row.**",
+    "claim": "**At compatibility level 170, `Contains` over a list of value objects reads the list row by row.**",
+    "oracle": "differential",
+    "surfaces": [
+      "TranslatedAsWrappedValueAttribute.*",
+      "IValueObject.Value"
+    ],
+    "heldBy": [
+      "SqlServer2025ContainsTests"
+    ]
+  },
+  {
+    "id": "C36-list-or-array-described-as-underlying",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "**A list or an array of value objects is described like one of the underlying type.**",
+    "claim": "**A list or an array of value objects is described like one of the underlying type.**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "ArrayComponentTests"
+    ]
+  },
+  {
+    "id": "C36-nullable-struct-contains-refused-at-170",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "**A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.**",
+    "claim": "**A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.**",
+    "oracle": "exception",
+    "surfaces": [
+      "TranslatedAsWrappedValueAttribute.*"
+    ],
+    "heldBy": [
+      "SqlServer2025ContainsTests"
+    ]
+  },
+  {
+    "id": "C36-obsolete-value-object-property-deprecated",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "**`[Obsolete]` on a value-object property makes it deprecated**",
+    "claim": "**`[Obsolete]` on a value-object property makes it deprecated**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "DeprecatedPropertyTests"
+    ]
+  },
+  {
+    "id": "C37-a-refusal-names-the-case-of-a-union-error",
+    "source": "src/CodoMetis.TypeKit/README.md#a-value-object-refused-a-value",
+    "quote": "On .NET 11, when the error type is a C# 15 union, the message names the case the union holds:",
+    "claim": "On .NET 11, when the error type is a C# 15 union, the message names the case the union holds:",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionFaultTextTests",
+      "UnionFaultTests"
+    ]
+  },
+  {
+    "id": "C37-testing-a-union-error-prints-its-case",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "On .NET 11, a failure prints the case a C# 15 union error holds:",
+    "claim": "On .NET 11, a failure prints the case a C# 15 union error holds:",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeSuccess",
+      "ResultAssertions.ShouldBeError"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
+    ]
+  },
+  {
+    "id": "C37-union-error-with-its-own-to-string-prints-that",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "A union prints only its type's name unless you write its `ToString()`, and then the failure prints what you wrote.",
+    "claim": "A union prints only its type's name unless you write its `ToString()`, and then the failure prints what you wrote.",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.ShouldBeSuccess"
+    ],
+    "heldBy": [
+      "UnionAssertionTests"
     ]
   },
   {
@@ -2936,6 +3334,19 @@
     "heldBy": [
       "SqlServerRoundTripTests",
       "SqlServerQueryVariantTests"
+    ]
+  },
+  {
+    "id": "E17-timespan-constant-as-time-of-day",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "Until EF Core 12, a constant of a day or more in a query is compared as its time of day, so `TimeSpan.FromHours(30)` is compared as `06:00:00`.",
+    "claim": "Until EF Core 12, a constant of a day or more in a query is compared as its time of day, so `TimeSpan.FromHours(30)` is compared as `06:00:00`.",
+    "oracle": "differential",
+    "surfaces": [
+      "ValueObjectConverter.*"
+    ],
+    "heldBy": [
+      "SqlServerTimeSpanConstantTests"
     ]
   },
   {

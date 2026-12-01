@@ -1,0 +1,31 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <!-- Both lines: AddValidation on ASP.NET Core 10 and on 11 (decision 120). The singular property comes from Directory.Build.props. -->
+    <PropertyGroup>
+        <TargetFramework></TargetFramework>
+        <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <!--
+      ASP.NET Core's built-in validation (AddValidation) over bodies of value objects the real generators wove, in a
+      consumer's setup: the value objects in another assembly, the bodies and endpoints here (issue 317). A project of
+      its own, because calling AddValidation turns on ASP.NET's validation generator for every endpoint of the
+      compilation, and it emits code that does not compile for the generic endpoints of CodoMetis.TypeKit.AspNetCore.Tests.
+      The generator intercepts AddValidation, as in any host; the Web SDK enables its interceptors namespace and this
+      project uses the plain SDK.
+    -->
+    <PropertyGroup>
+        <InterceptorsNamespaces>$(InterceptorsNamespaces);Microsoft.Extensions.Validation.Generated</InterceptorsNamespaces>
+    </PropertyGroup>
+
+    <ItemGroup>
+        <FrameworkReference Include="Microsoft.AspNetCore.App" />
+        <PackageReference Include="Microsoft.AspNetCore.TestHost" />
+        <ProjectReference Include="..\CodoMetis.TypeKit.Generators.Probes\CodoMetis.TypeKit.Generators.Probes.csproj" />
+    </ItemGroup>
+
+    <ItemGroup>
+        <Using Include="System.Net" />
+        <Using Include="System.Text.Json.Nodes" />
+    </ItemGroup>
+
+</Project>

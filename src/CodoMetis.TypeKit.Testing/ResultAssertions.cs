@@ -26,7 +26,7 @@ public static class ResultAssertions
 
         return result.TryGetValue(out var value, out var error)
             ? value
-            : throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<T, TError>>()} is the error {error}.");
+            : throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<T, TError>>()} is the error {Outcomes.Print(error)}.");
     }
 
     /// <summary>The error of a result that must be an error.</summary>
@@ -61,7 +61,7 @@ public static class ResultAssertions
         Outcomes.ThrowIfUninitialized<Result<TError>>(result.State, expected: "a success");
 
         if (result.TryGetError(out var error))
-            throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<TError>>()} is the error {error}.");
+            throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<TError>>()} is the error {Outcomes.Print(error)}.");
     }
 
     /// <summary>The error of a result that must be an error.</summary>

@@ -24,6 +24,56 @@ internal static class Repository
     ];
 
     /// <summary>
+    /// Every project file under <c>src/</c>, as its path from the root with forward slashes: the packages'
+    /// own, which <see cref="ShippingProjects"/> names, and one nested in a package's folder, whose assembly
+    /// ships inside that package (the code fixes). A rule about what a shipped assembly is built from reads
+    /// these, since the nested project restores packages of its own.
+    /// </summary>
+    public static IReadOnlyList<string> ShippingProjectFiles() =>
+    [
+        .. Directory.EnumerateFiles(Path.Combine(Root, "src"), "*.csproj", SearchOption.AllDirectories)
+                    .Select(file => Path.GetRelativePath(Root, file).Replace('\\', '/'))
+                    .Where(file => !file.Split('/').Any(part => part is "bin" or "obj"))
+                    .Order(StringComparer.Ordinal)
+    ];
+
+    /// <summary>
+    /// Every package the project resolves, direct or transitive, once per target framework, each with the
+    /// nuspec NuGet extracted for it, read from the project's restore output. A target is named as the
+    /// assets file names it. The nuspec is looked up in every packages folder the restore used, and a
+    /// package whose nuspec is in none throws: a rule that reads the nuspec must not pass on one it never read.
+    /// </summary>
+    public static IReadOnlyList<ResolvedPackage> ResolvedPackagesByTarget(string projectFile)
+    {
+        using var document = AssetsIn(Path.GetDirectoryName(Path.Combine(Root, projectFile))!);
+
+        var folders   = document.RootElement.GetProperty("packageFolders").EnumerateObject().Select(folder => folder.Name).ToList();
+        var libraries = document.RootElement.GetProperty("libraries");
+        var packages  = new List<ResolvedPackage>();
+
+        foreach (var target in document.RootElement.GetProperty("targets").EnumerateObject())
+        {
+            foreach (var library in target.Value.EnumerateObject().Where(library => library.Value.GetProperty("type").GetString() == "package"))
+            {
+                var entry  = libraries.GetProperty(library.Name);
+                var path   = entry.GetProperty("path").GetString()!;
+                var nuspec = entry.GetProperty("files").EnumerateArray().Select(file => file.GetString()!)
+                                  .Single(file => !file.Contains('/') && file.EndsWith(".nuspec", StringComparison.OrdinalIgnoreCase));
+
+                var directory = folders.Select(folder => Path.Combine(folder, path)).FirstOrDefault(candidate => File.Exists(Path.Combine(candidate, nuspec)))
+                             ?? throw new InvalidOperationException(
+                                    $"{projectFile} resolves {library.Name}, and its {nuspec} is in none of the packages folders the restore used " +
+                                    $"({string.Join(", ", folders)}). Restore the solution again (`dotnet restore {SolutionMarker}`).");
+
+                var name = library.Name.Split('/');
+                packages.Add(new ResolvedPackage(target.Name, name[0], name[1], directory, Path.Combine(directory, nuspec)));
+            }
+        }
+
+        return packages;
+    }
+
+    /// <summary>
     /// The ids of every package the project resolves, direct or transitive, read from its restore
     /// output. The assets file is what NuGet actually resolved, so a dependency that arrives
     /// transitively is seen as well as a direct one.
@@ -73,9 +123,11 @@ internal static class Repository
         return packages;
     }
 
-    private static JsonDocument Assets(string project)
+    private static JsonDocument Assets(string project) => AssetsIn(Path.Combine(Root, "src", project));
+
+    private static JsonDocument AssetsIn(string projectDirectory)
     {
-        var assets = Path.Combine(Root, "src", project, "obj", "project.assets.json");
+        var assets = Path.Combine(projectDirectory, "obj", "project.assets.json");
 
         if (!File.Exists(assets))
             throw new InvalidOperationException(
@@ -95,3 +147,6 @@ internal static class Repository
         throw new InvalidOperationException($"No {SolutionMarker} above {AppContext.BaseDirectory}.");
     }
 }
+
+/// <summary>A package a project resolves for one target framework, and where NuGet extracted it.</summary>
+internal sealed record ResolvedPackage(string Target, string Id, string Version, string Directory, string Nuspec);

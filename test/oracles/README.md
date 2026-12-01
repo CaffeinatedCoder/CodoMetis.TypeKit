@@ -20,6 +20,11 @@ the suite.
 document no longer holds, a surface or a test class that does not exist, a public member neither claimed nor
 waived, an oracle without a seed, and a seed that no longer applies all fail there.
 
+The public members are those of every target a library has, not of the one assembly the tests load: their build
+hands them each library's assembly for each of its targets, and `ApiSurface` reads each as metadata. So a member
+that only a `net11.0` asset has, as `UnionAssertions.ShouldBeCase` is, is claimed or waived like any other. A
+surface is written without a target, and it exists when one target has it.
+
 Whether a seed is still **caught** takes a build, so it is a local tool, run before a release and after changing an
 oracle or the code a seed patches:
 

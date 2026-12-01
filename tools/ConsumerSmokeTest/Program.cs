@@ -32,7 +32,11 @@
 //            host that reaches the generators through a domain library, and one project with everything. The
 //            OpenAPI package's source generator is the newest analyzer a consumer loads, and it comes from NuGet,
 //            so no installed SDK has an older one to fall back to: a Generators package whose Metalama compiles
-//            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has.
+//            with an older Roslyn fails these builds with LAMA0625 (issue 275), whatever SDKs the machine has. A
+//            third project, a woven console with the test assertions, checks a union error's case through the
+//            Testing package's net11.0 asset (issue 210). And a
+//            woven class library at C# 15 whose build must fail with CMTK0010 at a type that is no union or no closed
+//            class, and only there (decision 142).
 //   aot11    aot on net11.0, with OpenAPI 11, EF Core 11 and its `dotnet ef`: the Native AOT run of the second target
 //            (design/adr/0136). Each of the two is held to the asset its restore chose and to the runtime its
 //            binaries say they are.
@@ -650,6 +654,7 @@ namespace ConsumerSmokeTest
             AssertContains("composed-responses=204,400,409,422", $"{consumer}.out", "the document lists both types' statuses, ascending, without the member the route leaves out");
             AssertContains("malformed=400", $"{consumer}.out", "a malformed route parameter is a 400");
             AssertContains("patch=Value(ABC) Null", $"{consumer}.out", "a Patch<T> reads a value object and a null through the context under Native AOT");
+            AssertContains("""ignore-default={} {"Points":7,"Raw":7} {"Points":0}""", $"{consumer}.out", "under WhenWritingDefault the modifier leaves a class value object over 0 out as the int is, and without it the serializer writes it");
             AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", $"{consumer}.out", "a closed set writes its name through the context, as a value and as a dictionary key");
             AssertContains("set-json-read=True 2", $"{consumer}.out", "and reads the members themselves back");
             if (framework == HighFramework)
@@ -657,6 +662,7 @@ namespace ConsumerSmokeTest
                 AssertContains("union-json=5 \"a\" a 5", $"{consumer}.out", "a value object over a C# 15 union writes and reads each case as the union does, through a context that lists the union");
                 AssertContains("union-no-case=THREW ArgumentNullException: Ref wraps no null.", $"{consumer}.out", "From rejects a union that holds no case");
                 AssertContains("""closed-json={"$type":"Disc","Radius":2} Disc { Radius = 2 }""", $"{consumer}.out", "a value object over a closed hierarchy writes and reads its discriminator");
+                AssertContains("""net11-numbers={"Price":3.75,"Signal":0.5,"Counts":{"3.75":1}} "3.75" 3.750 3.750 -2""", $"{consumer}.out", "a value object over Decimal128 or BFloat16 writes, reads, parses, formats and adds as the wrapped type, through a context that lists neither");
             }
             AssertContains("patch-refused=400", $"{consumer}.out", "a value object a patch wraps still refuses");
             AssertContains("""openapi-patch={"type":["null","string"],"description":"A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."} required=none""", $"{consumer}.out", "a patch property is its wrapped type's schema, inlined and nullable, and not required");
@@ -807,6 +813,11 @@ namespace ConsumerSmokeTest
             File.WriteAllText(web, File.ReadAllText(web).Replace("</PropertyGroup>", "  <NoWarn>$(NoWarn);ASP0020</NoWarn>\n  </PropertyGroup>", StringComparison.Ordinal));
             BuildAndRun("net11.web");
 
+            Console.WriteLine("==> net11: Checks has the generators and the test assertions, and asserts on a union error's case");
+            NewProject(framework, "console", "net11/Checks", ["CodoMetis.TypeKit.Generators", "CodoMetis.TypeKit.Testing"]);
+            Write("Program.cs", "net11/Program.cs");
+            BuildAndRun("net11.checks");
+
             Console.WriteLine("==> net11: asserting");
             foreach (var consumer in (string[])["net11.host", "net11.web"])
             {
@@ -830,6 +841,38 @@ namespace ConsumerSmokeTest
                 AssertContains("\"o\".\"Code\" LIKE", $"{consumer}.out", ".Value in a query translates to the bare column on EF Core 11");
                 AssertContains("found=ABC:2", $"{consumer}.out", "value objects round-trip through the database");
             }
+
+            Console.WriteLine("  net11.checks:");
+            AssertVersions("net11.checks.packages");
+            AssertContains($"\"lib/{framework}/CodoMetis.TypeKit.Testing.dll\": {{", "net11.checks.assets", $"the restore chose the {framework} asset of CodoMetis.TypeKit.Testing");
+            AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.Testing.dll\": {", "net11.checks.assets", "and not the net10.0 one");
+            AssertContains("case=SlugTooLong:13", "net11.checks.out", "ShouldBeCase hands back the case of a union error, in a woven net11.0 project");
+            AssertContains("case-failed=Expected the case SlugTooLong, but the SlugFault is the case SlugBlank (its content is not printed).", "net11.checks.out", "a failed ShouldBeCase names both cases");
+            // The base package's net11.0 asset is the one that reads a union's case (issue 331); the net10.0 one prints the union's type.
+            AssertContains($"\"lib/{framework}/CodoMetis.TypeKit.dll\": {{", "net11.checks.assets", $"the restore chose the {framework} asset of CodoMetis.TypeKit");
+            AssertNotContains("\"lib/net10.0/CodoMetis.TypeKit.dll\": {", "net11.checks.assets", "and not the net10.0 one");
+            AssertContains("refused=Slug refused \"much-too-long\", which the call site declared known-good (SlugTooLong { Length = 13 }).", "net11.checks.out", "FromKnownGood's refusal names the case of the union error, not the union");
+            AssertContains("success-failed=Expected a success, but the Result<Slug, SlugFault> is the error SlugBlank { }.", "net11.checks.out", "and so does a failed ShouldBeSuccess");
+
+            Net11Guard();
+        }
+
+        // net11's guard: CMTK0010 over C# 15's unions and closed classes, in a woven project. The analyzer asks the compiler whether a type is a union or a closed class (decision 142), and where Metalama
+        // compiles a project, the compiler is Metalama's: a union declared with `union` shows no [Union] in source, so a
+        // compiler without the answer would refuse it. The verifier tests run Microsoft.CodeAnalysis 5.0.0 and the
+        // Unions tests 5.9.0; this is the build a consumer runs.
+        private void Net11Guard()
+        {
+            Console.WriteLine("==> net11: Guard is woven, and constrains type parameters to unions and closed classes");
+            NewProject(HighFramework, "classlib", "net11/Guard", ["CodoMetis.TypeKit.Generators"]);
+            Write("Guard.cs", "net11/Guard.cs");
+            Save("net11.guard", RunFailing("dotnet", "build", "--no-incremental"));
+
+            Console.WriteLine("==> net11: asserting the guard");
+            AssertContains("error CMTK0010: 'Boxed', the type argument for 'TUnion' of 'Cases<TUnion>', is not a union", "net11.guard", "CMTK0010 fires for [UnionType] given an IUnion that is no union");
+            AssertContains("error CMTK0010: 'Circle', the type argument for 'TRoot' of 'Variants<TRoot>', is not a closed class or record", "net11.guard", "CMTK0010 fires for [ClosedHierarchy] given a closed class's subtype");
+            AssertNotContains("'Pet', the type argument", "net11.guard", "a union declared with `union` meets [UnionType] under Metalama's compiler");
+            AssertNotContains("'Shape', the type argument", "net11.guard", "a closed class meets [ClosedHierarchy] under Metalama's compiler");
         }
 
         // ── floors: a net11.0 application that holds the 10 line of EF Core and OpenAPI ────────────────

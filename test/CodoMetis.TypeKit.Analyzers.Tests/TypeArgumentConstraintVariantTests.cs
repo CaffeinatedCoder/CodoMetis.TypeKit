@@ -10,7 +10,9 @@ namespace CodoMetis.TypeKit.Analyzers.Tests;
 /// </summary>
 /// <remarks>
 /// Two kinds 2.0.0 shipped, <c>[Sealed]</c> and <c>[Concrete]</c>, and one 2.1.0 added,
-/// <c>[ReadOnlyStruct]</c>, since the two differ at a method bound by pattern (decision 89).
+/// <c>[ReadOnlyStruct]</c>, since the two differ at a method bound by pattern (decision 89); and the two 2.4.0 adds
+/// for C# 15, <c>[UnionType]</c> and <c>[ClosedHierarchy]</c>, which read what the compiler says a type is rather
+/// than its declaration (decision 142).
 /// </remarks>
 public sealed class TypeArgumentConstraintVariantTests
 {
@@ -38,6 +40,8 @@ public sealed class TypeArgumentConstraintVariantTests
         new("[Sealed]", "[Sealed]", "Handler", "OrderHandler", Candidates, PatternWaitsForThree),
         new("[Concrete]", "[Concrete]", "IHandler", "OrderHandler", Candidates, PatternWaitsForThree),
         new("[ReadOnlyStruct]", "[ReadOnlyStruct]", "Handler", "Frozen", Candidates),
+        new("[UnionType]", "[UnionType]", "Frozen", "Pet", Candidates + TypeArgumentKinds.Candidates11) { Net11 = true },
+        new("[ClosedHierarchy]", "[ClosedHierarchy]", "Circle", "Shape", Candidates + TypeArgumentKinds.Candidates11) { Net11 = true },
     ];
 
     public static TheoryData<string, string, bool> Cases() => TypeArgumentSiteRun.Cases(Subjects);

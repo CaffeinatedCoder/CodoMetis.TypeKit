@@ -16,6 +16,7 @@ using System.Text.Json;
 using System.Text.Json.Nodes;
 using System.Text.Json.Schema;
 using System.Text.Json.Serialization;
+using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit;
 using CodoMetis.TypeKit.ValueObjects;
 ```
@@ -142,6 +143,35 @@ So let your shape say which value objects it needs:
 - **`RespectNullableAnnotations`** makes a class value object reject `null` when its property isn't
   declared nullable.
 - **A property nothing sets gets a warning (CMTK0006)** when its type is a value object.
+
+## Leaving out a default
+
+`WhenWritingDefault` leaves a property out when it holds its type's default. For a struct value
+object that matches the value inside it: `Quantity.From(0)` is left out, just like an `int` 0. A
+`sealed partial record` is a class, though, and a class's default is `null`. So a record value object
+holding 0 is still written, as `{"Points":0}`, where an `int` gives `{}`.
+
+```csharp
+public sealed partial record Points : IValue<int>;
+
+public sealed record Score(Points Points);
+```
+
+Add `ValueObjectJsonModifiers.WhenWritingDefault` to your resolver, and it compares the value inside
+instead:
+
+```csharp
+var options = new JsonSerializerOptions
+{
+    DefaultIgnoreCondition = JsonIgnoreCondition.WhenWritingDefault,
+    TypeInfoResolver = new DefaultJsonTypeInfoResolver().WithAddedModifier(ValueObjectJsonModifiers.WhenWritingDefault),
+};
+string json = JsonSerializer.Serialize(new Score(Points.From(0)), options);   // {}, left out like an int 0
+```
+
+It reads the condition from the same places the serializer does: the property's own `[JsonIgnore]`,
+then the one on its type (System.Text.Json 11), then `DefaultIgnoreCondition` on the options. For a
+source-generated context, add it the same way: `MyContext.Default.WithAddedModifier(...)`.
 
 ## Stored documents
 

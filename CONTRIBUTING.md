@@ -178,10 +178,15 @@ package ([decision 125](design/adr/0125-a-package-documents-the-third-party-code
 Before a shipped package gets anything third-party:
 
 - **A package reference** has to be under a license the decision allows (MIT, Apache-2.0, BSD-2-Clause,
-  BSD-3-Clause, ISC), and a reference under any other says so in its pull request.
+  BSD-3-Clause, ISC), and a reference under any other says so in its pull request. `DependencyLicenseTests` holds
+  every package a project under `src/` resolves, transitive ones too, to its `AllowedLicenses`, which names only
+  what is resolved today (MIT and Apache-2.0): a new license is added there, and a package that declares only a
+  `licenseUrl`, a license file or no license is read and named in its `Exceptions`, with the reason.
 - **Code copied into `src/`, or an assembly bundled or merged into a package,** keeps its original header and
   brings a `THIRD-PARTY-NOTICES.txt` into the package, with each entry's license text. Generate it from the
   shipping projects alone, never by hand, and never with a test, tool or spike package in it.
+  `PackageContentsTests` fails a package that packs an assembly no project under `src/` builds and no notices
+  file; a merged assembly and copied source it cannot see.
 - **Test, tool and spike packages** are never shipped, and need nothing.
 
 ## Releasing

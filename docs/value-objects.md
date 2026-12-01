@@ -193,6 +193,12 @@ bool ordered = Percentage.FromKnownGood(5) < Percentage.FromKnownGood(50);   // 
   operators. Strings compare ordinally.
 - **Culture.** The generated `ToString()` uses the invariant culture, so `Weight.From(1.5m)` prints
   `1.5` on any machine.
+- **The number types .NET 11 adds.** In a .NET 11 project you can wrap `Decimal32`, `Decimal64`,
+  `Decimal128` and `BFloat16` too, as `IValue<Decimal128>`. Each value object gets what its underlying
+  type supports: JSON, parsing, formatting, comparison, `MinValue` and `MaxValue`, and the operators you
+  declare. Its JSON and its OpenAPI schema are the underlying type's. A decimal keeps its trailing zeros,
+  so `1.50` is written `1.50`. EF Core 11 has no column type for any of the four, so a model with one
+  fails to build and names the property, as it does for the type itself.
 
 ### Add, subtract and scale
 
