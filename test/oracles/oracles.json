@@ -78,6 +78,12 @@
     "against": "the same union over the wrapped type: each shape the generators weave is a case, written as what it wraps and read back, under reflection and a source-generated context"
   },
   {
+    "class": "UnionJsonTests",
+    "project": "CodoMetis.TypeKit.Generators.Tests",
+    "kind": "differential",
+    "against": "the same union over the wrapped types, with the union and its value objects declared in a project the generators weave: each case is a case, written as what it wraps and read back from its own token, under reflection and a source-generated context"
+  },
+  {
     "class": "ServerSentEventsTests",
     "project": "CodoMetis.TypeKit.AspNetCore.Tests",
     "kind": "differential",
