@@ -1,0 +1,158 @@
+# CodoMetis.TypeKit.Generators.Tests
+CheckedPet
+  Equals(CheckedPet) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<CheckedPet, PetFault> [IValidatedValue<CheckedPet, UnionPet, PetFault>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : UnionPet [IValueObject<CheckedPet, UnionPet>.Value]
+  attribute GeneratedValueObjectAttribute<CheckedPet, UnionPet>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<CheckedPet, CheckedPet, Boolean>
+  implements IEquatable<CheckedPet>
+  implements IFormattable
+  implements IValidatedValue<CheckedPet, UnionPet, PetFault>
+  implements IValueObject<CheckedPet, UnionPet>
+  implements IValueObjectMaterializer<CheckedPet, UnionPet>
+  nested CheckedPetJsonConverter : JsonConverter<CheckedPet>, IStoredJsonConverterSource [IValidatedValue<CheckedPet, UnionPet, PetFault>.CheckedPetJsonConverter]
+  new()
+  static Create(UnionPet) : Result<CheckedPet, PetFault>
+  static FromKnownGood(UnionPet, String) : CheckedPet [IValidatedValue<CheckedPet, UnionPet, PetFault>.FromKnownGood]
+  static TryFrom(UnionPet) : Option<CheckedPet> [IValidatedValue<CheckedPet, UnionPet, PetFault>.TryFrom]
+  static op_Equality(CheckedPet, CheckedPet) : Boolean
+  static op_Inequality(CheckedPet, CheckedPet) : Boolean
+  extension static CheckedPetExtensions.GetValue(CheckedPet) : UnionPet [IValueObject<CheckedPet, UnionPet>.Value]
+  extension static CheckedPetExtensions.ValueOrNull(CheckedPet?) : UnionPet? [IValueObject<CheckedPet, UnionPet>.Value]
+NumberOrTextId
+  Equals(NumberOrTextId) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NumberOrText [IValueObject<NumberOrTextId, NumberOrText>.Value]
+  attribute GeneratedValueObjectAttribute<NumberOrTextId, NumberOrText>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<NumberOrTextId, NumberOrTextId, Boolean>
+  implements IEquatable<NumberOrTextId>
+  implements IFormattable
+  implements IPlainValueObject<NumberOrTextId, NumberOrText>
+  implements IValue<NumberOrText>
+  implements IValueObject<NumberOrTextId, NumberOrText>
+  implements IValueObjectMaterializer<NumberOrTextId, NumberOrText>
+  nested NumberOrTextIdJsonConverter : JsonConverter<NumberOrTextId>, IStoredJsonConverterSource [IValue<NumberOrText>.NumberOrTextIdJsonConverter]
+  new()
+  static From(NumberOrText) : NumberOrTextId [IPlainValueObject<NumberOrTextId, NumberOrText>.From]
+  static op_Equality(NumberOrTextId, NumberOrTextId) : Boolean
+  static op_Inequality(NumberOrTextId, NumberOrTextId) : Boolean
+  extension static NumberOrTextIdExtensions.GetValue(NumberOrTextId) : NumberOrText [IValueObject<NumberOrTextId, NumberOrText>.Value]
+  extension static NumberOrTextIdExtensions.ValueOrNull(NumberOrTextId?) : NumberOrText? [IValueObject<NumberOrTextId, NumberOrText>.Value]
+PetId
+  Equals(Object) : Boolean
+  Equals(PetId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : UnionPet [IValueObject<PetId, UnionPet>.Value]
+  attribute GeneratedValueObjectAttribute<PetId, UnionPet>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<PetId, PetId, Boolean>
+  implements IEquatable<PetId>
+  implements IFormattable
+  implements IPlainValueObject<PetId, UnionPet>
+  implements IValue<UnionPet>
+  implements IValueObject<PetId, UnionPet>
+  implements IValueObjectMaterializer<PetId, UnionPet>
+  nested PetIdJsonConverter : JsonConverter<PetId>, IStoredJsonConverterSource [IValue<UnionPet>.PetIdJsonConverter]
+  new()
+  static From(UnionPet) : PetId [IPlainValueObject<PetId, UnionPet>.From]
+  static op_Equality(PetId, PetId) : Boolean
+  static op_Inequality(PetId, PetId) : Boolean
+  extension static PetIdExtensions.GetValue(PetId) : UnionPet [IValueObject<PetId, UnionPet>.Value]
+  extension static PetIdExtensions.ValueOrNull(PetId?) : UnionPet? [IValueObject<PetId, UnionPet>.Value]
+PetLabel
+  <Clone>$() : PetLabel
+  Equals(Object) : Boolean
+  Equals(PetLabel) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : UnionPet [IValueObject<PetLabel, UnionPet>.Value]
+  attribute GeneratedValueObjectAttribute<PetLabel, UnionPet>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<PetLabel, PetLabel, Boolean>
+  implements IEquatable<PetLabel>
+  implements IFormattable
+  implements IPlainValueObject<PetLabel, UnionPet>
+  implements IValue<UnionPet>
+  implements IValueObject<PetLabel, UnionPet>
+  implements IValueObjectMaterializer<PetLabel, UnionPet>
+  nested PetLabelJsonConverter : JsonConverter<PetLabel>, IStoredJsonConverterSource [IValue<UnionPet>.PetLabelJsonConverter]
+  static From(UnionPet) : PetLabel [IPlainValueObject<PetLabel, UnionPet>.From]
+  static op_Equality(PetLabel, PetLabel) : Boolean
+  static op_Inequality(PetLabel, PetLabel) : Boolean
+  extension static PetLabelExtensions.GetValue(PetLabel) : UnionPet [IValueObject<PetLabel, UnionPet>.Value]
+  extension static PetLabelExtensions.ValueOrNull(PetLabel) : UnionPet? [IValueObject<PetLabel, UnionPet>.Value]
+PlainClosedId
+  Equals(Object) : Boolean
+  Equals(PlainClosedId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : PlainClosed [IValueObject<PlainClosedId, PlainClosed>.Value]
+  attribute GeneratedValueObjectAttribute<PlainClosedId, PlainClosed>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<PlainClosedId, PlainClosedId, Boolean>
+  implements IEquatable<PlainClosedId>
+  implements IFormattable
+  implements IPlainValueObject<PlainClosedId, PlainClosed>
+  implements IValue<PlainClosed>
+  implements IValueObject<PlainClosedId, PlainClosed>
+  implements IValueObjectMaterializer<PlainClosedId, PlainClosed>
+  nested PlainClosedIdJsonConverter : JsonConverter<PlainClosedId>, IStoredJsonConverterSource [IValue<PlainClosed>.PlainClosedIdJsonConverter]
+  new()
+  static From(PlainClosed) : PlainClosedId [IPlainValueObject<PlainClosedId, PlainClosed>.From]
+  static op_Equality(PlainClosedId, PlainClosedId) : Boolean
+  static op_Inequality(PlainClosedId, PlainClosedId) : Boolean
+  extension static PlainClosedIdExtensions.GetValue(PlainClosedId) : PlainClosed [IValueObject<PlainClosedId, PlainClosed>.Value]
+  extension static PlainClosedIdExtensions.ValueOrNull(PlainClosedId?) : PlainClosed [IValueObject<PlainClosedId, PlainClosed>.Value]
+ShapeId
+  Equals(Object) : Boolean
+  Equals(ShapeId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
+  attribute GeneratedValueObjectAttribute<ShapeId, UnionShape>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<ShapeId, ShapeId, Boolean>
+  implements IEquatable<ShapeId>
+  implements IFormattable
+  implements IPlainValueObject<ShapeId, UnionShape>
+  implements IValue<UnionShape>
+  implements IValueObject<ShapeId, UnionShape>
+  implements IValueObjectMaterializer<ShapeId, UnionShape>
+  nested ShapeIdJsonConverter : JsonConverter<ShapeId>, IStoredJsonConverterSource [IValue<UnionShape>.ShapeIdJsonConverter]
+  new()
+  static From(UnionShape) : ShapeId [IPlainValueObject<ShapeId, UnionShape>.From]
+  static op_Equality(ShapeId, ShapeId) : Boolean
+  static op_Inequality(ShapeId, ShapeId) : Boolean
+  extension static ShapeIdExtensions.GetValue(ShapeId) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
+  extension static ShapeIdExtensions.ValueOrNull(ShapeId?) : UnionShape [IValueObject<ShapeId, UnionShape>.Value]
+UnionSuit
+  Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<UnionSuit>.Match]
+  Name : String [IClosedSet<UnionSuit>.Name]
+  QualifiedName : String [IClosedSet<UnionSuit>.QualifiedName]
+  ToString() : String [IClosedSet<UnionSuit>.ToString]
+  attribute GeneratedClosedSetAttribute<UnionSuit>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<UnionSuit>
+  implements IParsable<UnionSuit>
+  nested UnionSuitJsonConverter : JsonConverter<UnionSuit> [IClosedSet<UnionSuit>.UnionSuitJsonConverter]
+  nested UnionSuitTypeConverter : TypeConverter [IClosedSet<UnionSuit>.UnionSuitTypeConverter]
+  static All : IReadOnlyList<UnionSuit> [IClosedSet<UnionSuit>.All]
+  static Parse(String) : UnionSuit [IClosedSet<UnionSuit>.Parse]
+  static Parse(String, Boolean) : UnionSuit [IClosedSet<UnionSuit>.Parse]
+  static TryParse(String, Boolean, out UnionSuit) : Boolean [IClosedSet<UnionSuit>.TryParse]
+  static TryParse(String, out UnionSuit) : Boolean [IClosedSet<UnionSuit>.TryParse]

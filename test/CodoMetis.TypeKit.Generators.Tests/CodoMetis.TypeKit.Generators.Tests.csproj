@@ -9,6 +9,14 @@
     </PropertyGroup>
 
     <!--
+      C# 15 on net11.0, the SDK's default there, so this project, which the fabric weaves, can declare a union or a
+      closed class beside its value objects (UnionWrappingTests, issue 223). net10.0 stays on the repository's C# 14.
+    -->
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <LangVersion>15</LangVersion>
+    </PropertyGroup>
+
+    <!--
       Behaviour tests for every generated member, against value objects the real fabric wove: the
       probes library, and TestLocalId here. This project references CodoMetis.TypeKit.Generators only
       through the probes, so TestLocalId being generated is the transitive-fabric check.

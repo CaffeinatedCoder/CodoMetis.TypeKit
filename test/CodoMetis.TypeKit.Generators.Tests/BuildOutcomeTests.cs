@@ -2392,8 +2392,10 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
         /// compiler's own (CS0111) belongs in a consumer of its own: beside it, Metalama reported no error
         /// in the code it generated into a declaration's own file, which the other guards rely on.
         /// <paramref name="library"/>, a project <see cref="BuildLibrary"/> built, is referenced too.
+        /// <paramref name="targetFramework"/> is the consumer's; on <c>net11.0</c> it compiles at C# 15, the SDK's default
+        /// there, so it can declare a union or a closed class.
         /// </summary>
-        internal static async Task<(string Output, IReadOnlyList<Diagnostic> Errors)> Build(string directory, IReadOnlyDictionary<string, string> sources, string? library = null)
+        internal static async Task<(string Output, IReadOnlyList<Diagnostic> Errors)> Build(string directory, IReadOnlyDictionary<string, string> sources, string? library = null, string targetFramework = "net10.0")
         {
             Directory.CreateDirectory(directory);
 
@@ -2403,7 +2405,7 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
                 $"""
                  <Project Sdk="Microsoft.NET.Sdk">
                    <PropertyGroup>
-                     <TargetFramework>net10.0</TargetFramework>
+                     <TargetFramework>{targetFramework}</TargetFramework>
                      <Nullable>enable</Nullable>
                      <ImplicitUsings>enable</ImplicitUsings>
                    </PropertyGroup>
