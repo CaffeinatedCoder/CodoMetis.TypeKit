@@ -4,7 +4,7 @@
       A consumer on net11.0 at C# 15 that declares unions and closed hierarchies over TypeKit's types and has no
       Generators package: the base package, and value objects woven elsewhere (the probes). It is what a host
       project is beside a domain project that keeps the generators to itself, the shape issue 213 names. A union
-      declared in a woven project is issue 272.
+      declared in a woven project is UnionJsonTests, in the Generators tests (issue 272).
     -->
     <PropertyGroup>
         <TargetFramework>net11.0</TargetFramework>
