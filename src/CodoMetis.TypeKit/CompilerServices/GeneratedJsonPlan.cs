@@ -31,10 +31,12 @@ namespace CodoMetis.TypeKit.CompilerServices;
 public sealed class GeneratedJsonPlan<T>
 {
     /// <summary>
-    /// The types the serializer applies number handling to, and only through its own converters for
-    /// them. For any other type the converter is called directly whatever the options say, which is
-    /// what the serializer does: a Guid under <see cref="JsonSerializerDefaults.Web"/> went through a
-    /// nested deserialization for nothing.
+    /// The types the serializer applies number handling to on .NET 10, and only through its own
+    /// converters for them. Any other type's converter is called directly whatever the options say, which
+    /// is what the serializer does: a Guid under <see cref="JsonSerializerDefaults.Web"/> went through a
+    /// nested deserialization for nothing. The number types .NET 11 adds are not listed, since this
+    /// package is built for .NET 10, and need not be: their converters apply the options' handling
+    /// themselves, and a contract's own handling sends them through the serializer (KB-082).
     /// </summary>
     private static readonly bool IsNumber =
         typeof(T) == typeof(byte) || typeof(T) == typeof(sbyte) || typeof(T) == typeof(short) || typeof(T) == typeof(ushort)
@@ -56,12 +58,24 @@ public sealed class GeneratedJsonPlan<T>
         var handling = typeInfo.NumberHandling ?? options.NumberHandling;
 
         // Only a value converter is called directly: an object or collection contract is the
-        // serializer's to walk. Number handling is applied by the serializer alone, and only these
-        // flags change what is written; reading a number from a string is decided per token.
+        // serializer's to walk. Only these number-handling flags change what is written; reading a
+        // number from a string is decided per token.
+        //
+        // Who applies number handling depends on the runtime (KB-082). On .NET 10 the serializer alone
+        // does. On .NET 11 the serializer's number converters apply the options' handling themselves when
+        // called directly, and still only the serializer applies the handling a contract sets for itself.
+        // So a number goes directly only where neither the contract's nor the options' handling changes
+        // anything, which holds on both runtimes. A type off the list, which on .NET 11 includes the number
+        // types it adds (Decimal32, Decimal64, Decimal128, BFloat16), goes directly unless its contract sets
+        // a handling other than the options': on .NET 10 the serializer applies none to it, and on .NET 11
+        // its converter applies the options'.
+        const JsonNumberHandling changesOutput = JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowNamedFloatingPointLiterals;
+        var contractOverrides = typeInfo.NumberHandling is { } own && own != options.NumberHandling;
+
         _direct       = typeInfo.Kind == JsonTypeInfoKind.None ? typeInfo.Converter as JsonConverter<T> : null;
         _keyConverter = typeInfo.Converter as JsonConverter<T>;
-        _writesAsIs   = !IsNumber || (handling & (JsonNumberHandling.WriteAsString | JsonNumberHandling.AllowNamedFloatingPointLiterals)) == 0;
-        _readsAsIs    = !IsNumber || handling == JsonNumberHandling.Strict;
+        _writesAsIs   = IsNumber ? ((handling | options.NumberHandling) & changesOutput) == 0 : !contractOverrides;
+        _readsAsIs    = IsNumber ? (handling | options.NumberHandling) == JsonNumberHandling.Strict : !contractOverrides;
 
         if (_direct is null && options.ReferenceHandler is { } handler && handler != ReferenceHandler.IgnoreCycles && MayHoldReferences(options, typeInfo, []))
             throw new NotSupportedException(

@@ -29,6 +29,7 @@ section is the GitHub release's notes.
 
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
+- Base: on .NET 11, a value object writes and reads a number as its wrapped type does where a resolver sets number handling on the wrapped type's contract. The serializer's number converters apply the options' number handling themselves there, so a value object over a `double` wrote `"0.25"` where its contract said to write `0.25` ([#334](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/334)).
 - ASP.NET Core: on .NET 11, each case of a C# 15 union is described in the OpenAPI document, a value object as its underlying type and a closed set as the enum of its names. A case was `{}`, which accepts anything, unless another endpoint had made its component ([What the document says](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says), [#321](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/321)).
 
 ## 2.4.0-preview.2 — 2026-11-30
