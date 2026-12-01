@@ -14,18 +14,33 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore.Tests;
 /// arm64 machine Docker must emulate it with Rosetta, since under QEMU it stops at start ("Unable to create a new
 /// asynchronous I/O context"). <c>TYPEKIT_MSSQL_IMAGE</c> names another image, such as the native arm64
 /// <c>mcr.microsoft.com/azure-sql-edge</c>, whose older engine lacks some of 2022's functions. A database is made
-/// for each class (<see cref="DatabaseAsync"/>), under the server's default collation,
+/// for each class (<see cref="SqlServerContainer.DatabaseAsync"/>), under the server's default collation,
 /// <c>SQL_Latin1_General_CP1_CI_AS</c>, which is case-insensitive.
 /// </remarks>
-public sealed class SqlServer : IAsyncLifetime
+public sealed class SqlServer() : SqlServerContainer(ImageVariable, "mcr.microsoft.com/mssql/server:2022-latest")
 {
     public const string ImageVariable = "TYPEKIT_MSSQL_IMAGE";
+}
 
+/// <summary>
+/// SQL Server 2025, for what EF does only there: at compatibility level 170, the level a new database on it has, EF
+/// Core 11 stores a primitive collection as <c>json</c> and translates <c>Contains</c> over it to <c>JSON_CONTAINS</c>
+/// (KB-086). One container for the <see cref="SqlServer2025Collection"/>, beside the 2022 one; <c>TYPEKIT_MSSQL2025_IMAGE</c>
+/// names another image. Like 2022's it is amd64 only, emulated with Rosetta on an arm64 machine.
+/// </summary>
+public sealed class SqlServer2025() : SqlServerContainer(ImageVariable, "mcr.microsoft.com/mssql/server:2025-latest")
+{
+    public const string ImageVariable = "TYPEKIT_MSSQL2025_IMAGE";
+}
+
+/// <summary>A SQL Server container, from the image <paramref name="imageVariable"/> names or <paramref name="defaultImage"/>.</summary>
+public abstract class SqlServerContainer(string imageVariable, string defaultImage) : IAsyncLifetime
+{
     private const string Password = "TypeKit-2026!";
 
     /// <summary>Started by its log line: Testcontainers' module waits through <c>sqlcmd</c>, which Azure SQL Edge's image has not.</summary>
     private readonly IContainer _container =
-        new ContainerBuilder(Environment.GetEnvironmentVariable(ImageVariable) is { Length: > 0 } image ? image : "mcr.microsoft.com/mssql/server:2022-latest")
+        new ContainerBuilder(Environment.GetEnvironmentVariable(imageVariable) is { Length: > 0 } image ? image : defaultImage)
             .WithEnvironment("ACCEPT_EULA", "Y")
             .WithEnvironment("MSSQL_SA_PASSWORD", Password)
             .WithPortBinding(1433, assignRandomHostPort: true)
@@ -91,4 +106,11 @@ public sealed class SqlServer : IAsyncLifetime
 public sealed class SqlServerCollection : ICollectionFixture<SqlServer>
 {
     public const string Name = "SQL Server";
+}
+
+/// <summary>The classes that share the SQL Server 2025 container.</summary>
+[CollectionDefinition(Name)]
+public sealed class SqlServer2025Collection : ICollectionFixture<SqlServer2025>
+{
+    public const string Name = "SQL Server 2025";
 }
