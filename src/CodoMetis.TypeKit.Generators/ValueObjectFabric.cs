@@ -40,10 +40,13 @@ internal sealed class ValueObjectFabric : TransitiveProjectFabric
                               CompanionClass.NameOwner(type),
                               ValueObjectTypes.WrappedValueObjectRefusal(type)));
 
-        // An abstract type gets no aspect, so it is refused here, where it is selected.
+        // An abstract type gets no aspect, so it is refused here, where it is selected. A closed class is abstract
+        // without saying so, and the refusal says why.
         amender.SelectTypes(includeNestedTypes: true)
                .Where(ValueObjectTypes.IsAbstractValueObject)
-               .ReportDiagnostic(type => AspectDiagnostics.AbstractValueObject.WithArguments(type));
+               .ReportDiagnostic(type => type.IsClosed
+                                     ? AspectDiagnostics.AbstractValueObject.WithArguments((type, AspectDiagnostics.ClosedKind, AspectDiagnostics.ClosedInstead))
+                                     : AspectDiagnostics.AbstractValueObject.WithArguments((type, AspectDiagnostics.AbstractKind, AspectDiagnostics.AbstractInstead)));
 
         amender.SelectTypes(includeNestedTypes: true)
                .Where(ClosedSetTypes.IsClosedSet)

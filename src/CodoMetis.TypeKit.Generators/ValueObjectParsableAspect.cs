@@ -235,8 +235,11 @@ internal sealed partial class ValueObjectParsableAspect : TypeAspect
             return ValueParseStrategy.TypeConverter;
 
         // Only a type the generated call can make: an abstract class's public constructor is for the
-        // classes derived from it (LAMA0611, CS0144).
-        if (!valueType.IsAbstract && valueType.Constructors.Any(constructor => constructor is { Accessibility: Accessibility.Public, Parameters: [{ } text] } && TakesText(text)))
+        // classes derived from it (LAMA0611, CS0144). A union's constructor of a string is its string case's,
+        // which makes a union holding the text: a value object over union(int, string) parsed "5" as the text
+        // "5", written to JSON as "5" where From(5) wrote 5. Reading text as one case or another is the
+        // union's to define, with a Parse or a type converter of its own.
+        if (!valueType.IsAbstract && !valueType.IsUnion && valueType.Constructors.Any(constructor => constructor is { Accessibility: Accessibility.Public, Parameters: [{ } text] } && TakesText(text)))
             return ValueParseStrategy.StringConstructor;
 
         // Callable as the generated code calls it, Type.Parse(text), and giving the wrapped type back. Not

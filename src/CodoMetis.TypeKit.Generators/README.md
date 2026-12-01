@@ -172,6 +172,24 @@ A generic underlying type, a tuple included, fails the build (CMTK1005). A `List
 `ImmutableArray<T>` compares by reference, so the value object wouldn't have value equality. Wrap a
 type of your own that does.
 
+### Unions and closed classes
+
+On .NET 11 you can wrap a C# 15 union, such as `union Pet(Cat, Dog)`, or a `closed` class:
+
+- **A union is written to JSON as the union writes itself**, byte for byte, and read back the same way.
+  The value object compares and prints as the union does.
+- **A union has no `Parse`.** C# doesn't say how text becomes one case or another, so the value object
+  gets no parsing, even when one of the cases is a `string`.
+- **`From` rejects a union that holds no case**, its `default`, as it rejects a null. Declare the
+  property as `PetId?` where the value can be absent.
+- **A closed class is an abstract class to the serializer.** With
+  `[JsonPolymorphic(InferClosedTypePolymorphism = true)]` on it, the value object writes the subtype with its
+  discriminator and reads it back. Without the attribute, it's written by its declared members and can't be
+  read back.
+
+The union or the closed class can't be a value object itself. A union that declares a marker fails the
+build (CMTK1005), and so does a `closed` class (CMTK1022). Wrap it in a value object of its own instead.
+
 ## What is generated
 
 | Member | For | Notes |
@@ -566,6 +584,10 @@ doesn't list. So a value object over an enum is written as a number, unless you 
 (`[JsonSerializable(typeof(DayOfWeek))]`) or name its converter
 (`[JsonSourceGenerationOptions(Converters = [typeof(JsonStringEnumConverter<DayOfWeek>)])]`).
 
+A union or a closed class needs listing too. Neither has a converter to build the contract from, so list
+it beside its value object (`[JsonSerializable(typeof(Pet))]`). Without it, the serializer throws
+`NotSupportedException` naming the type to list.
+
 Everything generated is trim- and AOT-safe, and the consumer smoke test publishes it with Native AOT.
 
 ## Parsing and formatting
@@ -644,7 +666,7 @@ error ends with a link to this table. CMTK1023 is the one warning:
 | CMTK1002 | A struct not declared `readonly`. |
 | CMTK1003 | More than one marker, such as `IValue<int>, IValue<string>`. |
 | CMTK1004 | An `IValidatedValue<TSelf, ...>` whose `TSelf` is another type. |
-| CMTK1005 | Generic or nested in a generic type (nesting in a non-generic type is fine), `file`-local or nested in a `file`-local type, named `Value` or as another member the generators add (`From`, `TryFrom`, `FromKnownGood`, `Revalidate`, `Parse`, `TryParse`, `TryFormat`, `MinValue`, `MaxValue`, `CompareTo`), derived from another value object, or wrapping `object`, `System.Enum`, an array, a pointer, a nullable type, a generic type (a tuple included) or a value object (itself included). Wrap what the other value object wraps instead. |
+| CMTK1005 | Generic or nested in a generic type (nesting in a non-generic type is fine), `file`-local or nested in a `file`-local type, named `Value` or as another member the generators add (`From`, `TryFrom`, `FromKnownGood`, `Revalidate`, `Parse`, `TryParse`, `TryFormat`, `MinValue`, `MaxValue`, `CompareTo`), derived from another value object, or wrapping `object`, `System.Enum`, an array, a pointer, a nullable type, a generic type (a tuple included) or a value object (itself included). Wrap what the other value object wraps instead. A C# 15 union with a value-object marker fails too: it has a `Value` of its own and can hold no field, so wrap the union in a value object instead. |
 | CMTK1006 | A record class not declared `sealed`. |
 | CMTK1007 | The `{TSelf}Extensions` companion's name is taken by a declared type or by another value object's companion. |
 | CMTK1008 | A hand-written comparison operator, object `CompareTo` or explicit implementation of a comparison interface beside the generated ones, on the value object, a base record or an interface it implements. |
@@ -653,7 +675,7 @@ error ends with a link to this table. CMTK1023 is the one warning:
 | CMTK1011 | A hand-written member or attribute the generators add (see "Write your own members", and for a closed set every generated member but `ToString()`, by signature, `IParsable<TSelf>`, `[JsonConverter]` and `[TypeConverter]`), an explicit implementation of an interface they implement, on the value object, a base record or an interface it implements, a hand-written equality (an `operator ==` or `!=` between two of the type included, which C# also reports as CS0111), a `PrintMembers` without `ToString()`, or `Create` implemented explicitly. |
 | CMTK1012 | Instance state besides the underlying value: a field, an auto-property, a `required` member or a field-like event, declared or inherited. Compute it from `Value`, make it static, or wrap a type that holds all of it. |
 | CMTK1013 | A closed set not declared `partial`. |
-| CMTK1014 | A closed set not declared `sealed`. A set with subtypes isn't closed. |
+| CMTK1014 | A closed set not declared `sealed`. A set with subtypes isn't closed. A C# 15 `closed` class is abstract, so it can't be a closed set either: declare the set `sealed partial class`. |
 | CMTK1015 | A closed set with no member. A member is a `public static readonly` field of the set's own type. |
 | CMTK1016 | A closed set with a constructor that isn't private, so an instance beside its members could be made. |
 | CMTK1017 | A closed set with a static member of its own type that isn't a public readonly field: a property, a field that isn't `readonly`, or a field that isn't public. Each of those is an instance that is no member. |
@@ -661,7 +683,7 @@ error ends with a link to this table. CMTK1023 is the one warning:
 | CMTK1019 | A closed set's member not initialized with `new` where it's declared, and with nothing else. `= Open` would give one instance two names. A member set later, by a call, or by an expression that only starts with `new`, may be another member or null. |
 | CMTK1020 | A closed set declared as a record. `with` copies a member into an instance that is none, and a record compares by value where members are singletons. |
 | CMTK1021 | A closed set's member named as a member the generators add (`Name`, `QualifiedName`, `All`, `Match`, `Parse`, `TryParse`, `ToString`, the JSON or type converter), a set itself named as one of them (a member can't have the name of its type), or a member whose name differs from another member's only in case. Those collide in `TryParse(name, ignoreCase: true)`, and in `Match`'s parameters where the first letter is the difference. Also two members whose `Match` parameters would have one name, which lower-casing the first letter gives a member starting with the Kelvin sign (U+212A) and one starting with `K`. |
-| CMTK1022 | An abstract type with a value-object marker. It would get no member, and a value held as it, of a type derived from it, would have no `Value` and be written as `{}`. Declare the marker on the sealed type. An abstract closed set is CMTK1014. |
+| CMTK1022 | An abstract type with a value-object marker. It would get no member, and a value held as it, of a type derived from it, would have no `Value` and be written as `{}`. Declare the marker on the sealed type. An abstract closed set is CMTK1014. A C# 15 `closed` class is abstract too, and the message says so: wrap it in a value object instead. |
 | CMTK1023 | A warning, and the value object is generated. A base record declares `Equals(TBase)`, `GetHashCode()` or `IEquatable<TBase>.Equals`, which the generated equality, the underlying value's, doesn't call. Remove them from the base, or derive from a record without them. |
 
 The analyzers that come with the base package add CMTK0001 to CMTK0014. See

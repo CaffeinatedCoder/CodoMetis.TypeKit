@@ -14,11 +14,18 @@ section is the GitHub release's notes.
 
 ### Added
 
+- Generators: on .NET 11, a value object can wrap a C# 15 union or a `closed` class, and is written to JSON as what it wraps, byte for byte. A source-generated context, which Native AOT needs, lists the union or the closed class beside the value object ([Unions and closed classes](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes), [#223](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/223)).
 - Core and Analyzers: `[UnionType]` and `[ClosedHierarchy]` ask a type parameter for a C# 15 union or a `closed` class or record, as `where` can't, and CMTK0010 fails the build at any other type argument, a type that implements `IUnion` alone and a subtype of a closed class included; the compiler decides what each type is, so the check runs where a project compiles C# 15 ([CMTK0010](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010), [#209](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/209)).
 
 ### Changed
 
+- Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
 - Analyzers: CMTK0008 now also warns at .NET 11's `FullJoin` whose key selectors unwrap two different value objects, `orders.FullJoin(customers, o => o.Id.Value, c => c.Id.Value, …)`, as at the other joins. In a build that treats warnings as errors, that can report code that built before ([CMTK0008](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0008), [#273](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/273)).
+
+### Fixed
+
+- Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
+- Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
 
 ## 2.4.0-preview.2 — 2026-11-30
 

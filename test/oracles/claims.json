@@ -1998,6 +1998,172 @@
     ]
   },
   {
+    "id": "C31-a-union-in-a-context-is-listed-too",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#json",
+    "quote": "A union or a closed class needs listing too.",
+    "claim": "A union or a closed class needs listing too.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-an-unlisted-union-names-the-type",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#json",
+    "quote": "Without it, the serializer throws",
+    "claim": "Without it, the serializer throws",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-closed-class-as-a-closed-set",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#build-errors",
+    "quote": "A C# 15 `closed` class is abstract, so it can't be a closed set either",
+    "claim": "A C# 15 `closed` class is abstract, so it can't be a closed set either",
+    "oracle": "claim",
+    "surfaces": [
+      "IClosedSet.*"
+    ],
+    "heldBy": [
+      "UnionAndClosedBuildTests"
+    ]
+  },
+  {
+    "id": "C31-closed-class-is-abstract-to-the-serializer",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "**A closed class is an abstract class to the serializer.**",
+    "claim": "**A closed class is an abstract class to the serializer.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-closed-class-with-a-marker",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#build-errors",
+    "quote": "A C# 15 `closed` class is abstract too, and the message says so",
+    "claim": "A C# 15 `closed` class is abstract too, and the message says so",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionAndClosedBuildTests"
+    ]
+  },
+  {
+    "id": "C31-from-rejects-a-union-without-a-case",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "**`From` rejects a union that holds no case**, its `default`, as it rejects a null.",
+    "claim": "**`From` rejects a union that holds no case**, its `default`, as it rejects a null.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-native-aot-lists-a-union-too",
+    "source": "docs/native-aot.md#json-contexts",
+    "quote": "**A union or a closed class is listed too.**",
+    "claim": "**A union or a closed class is listed too.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-union-compares-and-prints",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "The value object compares and prints as the union does.",
+    "claim": "The value object compares and prints as the union does.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-union-json",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "**A union is written to JSON as the union writes itself**, byte for byte, and read back the same way.",
+    "claim": "**A union is written to JSON as the union writes itself**, byte for byte, and read back the same way.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-union-no-parse",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "**A union has no `Parse`.**",
+    "claim": "**A union has no `Parse`.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
+    "id": "C31-union-or-closed-class-is-no-value-object",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "The union or the closed class can't be a value object itself.",
+    "claim": "The union or the closed class can't be a value object itself.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionAndClosedBuildTests"
+    ]
+  },
+  {
+    "id": "C31-union-with-a-marker",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#build-errors",
+    "quote": "A C# 15 union with a value-object marker fails too",
+    "claim": "A C# 15 union with a value-object marker fails too",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnionAndClosedBuildTests"
+    ]
+  },
+  {
     "id": "C33-a-closed-class-s-subtype-is-not-closed",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0010",
     "quote": "`[ClosedHierarchy]` rejects `Circle`, though `Circle` derives from `Shape`.",

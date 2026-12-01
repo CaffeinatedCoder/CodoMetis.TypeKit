@@ -654,6 +654,12 @@ namespace ConsumerSmokeTest
             AssertContains("patch=Value(ABC) Null", $"{consumer}.out", "a Patch<T> reads a value object and a null through the context under Native AOT");
             AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", $"{consumer}.out", "a closed set writes its name through the context, as a value and as a dictionary key");
             AssertContains("set-json-read=True 2", $"{consumer}.out", "and reads the members themselves back");
+            if (framework == HighFramework)
+            {
+                AssertContains("union-json=5 \"a\" a 5", $"{consumer}.out", "a value object over a C# 15 union writes and reads each case as the union does, through a context that lists the union");
+                AssertContains("union-no-case=THREW ArgumentNullException: Ref wraps no null.", $"{consumer}.out", "From rejects a union that holds no case");
+                AssertContains("""closed-json={"$type":"Disc","Radius":2} Disc { Radius = 2 }""", $"{consumer}.out", "a value object over a closed hierarchy writes and reads its discriminator");
+            }
             AssertContains("patch-refused=400", $"{consumer}.out", "a value object a patch wraps still refuses");
             AssertContains("""openapi-patch={"type":["null","string"],"description":"A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."} required=none""", $"{consumer}.out", "a patch property is its wrapped type's schema, inlined and nullable, and not required");
             AssertContains("ef-insert=1", $"{consumer}.out", "EF Core writes value objects through the compiled model");
