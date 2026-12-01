@@ -2164,6 +2164,48 @@
     ]
   },
   {
+    "id": "C32-union-over-value-objects-is-written-as-what-they-wrap",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
+    "claim": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
+    "oracle": "differential",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "UnionCaseTests"
+    ]
+  },
+  {
+    "id": "C32-union-over-value-objects-other-token-is-ambiguous",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "Reading `5` throws a `JsonException` that calls the number ambiguous.",
+    "claim": "Reading `5` throws a `JsonException` that calls the number ambiguous.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "KB075"
+    ]
+  },
+  {
+    "id": "C32-union-with-a-classifier-reads-both-cases",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
+    "claim": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionJsonTests",
+      "KB079"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",
