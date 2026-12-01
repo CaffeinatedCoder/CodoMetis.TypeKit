@@ -18,9 +18,14 @@ internal static class SqlServer
 {
     private const string Password = "TypeKit-2026!";
 
-    private static readonly Lazy<Task<IContainer>> Container = new(async () =>
+    private static readonly Lazy<Task<IContainer>> Container = new(() => StartAsync("TYPEKIT_MSSQL_IMAGE", "mcr.microsoft.com/mssql/server:2022-latest"));
+
+    /// <summary>SQL Server 2025, for the facts of compatibility level 170, or the image <c>TYPEKIT_MSSQL2025_IMAGE</c> names.</summary>
+    private static readonly Lazy<Task<IContainer>> Container2025 = new(() => StartAsync("TYPEKIT_MSSQL2025_IMAGE", "mcr.microsoft.com/mssql/server:2025-latest"));
+
+    private static async Task<IContainer> StartAsync(string variable, string defaultImage)
     {
-        var container = new ContainerBuilder(Environment.GetEnvironmentVariable("TYPEKIT_MSSQL_IMAGE") is { Length: > 0 } image ? image : "mcr.microsoft.com/mssql/server:2022-latest")
+        var container = new ContainerBuilder(Environment.GetEnvironmentVariable(variable) is { Length: > 0 } image ? image : defaultImage)
                         .WithEnvironment("ACCEPT_EULA", "Y")
                         .WithEnvironment("MSSQL_SA_PASSWORD", Password)
                         .WithPortBinding(1433, assignRandomHostPort: true)
@@ -28,13 +33,13 @@ internal static class SqlServer
                         .Build();
         await container.StartAsync();
         return container;
-    });
+    }
 
     /// <summary>A fresh database for <paramref name="model"/>, created, and dropped when disposed; the model is cached per fact and test.</summary>
-    public static async Task<SqlServerDb> ContextAsync(Action<ModelBuilder> model, Action<SqlServerDbContextOptionsBuilder>? sql = null,
+    public static async Task<SqlServerDb> ContextAsync(Action<ModelBuilder> model, Action<SqlServerDbContextOptionsBuilder>? sql = null, bool sqlServer2025 = false,
                                                        [CallerFilePath] string fact = "", [CallerMemberName] string test = "")
     {
-        var container = await Container.Value;
+        var container = await (sqlServer2025 ? Container2025 : Container).Value;
         var connection = new SqlConnectionStringBuilder
         {
             DataSource = $"{container.Hostname},{container.GetMappedPublicPort(1433)}",

@@ -2521,6 +2521,33 @@
     ]
   },
   {
+    "id": "C36-contains-at-level-170-reads-row-by-row",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "**At compatibility level 170, `Contains` over a list of value objects reads the list row by row.**",
+    "claim": "**At compatibility level 170, `Contains` over a list of value objects reads the list row by row.**",
+    "oracle": "differential",
+    "surfaces": [
+      "TranslatedAsWrappedValueAttribute.*",
+      "IValueObject.Value"
+    ],
+    "heldBy": [
+      "SqlServer2025ContainsTests"
+    ]
+  },
+  {
+    "id": "C36-nullable-struct-contains-refused-at-170",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server",
+    "quote": "**A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.**",
+    "claim": "**A list of a nullable struct value object, `List<OrderId?>`, can't use `Contains` at level 170.**",
+    "oracle": "exception",
+    "surfaces": [
+      "TranslatedAsWrappedValueAttribute.*"
+    ],
+    "heldBy": [
+      "SqlServer2025ContainsTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",
