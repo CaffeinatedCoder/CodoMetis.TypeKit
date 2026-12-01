@@ -19,9 +19,11 @@ section is the GitHub release's notes.
 ### Changed
 
 - Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
+- ASP.NET Core: the README says what ASP.NET Core 11 does with value objects: `[Obsolete]` on a value-object property is `deprecated`, except in an OpenAPI 3.0 document with components; a list or an array is named after its element; `AddValidation()` checks the body around a value object, and `[StringLength]` or `[MaxLength]` on a value-object property fails every request ([Binding](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/v2.4.0-preview.3/src/CodoMetis.TypeKit.AspNetCore/README.md#binding)).
 
 ### Fixed
 
+- EF Core: on EF Core 11 at compatibility level 170 (SQL Server 2025), `o.Tags.Contains(tag)` over a list of value objects answers the rows it answers in memory, for every type inside. EF writes `JSON_CONTAINS` there, which picked another path for a value object than for the type inside: over a value object wrapping a `string`, `Contains(null)` found no row. TypeKit now writes it as `o.Tags.Where(t => t == tag).Any()`, in queries and query filters. A list of a nullable struct value object, `List<OrderId?>`, is refused there, naming it ([On SQL Server](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/v2.4.0-preview.3/src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#on-sql-server), [#325](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/325)).
 - Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
 - Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
 
