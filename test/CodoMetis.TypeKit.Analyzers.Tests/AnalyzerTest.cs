@@ -31,6 +31,17 @@ internal sealed class AnalyzerTest<TAnalyzer> : CSharpAnalyzerTest<TAnalyzer, De
     }
 }
 
+/// <summary>
+/// .NET 11's reference assemblies, resolved from NuGet as <see cref="ReferenceAssemblies.Net.Net100"/> is, for a test
+/// of what .NET 10's do not declare: <c>FullJoin</c> and the joins that return tuples, and C# 15's
+/// <c>UnionAttribute</c>, <c>IUnion</c> and <c>IsClosedTypeAttribute</c>. Every other test compiles against .NET 10's.
+/// </summary>
+internal static class Net11
+{
+    public static ReferenceAssemblies ReferenceAssemblies { get; } =
+        new("net11.0", new PackageIdentity("Microsoft.NETCore.App.Ref", "11.0.0"), Path.Combine("ref", "net11.0"));
+}
+
 /// <summary>What a sweep over a variant catalogue leaves to the focused tests of its rule.</summary>
 /// <remarks>
 /// The verifier runs a case that expects a diagnostic a second time, under <c>#pragma warning disable</c> for each id

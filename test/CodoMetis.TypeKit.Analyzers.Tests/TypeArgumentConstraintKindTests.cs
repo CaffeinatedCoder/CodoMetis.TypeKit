@@ -37,8 +37,8 @@ public sealed class TypeArgumentConstraintKindTests
         new("Abstract",
             // an abstract class or record | a concrete type, and an interface
             Accepts: type => type.HasFlag(Is.Abstract) && !type.HasFlag(Is.Interface),
-            // nothing but [Abstract]: no C# constraint excludes a concrete type
-            ProvedBy: _ => false),
+            // [ClosedHierarchy], since a closed class is abstract; no C# constraint excludes a concrete type
+            ProvedBy: parameter => parameter.Carries.Contains("ClosedHierarchy")),
 
         new("Sealed",
             // a sealed class or record, a struct, an enum | a type that can be derived from
@@ -69,8 +69,8 @@ public sealed class TypeArgumentConstraintKindTests
 
         new("Unsealed",
             // a class or record class that can be derived from, abstract included, and dynamic, which is object |
-            // a sealed or static class, an interface, a struct
-            Accepts: type => type.HasFlag(Is.Class) && !type.HasFlag(Is.Sealed) && !type.HasFlag(Is.SpecialBase) || type.HasFlag(Is.Dynamic),
+            // a sealed or static class, an interface, a struct, and a closed class, which no other assembly derives from
+            Accepts: type => type.HasFlag(Is.Class) && !type.HasFlag(Is.Sealed) && !type.HasFlag(Is.SpecialBase) && !type.HasFlag(Is.Closed) || type.HasFlag(Is.Dynamic),
             // nothing but the attribute: class admits a sealed class
             ProvedBy: _ => false),
 
@@ -101,12 +101,26 @@ public sealed class TypeArgumentConstraintKindTests
             Accepts: type => type.HasFlag(Is.Struct) && type.HasFlag(Is.ReadOnly),
             // nothing but the attribute: struct admits a mutable one
             ProvedBy: _ => false),
+
+        new("UnionType",
+            // a union, declared with union or in the attribute form, a struct or a class | any other type, IUnion
+            // without [Union] and a nullable union included
+            Accepts: type => type.HasFlag(Is.Union),
+            // nothing but the attribute: where T : IUnion admits a type that is no union
+            ProvedBy: _ => false),
+
+        new("ClosedHierarchy",
+            // a closed class or record | any other type, an abstract class and a closed class's subtype included
+            Accepts: type => type.HasFlag(Is.Closed),
+            // nothing but the attribute: a closed class as a bound admits its subtypes
+            ProvedBy: _ => false),
     ];
 
     /// <summary>
     /// Where CMTK0010 is silent although the oracle rejects, each with the decision. <c>[Unsealed]</c> shipped in
-    /// 2.1.0 taking the abstract bases nothing can derive from; refusing them reports more under an Error, which
-    /// waits for 3.0.0. The page says so beside the table.
+    /// 2.1.0 taking the abstract bases nothing can derive from, and a closed class, which only its own assembly can
+    /// derive from (KB-081), is an abstract class it takes too; refusing them reports more under an Error, which waits
+    /// for 3.0.0. The page says so beside the table.
     /// </summary>
     private static readonly Dictionary<(string Attribute, string Kind), string> SilentUntilThree = new()
     {
@@ -115,6 +129,8 @@ public sealed class TypeArgumentConstraintKindTests
         [("Unsealed", "the abstract base MulticastDelegate")] = "decision 34",
         [("Unsealed", "the abstract base ValueType")]         = "decision 34",
         [("Unsealed", "the abstract base Array")]             = "decision 34",
+        [("Unsealed", "a closed class")]                      = "decision 143",
+        [("Unsealed", "a closed record")]                     = "decision 143",
     };
 
     /// <summary>The two attributes that constrain a pair: [Unrelated] implies [Distinct].</summary>
@@ -169,7 +185,8 @@ public sealed class TypeArgumentConstraintKindTests
         return Run(
             $"public sealed class Subject<[{attribute}] T> {{ }}",
             TypeArgumentKinds.Use(kind.Parameters, kind.Where, "Subject", argument),
-            breaking);
+            breaking,
+            kind.Net11);
     }
 
     [Theory]
@@ -212,11 +229,13 @@ public sealed class TypeArgumentConstraintKindTests
         SilentUntilThree.Keys.ShouldAllBe(silent => !Single(silent.Attribute).Meets(TypeArgumentKinds.All.Single(kind => kind.Name == silent.Kind)));
     }
 
-    private static Task Run(string subject, string use, bool breaking)
+    private static Task Run(string subject, string use, bool breaking, bool net11 = false)
     {
         var test = new AnalyzerTest<TypeArgumentConstraintAnalyzer>(TypeArgumentKinds.Candidates + subject);
         test.TestBehaviors = VariantSweep.Behaviors;
         test.TestState.Sources.Add(("Use.cs", use));
+
+        if (net11) TypeArgumentKinds.UseNet11(test.TestState, test);
 
         if (breaking)
             test.ExpectedDiagnostics.Add(new DiagnosticResult("CMTK0010", DiagnosticSeverity.Error).WithLocation(0));

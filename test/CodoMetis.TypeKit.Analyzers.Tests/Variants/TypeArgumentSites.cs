@@ -245,5 +245,8 @@ public sealed record TypeArgumentSubject(
     string Declarations,
     IReadOnlyDictionary<string, string>? SilentAt = null)
 {
+    /// <summary>Whether the declarations need .NET 11's reference assemblies, as C# 15's kinds do (<see cref="TypeArgumentKinds.Candidates11"/>).</summary>
+    public bool Net11 { get; init; }
+
     public override string ToString() => Name;
 }
