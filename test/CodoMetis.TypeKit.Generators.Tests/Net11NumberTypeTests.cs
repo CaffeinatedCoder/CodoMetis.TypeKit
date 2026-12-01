@@ -29,7 +29,7 @@ public sealed class Net11NumberTypeTests
     /// <summary>Texts that read as a number, in one culture or the other, and texts that do not.</summary>
     private static readonly string[] Texts =
     [
-        "1.50", "-0", "0.0010", "1,5", "1,234.5", "1.234,5", "  7 ", "1e3", "-1.5E-3", "NaN", "Infinity", "-Infinity", "∞",
+        "1.50", "-0", "0.0010", "1,5", "1,234.5", "1.234,5", "  7 ", "1e3", "-1.5E-3", "NaN", "Infinity", "-Infinity", "\u221E",
         "1.5e400", "79228162514264337593543950336", "0x10", "1_000", "", " ", "abc", "1.2.3",
     ];
 
