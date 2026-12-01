@@ -40,7 +40,7 @@ public sealed class GeneratedSurfaceTests
 #if NET11_0_OR_GREATER
     [Fact]
     public void The_net11_generated_surface_matches_its_snapshot() =>
-        Compare("GeneratedSurface.Net11", Render(typeof(GeneratedSurfaceTests).Assembly, 7, type => type.Namespace == Net11Namespace));
+        Compare("GeneratedSurface.Net11", Render(typeof(GeneratedSurfaceTests).Assembly, 11, type => type.Namespace == Net11Namespace));
 #endif
 
     private static void Compare(string name, string actual)
