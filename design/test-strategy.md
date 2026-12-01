@@ -88,3 +88,11 @@
    cases fail, without the foreign-converter check 579 queries, with element columns re-typed 272. It
    found one divergence still open: a nullable record-class value object compared with `<` keeps its null
    rows in memory, where the generated operators sort null first, and SQL drops them.
+   For JSON the settings axes are `JsonParityTests`': the host's options (defaults, Web, a host converter with
+   and without key methods, a dictionary-key policy, every number handling), and on the `net11.0` leg System.Text.Json
+   11's own (issue #318): a naming policy on the holder's type, a member's naming policy over its type's, an ignore
+   condition on the type (when writing default, when writing null) and type classifiers in the options, each under
+   the reflection resolver and a source-generated context, with the value object as a property, a list element and
+   a dictionary key, 17 families including the wrapped defaults, 170 cells. Measured 2026-12-01: every cell agrees but
+   a class value object over its wrapped default under an ignore-default condition, which is written where the
+   wrapped type is left out (#324, a candidate); no classifier is ever asked about a value object.

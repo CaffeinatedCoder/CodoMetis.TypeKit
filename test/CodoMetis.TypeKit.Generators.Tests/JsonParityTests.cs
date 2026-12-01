@@ -24,6 +24,9 @@ public readonly partial record struct ParityHalf : IValue<Half>;
 public readonly partial record struct ParityInt128 : IValue<Int128>;
 public readonly partial record struct ParityUInt128 : IValue<UInt128>;
 
+/// <summary>A class value object over a number, whose <c>default</c> is null where its wrapped type's is 0.</summary>
+public sealed partial record ParityClassCount : IValue<int>;
+
 /// <summary>
 /// A value object writes exactly the bytes the serializer writes for the value it wraps, under the same
 /// options, as a value, as a property and as a dictionary key, and reads what the serializer reads.
@@ -46,7 +49,7 @@ public readonly partial record struct ParityUInt128 : IValue<UInt128>;
 /// writes every <see cref="DateTime"/> as UTC by design (<see cref="DateTimeJsonTests"/>).
 /// </para>
 /// </remarks>
-public sealed class JsonParityTests
+public sealed partial class JsonParityTests
 {
     private static readonly Dictionary<string, IParityCase> Families = new()
     {

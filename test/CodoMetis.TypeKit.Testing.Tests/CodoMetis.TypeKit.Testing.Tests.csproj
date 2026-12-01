@@ -1,11 +1,16 @@
 <Project Sdk="Microsoft.NET.Sdk">
     <!--
-      Both runtimes: the package has a net10.0 asset and no other, which is what a net11.0 application runs on .NET 11
-      (decision 136). The singular property comes from Directory.Build.props.
+      Both runtimes, one per asset of the package: net11.0 adds the assertion on a union error (decision 136). The
+      singular property comes from Directory.Build.props.
     -->
     <PropertyGroup>
         <TargetFramework></TargetFramework>
         <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    </PropertyGroup>
+
+    <!-- C# 15 on net11.0, the SDK's default there, so a test can declare a union error (UnionAssertionTests, issue 210). -->
+    <PropertyGroup Condition="'$(TargetFramework)' == 'net11.0'">
+        <LangVersion>15</LangVersion>
     </PropertyGroup>
 
     <ItemGroup>
