@@ -60,8 +60,17 @@ internal static class AspectDiagnostics
     public static readonly DiagnosticDefinition<INamedType> ClosedSetNotPartial =
         new("CMTK1013", Severity.Error, "'{0}' is a closed set and must be declared partial." + SeeBuildErrors);
 
-    public static readonly DiagnosticDefinition<INamedType> ClosedSetNotSealed =
-        new("CMTK1014", Severity.Error, "'{0}' is a closed set and must be declared sealed, so it is not generated: a set with subtypes is not closed." + SeeBuildErrors);
+    /// <summary>
+    /// The reason is <see cref="NotSealedReason"/>, or <see cref="ClosedClassReason"/> for a class declared with C# 15's
+    /// <c>closed</c> modifier, which the author may have taken for what makes a set closed.
+    /// </summary>
+    public static readonly DiagnosticDefinition<(INamedType Type, string Reason)> ClosedSetNotSealed =
+        new("CMTK1014", Severity.Error, "'{0}' is a closed set and must be declared sealed, so it is not generated: {1}." + SeeBuildErrors);
+
+    public const string NotSealedReason = "a set with subtypes is not closed";
+
+    public const string ClosedClassReason =
+        "C#'s closed modifier makes a class abstract and closes the list of its subtypes, where a closed set is a sealed class whose members are its own instances; declare it 'sealed partial class' instead of 'closed'";
 
     public static readonly DiagnosticDefinition<INamedType> ClosedSetNoMembers =
         new("CMTK1015", Severity.Error, "'{0}' declares no member, so it is not generated: a member is a public static readonly field of the set's own type." + SeeBuildErrors);
@@ -91,8 +100,20 @@ internal static class AspectDiagnostics
     public static readonly DiagnosticDefinition<INamedType> ClosedSetNamedAsGeneratedMember =
         new("CMTK1021", Severity.Error, "'{0}' has the name of a member the generators introduce into it, and a member cannot have the name of its type, so '{0}' is not generated: rename the set." + SeeBuildErrors);
 
-    public static readonly DiagnosticDefinition<INamedType> AbstractValueObject =
-        new("CMTK1022", Severity.Error, "'{0}' is abstract, so it is not generated: an abstract type cannot be a value object. A value held as '{0}' would have no Value, and its JSON would be '{{}}'. Declare the marker on a sealed type." + SeeBuildErrors);
+    /// <summary>
+    /// <c>{1}</c> is <see cref="AbstractKind"/>, or <see cref="ClosedKind"/> for a class declared with C# 15's
+    /// <c>closed</c> modifier, which is abstract without saying so; <c>{2}</c> is what to declare instead.
+    /// </summary>
+    public static readonly DiagnosticDefinition<(INamedType Type, string Kind, string Instead)> AbstractValueObject =
+        new("CMTK1022", Severity.Error, "'{0}' is {1}, so it is not generated: an abstract type cannot be a value object. A value held as '{0}' would have no Value, and its JSON would be '{{}}'. {2}." + SeeBuildErrors);
+
+    public const string AbstractKind = "abstract";
+
+    public const string AbstractInstead = "Declare the marker on a sealed type";
+
+    public const string ClosedKind = "closed, and C#'s closed modifier makes a class abstract";
+
+    public const string ClosedInstead = "Declare the marker on each sealed type derived from it, or wrap it in a value object of its own, which writes it as the serializer writes the closed type";
 
     /// <summary>
     /// A Warning, since an Error that reports more waits for a major version (decision 34): the value

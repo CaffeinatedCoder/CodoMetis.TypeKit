@@ -62,6 +62,9 @@ doesn't list. So a value object over an enum is written as a number, unless you 
 
 **Good to know**
 
+- **A union or a closed class is listed too.** On .NET 11, a value object over a C# 15 union or a
+  `closed` class needs the type it wraps in the context, since neither has a converter to start from.
+  Without it, the serializer throws `NotSupportedException` naming the type to list.
 - **`Option` and `Result` reject JSON here** exactly as they do on the JIT.
 - **`StoredJsonConverterFactory`** still reads without the rules.
 - **Your own converter over an open `T`** has to be one converter per closed type, not a factory. A

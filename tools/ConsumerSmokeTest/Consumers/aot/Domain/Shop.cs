@@ -56,3 +56,18 @@ public sealed partial record Code : IValidatedValue<Code, string, CodeFault>
         return new Code(value);
     }
 }
+
+#if NET11_0_OR_GREATER
+// C# 15, published on net11.0 only (issue 223): a value object over a union, written as the union writes itself, and
+// one over a closed hierarchy the serializer writes with a discriminator.
+public union NumberOrText(int, string);
+
+public readonly partial record struct Ref : IValue<NumberOrText>;
+
+[System.Text.Json.Serialization.JsonPolymorphic(InferClosedTypePolymorphism = true)]
+public closed record Figure;
+
+public sealed record Disc(double Radius) : Figure;
+
+public readonly partial record struct FigureId : IValue<Figure>;
+#endif

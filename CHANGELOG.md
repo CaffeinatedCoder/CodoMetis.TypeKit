@@ -10,6 +10,21 @@ A version's heading reads `## <version> — Unreleased` until the release is pre
 the release date. The release workflow refuses a tag whose section still says `Unreleased`, and the
 section is the GitHub release's notes.
 
+## 2.4.0-preview.3 — Unreleased
+
+### Added
+
+- Generators: on .NET 11, a value object can wrap a C# 15 union or a `closed` class, and is written to JSON as what it wraps, byte for byte. A source-generated context, which Native AOT needs, lists the union or the closed class beside the value object ([Unions and closed classes](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes), [#223](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/223)).
+
+### Changed
+
+- Generators: a union that declares a value-object marker fails with CMTK1005 naming the union, where it failed with CMTK1000 to CMTK1002 and a Metalama crash (LAMA0555, LAMA0041). A `closed` class with a marker (CMTK1022) or declared as a closed set (CMTK1014) is now named as closed ([Build errors](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#build-errors)).
+
+### Fixed
+
+- Generators: a value object over a union with a `string` case has no `Parse`. It parsed every text as that case, so `Parse("5")` over `union(int, string)` gave the text `"5"`, written as `"5"` where `From(5)` writes `5`.
+- Generators: `From` rejects a union that holds no case, its `default`, as it rejects a null. It was written to JSON as `null`, which the value object then refused to read.
+
 ## 2.4.0-preview.2 — 2026-11-30
 
 ### Fixed

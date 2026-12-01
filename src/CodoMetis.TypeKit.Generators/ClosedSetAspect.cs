@@ -46,7 +46,7 @@ internal sealed partial class ClosedSetAspect : TypeAspect
         var problems = new List<IDiagnostic>();
 
         if (!target.IsPartial) problems.Add(ClosedSetNotPartial.WithArguments(target));
-        if (!target.IsSealed) problems.Add(ClosedSetNotSealed.WithArguments(target));
+        if (!target.IsSealed) problems.Add(ClosedSetNotSealed.WithArguments((target, target.IsClosed ? ClosedClassReason : NotSealedReason)));
         if (target.IsRecord) problems.Add(ClosedSetRecord.WithArguments(target));
         if (target.IsGeneric || target.DeclaringType is { IsGeneric: true }) problems.Add(ClosedSetGeneric.WithArguments(target));
         if (target.Constructors.Any(c => !c.IsImplicitlyDeclared && c.Accessibility != Accessibility.Private)) problems.Add(ClosedSetPublicConstructor.WithArguments(target));
