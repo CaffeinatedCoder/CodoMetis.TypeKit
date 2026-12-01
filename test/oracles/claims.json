@@ -2164,6 +2164,33 @@
     ]
   },
   {
+    "id": "C32-openapi-each-union-case",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A value-object case gets its underlying type's schema and a closed-set case the enum of its names, as if the union were over those types.",
+    "claim": "A value-object case gets its underlying type's schema and a closed-set case the enum of its names, as if the union were over those types.",
+    "oracle": "differential",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "UnionResponseTests"
+    ]
+  },
+  {
+    "id": "C32-openapi-nullable-union-case-fails",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "System.Text.Json's schema exporter throws for any struct case with its own converter made nullable, before the package runs.",
+    "claim": "System.Text.Json's schema exporter throws for any struct case with its own converter made nullable, before the package runs.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "UnionResponseTests",
+      "KB078"
+    ]
+  },
+  {
     "id": "C32-testing-should-be-case",
     "source": "src/CodoMetis.TypeKit.Testing/README.md",
     "quote": "`ShouldBeCase<NotFound>()` fails unless the union holds that case, and hands the case back, so your test needs no `switch`",
