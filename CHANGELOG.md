@@ -15,6 +15,7 @@ section is the GitHub release's notes.
 ### Added
 
 - Generators: on .NET 11, a value object can wrap a C# 15 union or a `closed` class, and is written to JSON as what it wraps, byte for byte. A source-generated context, which Native AOT needs, lists the union or the closed class beside the value object ([Unions and closed classes](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes), [#223](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/223)).
+- Generators: on .NET 11, a value object can wrap `Decimal32`, `Decimal64`, `Decimal128` or `BFloat16`, with the JSON, parsing, formatting, comparison and OpenAPI schema of the type it wraps. EF Core 11 maps none of the four, and rejects a value object over one as it rejects the type ([Numbers](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/value-objects.md#numbers), [#212](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/212)).
 
 ### Changed
 
