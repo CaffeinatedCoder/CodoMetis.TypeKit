@@ -35,7 +35,21 @@ internal sealed partial class ValueObjectAspect
     )
     {
         if (meta.CompileTime(kind == ValueObjectKind.Plain))
+        {
+            // What From refuses as null, a read refuses: a C# 15 union that holds no case, its default, which a
+            // converter the application registers for the union may hand back. It was wrapped, and the value
+            // object then wrote null, which it refuses to read (#357). The serializer's own null is refused
+            // before this, by the converter and by the plan. A validated value object asks Create, as it asks
+            // about every value.
+            if (meta.CompileTime(constructor.Parameters[0].Type is INamedType { IsUnion: true }))
+            {
+                if (value!.Value is null)
+                    throw (Exception)ExpressionFactory.Parse(
+                        $"global::CodoMetis.TypeKit.CompilerServices.GeneratedJson.Unreadable<{ValueObjectTypes.SourceName(target)}, {ValueObjectTypes.SourceName((INamedType)constructor.Parameters[0].Type)}>()").Value!;
+            }
+
             return constructor.Invoke(value)!;
+        }
 
         if (materialize)
             return constructor.Invoke(value)!;

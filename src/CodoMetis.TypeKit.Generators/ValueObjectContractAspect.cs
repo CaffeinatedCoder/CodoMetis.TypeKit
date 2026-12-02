@@ -152,10 +152,11 @@ internal sealed partial class ValueObjectContractAspect : TypeAspect
             if (type.Methods.Any(method => method.IsExplicitInterfaceImplementation && method.ExplicitInterfaceImplementations.Any(implemented => implemented.DeclaringType.Equals(interfaceType))))
                 return true;
 
-            if (type.Equals(deeper)) return false;
+            if (type.Equals(deeper)) break;
         }
 
-        return false;
+        // A base of another assembly lists no explicit implementation in Methods; the interface map has it (#356).
+        return ValueObjectDeclaration.MappedExplicitly(direct, interfaceType).Any();
     }
 
     /// <summary>

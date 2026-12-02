@@ -534,3 +534,30 @@ public sealed partial class ProbeLiteral : IClosedSet<ProbeLiteral>
 
     public string? Note { get; private init; }
 }
+
+/// <summary>
+/// A base record in another assembly than the value object's whose <c>IEquatable</c> of itself is implemented
+/// explicitly, by reference (#356): private there, so no list of the type's methods holds it.
+/// </summary>
+public abstract record ProbeExplicitEqualityRecord : IEquatable<ProbeExplicitEqualityRecord>
+{
+    bool IEquatable<ProbeExplicitEqualityRecord>.Equals(ProbeExplicitEqualityRecord? other) => ReferenceEquals(this, other);
+}
+
+/// <summary>A base record between a value object and <see cref="ProbeExplicitEqualityRecord"/>.</summary>
+public abstract record ProbeBetweenRecord : ProbeExplicitEqualityRecord;
+
+/// <summary>A base record with no equality of its own.</summary>
+public abstract record ProbeEqualityFreeRecord;
+
+/// <summary>A base record that implements its own base's <c>IEquatable</c> explicitly, by reference.</summary>
+public abstract record ProbeReimplementingBetweenRecord : ProbeEqualityFreeRecord, IEquatable<ProbeEqualityFreeRecord>
+{
+    bool IEquatable<ProbeEqualityFreeRecord>.Equals(ProbeEqualityFreeRecord? other) => ReferenceEquals(this, other);
+}
+
+/// <summary>A base record in another assembly that implements <c>+</c> explicitly for the value object derived from it: the left operand.</summary>
+public abstract record ProbeKeepLeft<TSelf> : System.Numerics.IAdditionOperators<TSelf, TSelf, TSelf> where TSelf : ProbeKeepLeft<TSelf>
+{
+    static TSelf System.Numerics.IAdditionOperators<TSelf, TSelf, TSelf>.operator +(TSelf left, TSelf right) => left;
+}

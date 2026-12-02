@@ -424,6 +424,8 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
     [InlineData("InheritsExplicitEquatable", "the explicit implementation of IEquatable<EquatableBase>.Equals(EquatableBase?) in its base type EquatableBase, which")]
     [InlineData("InheritsGenericEquality", "GenericEqualityBase<int>.Equals(GenericEqualityBase<int>?) in its base type GenericEqualityBase<int>, GenericEqualityBase<int>.GetHashCode() in its base type GenericEqualityBase<int>, which")]
     [InlineData("InheritsLibraryReferenceEquality", "ProbeReferenceEqualityRecord.Equals(ProbeReferenceEqualityRecord?) in its base type ProbeReferenceEqualityRecord, ProbeReferenceEqualityRecord.GetHashCode() in its base type ProbeReferenceEqualityRecord, which")]
+    [InlineData("InheritsLibraryExplicitEquatable", "the explicit implementation of IEquatable<LibraryExplicitEquatableBase>.Equals(LibraryExplicitEquatableBase?) in its base type LibraryExplicitEquatableBase, which")]
+    [InlineData("InheritsLibraryDeeperExplicitEquatable", "the explicit implementation of IEquatable<LibraryExplicitEquatableBase>.Equals(LibraryExplicitEquatableBase?) in its base type LibraryExplicitEquatableBase, which")]
     public void A_base_records_equality_is_named(string type, string members) =>
         consumer.Errors.ShouldContain(error => error.Id == "CMTK1023" && error.Message.StartsWith($"'{type}' inherits {members} its generated equality does not call")
                                             && error.Message.Contains("a value object's equality is its wrapped value's"), consumer.Output);
@@ -1697,6 +1699,11 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
             // From a project the generators do not run in: read as an explicit implementation there, named as public.
             public sealed partial record InheritsLibraryPublicMinMax : Library.PublicMinMaxBase<InheritsLibraryPublicMinMax>, IValue<int>;
 
+            // A base record of another project's explicit IEquatable, directly above and two levels up (#356).
+            public sealed partial record InheritsLibraryExplicitEquatable : Library.LibraryExplicitEquatableBase, IValue<int>;
+
+            public sealed partial record InheritsLibraryDeeperExplicitEquatable : Library.LibraryBetweenBase, IValue<int>;
+
             // Create in a base record of another project (#195): generic code calling T.Create reached the
             // base's, which refused what the value object's own accepted.
             public sealed partial record LenientOverStrictBase : Library.StrictCreateBase<LenientOverStrictBase>
@@ -2374,6 +2381,15 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
             {
                 static Result<TSelf, LibraryFault> IValidatedValue<TSelf, string, LibraryFault>.Create(string value) => Result.Error(LibraryFault.Refused);
             }
+
+            // An explicit IEquatable in a project the generators do not run in: private there, so found through the
+            // interface map alone (#356).
+            public abstract record LibraryExplicitEquatableBase : System.IEquatable<LibraryExplicitEquatableBase>
+            {
+                bool System.IEquatable<LibraryExplicitEquatableBase>.Equals(LibraryExplicitEquatableBase? other) => ReferenceEquals(this, other);
+            }
+
+            public abstract record LibraryBetweenBase : LibraryExplicitEquatableBase;
 
             public abstract record PublicCreateBase<TSelf> : IValidatedValue<TSelf, string, LibraryFault> where TSelf : PublicCreateBase<TSelf>, IValidatedValue<TSelf, string, LibraryFault>
             {

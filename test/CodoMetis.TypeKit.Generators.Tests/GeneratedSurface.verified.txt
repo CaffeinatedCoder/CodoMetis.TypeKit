@@ -3530,6 +3530,61 @@ InheritsAddition
   static op_LessThanOrEqual(InheritsAddition, InheritsAddition) : Boolean [IComparisonOperators<InheritsAddition, InheritsAddition, Boolean>.op_LessThanOrEqual]
   extension static InheritsAdditionExtensions.GetValue(InheritsAddition) : Int32 [IValueObject<InheritsAddition, Int32>.Value]
   extension static InheritsAdditionExtensions.ValueOrNull(InheritsAddition) : Int32? [IValueObject<InheritsAddition, Int32>.Value]
+InheritsLibraryAddition
+  <Clone>$() : InheritsLibraryAddition
+  CompareTo(InheritsLibraryAddition) : Int32 [IComparable<InheritsLibraryAddition>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(InheritsLibraryAddition) : Boolean
+  Equals(Object) : Boolean
+  Equals(ProbeKeepLeft<InheritsLibraryAddition>) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<InheritsLibraryAddition, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<InheritsLibraryAddition, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IAdditionOperators<InheritsLibraryAddition, InheritsLibraryAddition, InheritsLibraryAddition>
+  implements IComparable
+  implements IComparable<InheritsLibraryAddition>
+  implements IComparisonOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>
+  implements IEquatable<InheritsLibraryAddition>
+  implements IEquatable<ProbeKeepLeft<InheritsLibraryAddition>>
+  implements IFormattable
+  implements IMinMaxValue<InheritsLibraryAddition>
+  implements IParsable<InheritsLibraryAddition>
+  implements IPlainValueObject<InheritsLibraryAddition, Int32>
+  implements IReimplementedEquatable<ProbeKeepLeft<InheritsLibraryAddition>>
+  implements ISpanFormattable
+  implements ISpanParsable<InheritsLibraryAddition>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<InheritsLibraryAddition>
+  implements IValue<Int32>
+  implements IValueObject<InheritsLibraryAddition, Int32>
+  implements IValueObjectMaterializer<InheritsLibraryAddition, Int32>
+  nested InheritsLibraryAdditionJsonConverter : JsonConverter<InheritsLibraryAddition>, IStoredJsonConverterSource [IValue<Int32>.InheritsLibraryAdditionJsonConverter]
+  nested InheritsLibraryAdditionTypeConverter : TypeConverter [IValue<Int32>.InheritsLibraryAdditionTypeConverter]
+  static From(Int32) : InheritsLibraryAddition [IPlainValueObject<InheritsLibraryAddition, Int32>.From]
+  static MaxValue : InheritsLibraryAddition [IMinMaxValue<InheritsLibraryAddition>.MaxValue]
+  static MinValue : InheritsLibraryAddition [IMinMaxValue<InheritsLibraryAddition>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : InheritsLibraryAddition [IUtf8SpanParsable<InheritsLibraryAddition>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : InheritsLibraryAddition [ISpanParsable<InheritsLibraryAddition>.Parse]
+  static Parse(String, IFormatProvider) : InheritsLibraryAddition [IParsable<InheritsLibraryAddition>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out InheritsLibraryAddition) : Boolean [IUtf8SpanParsable<InheritsLibraryAddition>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out InheritsLibraryAddition) : Boolean [ISpanParsable<InheritsLibraryAddition>.TryParse]
+  static TryParse(String, IFormatProvider, out InheritsLibraryAddition) : Boolean [IParsable<InheritsLibraryAddition>.TryParse]
+  static op_Equality(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean
+  static op_GreaterThan(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean [IComparisonOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean [IComparisonOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean
+  static op_LessThan(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean [IComparisonOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(InheritsLibraryAddition, InheritsLibraryAddition) : Boolean [IComparisonOperators<InheritsLibraryAddition, InheritsLibraryAddition, Boolean>.op_LessThanOrEqual]
+  extension static InheritsLibraryAdditionExtensions.GetValue(InheritsLibraryAddition) : Int32 [IValueObject<InheritsLibraryAddition, Int32>.Value]
+  extension static InheritsLibraryAdditionExtensions.ValueOrNull(InheritsLibraryAddition) : Int32? [IValueObject<InheritsLibraryAddition, Int32>.Value]
 Int128Amount
   CompareTo(Int128Amount) : Int32 [IComparable<Int128Amount>.CompareTo]
   CompareTo(Object) : Int32 [IComparable.CompareTo]
@@ -4395,6 +4450,174 @@ OverADeeperExplicitEqualityRecord
   static op_LessThanOrEqual(OverADeeperExplicitEqualityRecord, OverADeeperExplicitEqualityRecord) : Boolean [IComparisonOperators<OverADeeperExplicitEqualityRecord, OverADeeperExplicitEqualityRecord, Boolean>.op_LessThanOrEqual]
   extension static OverADeeperExplicitEqualityRecordExtensions.GetValue(OverADeeperExplicitEqualityRecord) : Int32 [IValueObject<OverADeeperExplicitEqualityRecord, Int32>.Value]
   extension static OverADeeperExplicitEqualityRecordExtensions.ValueOrNull(OverADeeperExplicitEqualityRecord) : Int32? [IValueObject<OverADeeperExplicitEqualityRecord, Int32>.Value]
+OverALibraryBetweenExplicitEqualityRecord
+  <Clone>$() : OverALibraryBetweenExplicitEqualityRecord
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(OverALibraryBetweenExplicitEqualityRecord) : Int32 [IComparable<OverALibraryBetweenExplicitEqualityRecord>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(OverALibraryBetweenExplicitEqualityRecord) : Boolean
+  Equals(ProbeEqualityFreeRecord) : Boolean [IEquatable<ProbeEqualityFreeRecord>.Equals]
+  Equals(ProbeReimplementingBetweenRecord) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<OverALibraryBetweenExplicitEqualityRecord, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<OverALibraryBetweenExplicitEqualityRecord>
+  implements IComparisonOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>
+  implements IEquatable<OverALibraryBetweenExplicitEqualityRecord>
+  implements IEquatable<ProbeEqualityFreeRecord>
+  implements IEquatable<ProbeReimplementingBetweenRecord>
+  implements IFormattable
+  implements IMinMaxValue<OverALibraryBetweenExplicitEqualityRecord>
+  implements IParsable<OverALibraryBetweenExplicitEqualityRecord>
+  implements IPlainValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>
+  implements IReimplementedEquatable<ProbeEqualityFreeRecord>
+  implements IReimplementedEquatable<ProbeReimplementingBetweenRecord>
+  implements ISpanFormattable
+  implements ISpanParsable<OverALibraryBetweenExplicitEqualityRecord>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<OverALibraryBetweenExplicitEqualityRecord>
+  implements IValue<Int32>
+  implements IValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>
+  implements IValueObjectMaterializer<OverALibraryBetweenExplicitEqualityRecord, Int32>
+  nested OverALibraryBetweenExplicitEqualityRecordJsonConverter : JsonConverter<OverALibraryBetweenExplicitEqualityRecord>, IStoredJsonConverterSource [IValue<Int32>.OverALibraryBetweenExplicitEqualityRecordJsonConverter]
+  nested OverALibraryBetweenExplicitEqualityRecordTypeConverter : TypeConverter [IValue<Int32>.OverALibraryBetweenExplicitEqualityRecordTypeConverter]
+  static From(Int32) : OverALibraryBetweenExplicitEqualityRecord [IPlainValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>.From]
+  static MaxValue : OverALibraryBetweenExplicitEqualityRecord [IMinMaxValue<OverALibraryBetweenExplicitEqualityRecord>.MaxValue]
+  static MinValue : OverALibraryBetweenExplicitEqualityRecord [IMinMaxValue<OverALibraryBetweenExplicitEqualityRecord>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : OverALibraryBetweenExplicitEqualityRecord [IUtf8SpanParsable<OverALibraryBetweenExplicitEqualityRecord>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverALibraryBetweenExplicitEqualityRecord [ISpanParsable<OverALibraryBetweenExplicitEqualityRecord>.Parse]
+  static Parse(String, IFormatProvider) : OverALibraryBetweenExplicitEqualityRecord [IParsable<OverALibraryBetweenExplicitEqualityRecord>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out OverALibraryBetweenExplicitEqualityRecord) : Boolean [IUtf8SpanParsable<OverALibraryBetweenExplicitEqualityRecord>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverALibraryBetweenExplicitEqualityRecord) : Boolean [ISpanParsable<OverALibraryBetweenExplicitEqualityRecord>.TryParse]
+  static TryParse(String, IFormatProvider, out OverALibraryBetweenExplicitEqualityRecord) : Boolean [IParsable<OverALibraryBetweenExplicitEqualityRecord>.TryParse]
+  static op_Equality(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean
+  static op_GreaterThan(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean
+  static op_LessThan(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryBetweenExplicitEqualityRecord, OverALibraryBetweenExplicitEqualityRecord, Boolean>.op_LessThanOrEqual]
+  extension static OverALibraryBetweenExplicitEqualityRecordExtensions.GetValue(OverALibraryBetweenExplicitEqualityRecord) : Int32 [IValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>.Value]
+  extension static OverALibraryBetweenExplicitEqualityRecordExtensions.ValueOrNull(OverALibraryBetweenExplicitEqualityRecord) : Int32? [IValueObject<OverALibraryBetweenExplicitEqualityRecord, Int32>.Value]
+OverALibraryDeeperExplicitEqualityRecord
+  <Clone>$() : OverALibraryDeeperExplicitEqualityRecord
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(OverALibraryDeeperExplicitEqualityRecord) : Int32 [IComparable<OverALibraryDeeperExplicitEqualityRecord>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(OverALibraryDeeperExplicitEqualityRecord) : Boolean
+  Equals(ProbeBetweenRecord) : Boolean
+  Equals(ProbeExplicitEqualityRecord) : Boolean [IEquatable<ProbeExplicitEqualityRecord>.Equals]
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<OverALibraryDeeperExplicitEqualityRecord, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<OverALibraryDeeperExplicitEqualityRecord>
+  implements IComparisonOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>
+  implements IEquatable<OverALibraryDeeperExplicitEqualityRecord>
+  implements IEquatable<ProbeBetweenRecord>
+  implements IEquatable<ProbeExplicitEqualityRecord>
+  implements IFormattable
+  implements IMinMaxValue<OverALibraryDeeperExplicitEqualityRecord>
+  implements IParsable<OverALibraryDeeperExplicitEqualityRecord>
+  implements IPlainValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>
+  implements IReimplementedEquatable<ProbeBetweenRecord>
+  implements IReimplementedEquatable<ProbeExplicitEqualityRecord>
+  implements ISpanFormattable
+  implements ISpanParsable<OverALibraryDeeperExplicitEqualityRecord>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<OverALibraryDeeperExplicitEqualityRecord>
+  implements IValue<Int32>
+  implements IValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>
+  implements IValueObjectMaterializer<OverALibraryDeeperExplicitEqualityRecord, Int32>
+  nested OverALibraryDeeperExplicitEqualityRecordJsonConverter : JsonConverter<OverALibraryDeeperExplicitEqualityRecord>, IStoredJsonConverterSource [IValue<Int32>.OverALibraryDeeperExplicitEqualityRecordJsonConverter]
+  nested OverALibraryDeeperExplicitEqualityRecordTypeConverter : TypeConverter [IValue<Int32>.OverALibraryDeeperExplicitEqualityRecordTypeConverter]
+  static From(Int32) : OverALibraryDeeperExplicitEqualityRecord [IPlainValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>.From]
+  static MaxValue : OverALibraryDeeperExplicitEqualityRecord [IMinMaxValue<OverALibraryDeeperExplicitEqualityRecord>.MaxValue]
+  static MinValue : OverALibraryDeeperExplicitEqualityRecord [IMinMaxValue<OverALibraryDeeperExplicitEqualityRecord>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : OverALibraryDeeperExplicitEqualityRecord [IUtf8SpanParsable<OverALibraryDeeperExplicitEqualityRecord>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverALibraryDeeperExplicitEqualityRecord [ISpanParsable<OverALibraryDeeperExplicitEqualityRecord>.Parse]
+  static Parse(String, IFormatProvider) : OverALibraryDeeperExplicitEqualityRecord [IParsable<OverALibraryDeeperExplicitEqualityRecord>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out OverALibraryDeeperExplicitEqualityRecord) : Boolean [IUtf8SpanParsable<OverALibraryDeeperExplicitEqualityRecord>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverALibraryDeeperExplicitEqualityRecord) : Boolean [ISpanParsable<OverALibraryDeeperExplicitEqualityRecord>.TryParse]
+  static TryParse(String, IFormatProvider, out OverALibraryDeeperExplicitEqualityRecord) : Boolean [IParsable<OverALibraryDeeperExplicitEqualityRecord>.TryParse]
+  static op_Equality(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean
+  static op_GreaterThan(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean
+  static op_LessThan(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryDeeperExplicitEqualityRecord, OverALibraryDeeperExplicitEqualityRecord, Boolean>.op_LessThanOrEqual]
+  extension static OverALibraryDeeperExplicitEqualityRecordExtensions.GetValue(OverALibraryDeeperExplicitEqualityRecord) : Int32 [IValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>.Value]
+  extension static OverALibraryDeeperExplicitEqualityRecordExtensions.ValueOrNull(OverALibraryDeeperExplicitEqualityRecord) : Int32? [IValueObject<OverALibraryDeeperExplicitEqualityRecord, Int32>.Value]
+OverALibraryExplicitEqualityRecord
+  <Clone>$() : OverALibraryExplicitEqualityRecord
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(OverALibraryExplicitEqualityRecord) : Int32 [IComparable<OverALibraryExplicitEqualityRecord>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(OverALibraryExplicitEqualityRecord) : Boolean
+  Equals(ProbeExplicitEqualityRecord) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<OverALibraryExplicitEqualityRecord, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<OverALibraryExplicitEqualityRecord, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<OverALibraryExplicitEqualityRecord>
+  implements IComparisonOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>
+  implements IEquatable<OverALibraryExplicitEqualityRecord>
+  implements IEquatable<ProbeExplicitEqualityRecord>
+  implements IFormattable
+  implements IMinMaxValue<OverALibraryExplicitEqualityRecord>
+  implements IParsable<OverALibraryExplicitEqualityRecord>
+  implements IPlainValueObject<OverALibraryExplicitEqualityRecord, Int32>
+  implements IReimplementedEquatable<ProbeExplicitEqualityRecord>
+  implements ISpanFormattable
+  implements ISpanParsable<OverALibraryExplicitEqualityRecord>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<OverALibraryExplicitEqualityRecord>
+  implements IValue<Int32>
+  implements IValueObject<OverALibraryExplicitEqualityRecord, Int32>
+  implements IValueObjectMaterializer<OverALibraryExplicitEqualityRecord, Int32>
+  nested OverALibraryExplicitEqualityRecordJsonConverter : JsonConverter<OverALibraryExplicitEqualityRecord>, IStoredJsonConverterSource [IValue<Int32>.OverALibraryExplicitEqualityRecordJsonConverter]
+  nested OverALibraryExplicitEqualityRecordTypeConverter : TypeConverter [IValue<Int32>.OverALibraryExplicitEqualityRecordTypeConverter]
+  static From(Int32) : OverALibraryExplicitEqualityRecord [IPlainValueObject<OverALibraryExplicitEqualityRecord, Int32>.From]
+  static MaxValue : OverALibraryExplicitEqualityRecord [IMinMaxValue<OverALibraryExplicitEqualityRecord>.MaxValue]
+  static MinValue : OverALibraryExplicitEqualityRecord [IMinMaxValue<OverALibraryExplicitEqualityRecord>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : OverALibraryExplicitEqualityRecord [IUtf8SpanParsable<OverALibraryExplicitEqualityRecord>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverALibraryExplicitEqualityRecord [ISpanParsable<OverALibraryExplicitEqualityRecord>.Parse]
+  static Parse(String, IFormatProvider) : OverALibraryExplicitEqualityRecord [IParsable<OverALibraryExplicitEqualityRecord>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out OverALibraryExplicitEqualityRecord) : Boolean [IUtf8SpanParsable<OverALibraryExplicitEqualityRecord>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverALibraryExplicitEqualityRecord) : Boolean [ISpanParsable<OverALibraryExplicitEqualityRecord>.TryParse]
+  static TryParse(String, IFormatProvider, out OverALibraryExplicitEqualityRecord) : Boolean [IParsable<OverALibraryExplicitEqualityRecord>.TryParse]
+  static op_Equality(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean
+  static op_GreaterThan(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean
+  static op_LessThan(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord) : Boolean [IComparisonOperators<OverALibraryExplicitEqualityRecord, OverALibraryExplicitEqualityRecord, Boolean>.op_LessThanOrEqual]
+  extension static OverALibraryExplicitEqualityRecordExtensions.GetValue(OverALibraryExplicitEqualityRecord) : Int32 [IValueObject<OverALibraryExplicitEqualityRecord, Int32>.Value]
+  extension static OverALibraryExplicitEqualityRecordExtensions.ValueOrNull(OverALibraryExplicitEqualityRecord) : Int32? [IValueObject<OverALibraryExplicitEqualityRecord, Int32>.Value]
 OverALibraryOverloadingBase
   <Clone>$() : OverALibraryOverloadingBase
   CompareTo(Object) : Int32 [IComparable.CompareTo]
@@ -4986,6 +5209,37 @@ OverDisposable
   static op_Inequality(OverDisposable, OverDisposable) : Boolean
   extension static OverDisposableExtensions.GetValue(OverDisposable) : IDisposable [IValueObject<OverDisposable, IDisposable>.Value]
   extension static OverDisposableExtensions.ValueOrNull(OverDisposable?) : IDisposable [IValueObject<OverDisposable, IDisposable>.Value]
+OverEmptyAccepting
+  Equals(Object) : Boolean
+  Equals(OverEmptyAccepting) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : EmptyAccepting [IValueObject<OverEmptyAccepting, EmptyAccepting>.Value]
+  attribute GeneratedValueObjectAttribute<OverEmptyAccepting, EmptyAccepting>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverEmptyAccepting, OverEmptyAccepting, Boolean>
+  implements IEquatable<OverEmptyAccepting>
+  implements IFormattable
+  implements IParsable<OverEmptyAccepting>
+  implements IPlainValueObject<OverEmptyAccepting, EmptyAccepting>
+  implements ISpanParsable<OverEmptyAccepting>
+  implements IValue<EmptyAccepting>
+  implements IValueObject<OverEmptyAccepting, EmptyAccepting>
+  implements IValueObjectMaterializer<OverEmptyAccepting, EmptyAccepting>
+  nested OverEmptyAcceptingJsonConverter : JsonConverter<OverEmptyAccepting>, IStoredJsonConverterSource [IValue<EmptyAccepting>.OverEmptyAcceptingJsonConverter]
+  nested OverEmptyAcceptingTypeConverter : TypeConverter [IValue<EmptyAccepting>.OverEmptyAcceptingTypeConverter]
+  new()
+  static From(EmptyAccepting) : OverEmptyAccepting [IPlainValueObject<OverEmptyAccepting, EmptyAccepting>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverEmptyAccepting [ISpanParsable<OverEmptyAccepting>.Parse]
+  static Parse(String, IFormatProvider) : OverEmptyAccepting [IParsable<OverEmptyAccepting>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverEmptyAccepting) : Boolean [ISpanParsable<OverEmptyAccepting>.TryParse]
+  static TryParse(String, IFormatProvider, out OverEmptyAccepting) : Boolean [IParsable<OverEmptyAccepting>.TryParse]
+  static op_Equality(OverEmptyAccepting, OverEmptyAccepting) : Boolean
+  static op_Inequality(OverEmptyAccepting, OverEmptyAccepting) : Boolean
+  extension static OverEmptyAcceptingExtensions.GetValue(OverEmptyAccepting) : EmptyAccepting [IValueObject<OverEmptyAccepting, EmptyAccepting>.Value]
+  extension static OverEmptyAcceptingExtensions.ValueOrNull(OverEmptyAccepting?) : EmptyAccepting? [IValueObject<OverEmptyAccepting, EmptyAccepting>.Value]
 OverGenericParser
   Equals(Object) : Boolean
   Equals(OverGenericParser) : Boolean
@@ -5261,6 +5515,158 @@ OverLong
   static op_LessThanOrEqual(OverLong, OverLong) : Boolean [IComparisonOperators<OverLong, OverLong, Boolean>.op_LessThanOrEqual]
   extension static OverLongExtensions.GetValue(OverLong) : Int64 [IValueObject<OverLong, Int64>.Value]
   extension static OverLongExtensions.ValueOrNull(OverLong?) : Int64? [IValueObject<OverLong, Int64>.Value]
+OverNullAccepting
+  Equals(Object) : Boolean
+  Equals(OverNullAccepting) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NullAccepting [IValueObject<OverNullAccepting, NullAccepting>.Value]
+  attribute GeneratedValueObjectAttribute<OverNullAccepting, NullAccepting>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverNullAccepting, OverNullAccepting, Boolean>
+  implements IEquatable<OverNullAccepting>
+  implements IFormattable
+  implements IParsable<OverNullAccepting>
+  implements IPlainValueObject<OverNullAccepting, NullAccepting>
+  implements IValue<NullAccepting>
+  implements IValueObject<OverNullAccepting, NullAccepting>
+  implements IValueObjectMaterializer<OverNullAccepting, NullAccepting>
+  nested OverNullAcceptingJsonConverter : JsonConverter<OverNullAccepting>, IStoredJsonConverterSource [IValue<NullAccepting>.OverNullAcceptingJsonConverter]
+  nested OverNullAcceptingTypeConverter : TypeConverter [IValue<NullAccepting>.OverNullAcceptingTypeConverter]
+  new()
+  static From(NullAccepting) : OverNullAccepting [IPlainValueObject<OverNullAccepting, NullAccepting>.From]
+  static Parse(String, IFormatProvider) : OverNullAccepting [IParsable<OverNullAccepting>.Parse]
+  static TryParse(String, IFormatProvider, out OverNullAccepting) : Boolean [IParsable<OverNullAccepting>.TryParse]
+  static op_Equality(OverNullAccepting, OverNullAccepting) : Boolean
+  static op_Inequality(OverNullAccepting, OverNullAccepting) : Boolean
+  extension static OverNullAcceptingExtensions.GetValue(OverNullAccepting) : NullAccepting [IValueObject<OverNullAccepting, NullAccepting>.Value]
+  extension static OverNullAcceptingExtensions.ValueOrNull(OverNullAccepting?) : NullAccepting? [IValueObject<OverNullAccepting, NullAccepting>.Value]
+OverNullingParsable
+  Equals(Object) : Boolean
+  Equals(OverNullingParsable) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NullingParsable [IValueObject<OverNullingParsable, NullingParsable>.Value]
+  attribute GeneratedValueObjectAttribute<OverNullingParsable, NullingParsable>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverNullingParsable, OverNullingParsable, Boolean>
+  implements IEquatable<OverNullingParsable>
+  implements IFormattable
+  implements IParsable<OverNullingParsable>
+  implements IPlainValueObject<OverNullingParsable, NullingParsable>
+  implements IValue<NullingParsable>
+  implements IValueObject<OverNullingParsable, NullingParsable>
+  implements IValueObjectMaterializer<OverNullingParsable, NullingParsable>
+  nested OverNullingParsableJsonConverter : JsonConverter<OverNullingParsable>, IStoredJsonConverterSource [IValue<NullingParsable>.OverNullingParsableJsonConverter]
+  nested OverNullingParsableTypeConverter : TypeConverter [IValue<NullingParsable>.OverNullingParsableTypeConverter]
+  new()
+  static From(NullingParsable) : OverNullingParsable [IPlainValueObject<OverNullingParsable, NullingParsable>.From]
+  static Parse(String, IFormatProvider) : OverNullingParsable [IParsable<OverNullingParsable>.Parse]
+  static TryParse(String, IFormatProvider, out OverNullingParsable) : Boolean [IParsable<OverNullingParsable>.TryParse]
+  static op_Equality(OverNullingParsable, OverNullingParsable) : Boolean
+  static op_Inequality(OverNullingParsable, OverNullingParsable) : Boolean
+  extension static OverNullingParsableExtensions.GetValue(OverNullingParsable) : NullingParsable [IValueObject<OverNullingParsable, NullingParsable>.Value]
+  extension static OverNullingParsableExtensions.ValueOrNull(OverNullingParsable?) : NullingParsable [IValueObject<OverNullingParsable, NullingParsable>.Value]
+OverNullingSpanParsable
+  Equals(Object) : Boolean
+  Equals(OverNullingSpanParsable) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NullingSpanParsable [IValueObject<OverNullingSpanParsable, NullingSpanParsable>.Value]
+  attribute GeneratedValueObjectAttribute<OverNullingSpanParsable, NullingSpanParsable>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverNullingSpanParsable, OverNullingSpanParsable, Boolean>
+  implements IEquatable<OverNullingSpanParsable>
+  implements IFormattable
+  implements IParsable<OverNullingSpanParsable>
+  implements IPlainValueObject<OverNullingSpanParsable, NullingSpanParsable>
+  implements ISpanParsable<OverNullingSpanParsable>
+  implements IUtf8SpanParsable<OverNullingSpanParsable>
+  implements IValue<NullingSpanParsable>
+  implements IValueObject<OverNullingSpanParsable, NullingSpanParsable>
+  implements IValueObjectMaterializer<OverNullingSpanParsable, NullingSpanParsable>
+  nested OverNullingSpanParsableJsonConverter : JsonConverter<OverNullingSpanParsable>, IStoredJsonConverterSource [IValue<NullingSpanParsable>.OverNullingSpanParsableJsonConverter]
+  nested OverNullingSpanParsableTypeConverter : TypeConverter [IValue<NullingSpanParsable>.OverNullingSpanParsableTypeConverter]
+  new()
+  static From(NullingSpanParsable) : OverNullingSpanParsable [IPlainValueObject<OverNullingSpanParsable, NullingSpanParsable>.From]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : OverNullingSpanParsable [IUtf8SpanParsable<OverNullingSpanParsable>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverNullingSpanParsable [ISpanParsable<OverNullingSpanParsable>.Parse]
+  static Parse(String, IFormatProvider) : OverNullingSpanParsable [IParsable<OverNullingSpanParsable>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out OverNullingSpanParsable) : Boolean [IUtf8SpanParsable<OverNullingSpanParsable>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverNullingSpanParsable) : Boolean [ISpanParsable<OverNullingSpanParsable>.TryParse]
+  static TryParse(String, IFormatProvider, out OverNullingSpanParsable) : Boolean [IParsable<OverNullingSpanParsable>.TryParse]
+  static op_Equality(OverNullingSpanParsable, OverNullingSpanParsable) : Boolean
+  static op_Inequality(OverNullingSpanParsable, OverNullingSpanParsable) : Boolean
+  extension static OverNullingSpanParsableExtensions.GetValue(OverNullingSpanParsable) : NullingSpanParsable [IValueObject<OverNullingSpanParsable, NullingSpanParsable>.Value]
+  extension static OverNullingSpanParsableExtensions.ValueOrNull(OverNullingSpanParsable?) : NullingSpanParsable [IValueObject<OverNullingSpanParsable, NullingSpanParsable>.Value]
+OverNullingSpanParsableRecord
+  <Clone>$() : OverNullingSpanParsableRecord
+  Equals(Object) : Boolean
+  Equals(OverNullingSpanParsableRecord) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NullingSpanParsable [IValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>.Value]
+  attribute GeneratedValueObjectAttribute<OverNullingSpanParsableRecord, NullingSpanParsable>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverNullingSpanParsableRecord, OverNullingSpanParsableRecord, Boolean>
+  implements IEquatable<OverNullingSpanParsableRecord>
+  implements IFormattable
+  implements IParsable<OverNullingSpanParsableRecord>
+  implements IPlainValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>
+  implements ISpanParsable<OverNullingSpanParsableRecord>
+  implements IUtf8SpanParsable<OverNullingSpanParsableRecord>
+  implements IValue<NullingSpanParsable>
+  implements IValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>
+  implements IValueObjectMaterializer<OverNullingSpanParsableRecord, NullingSpanParsable>
+  nested OverNullingSpanParsableRecordJsonConverter : JsonConverter<OverNullingSpanParsableRecord>, IStoredJsonConverterSource [IValue<NullingSpanParsable>.OverNullingSpanParsableRecordJsonConverter]
+  nested OverNullingSpanParsableRecordTypeConverter : TypeConverter [IValue<NullingSpanParsable>.OverNullingSpanParsableRecordTypeConverter]
+  static From(NullingSpanParsable) : OverNullingSpanParsableRecord [IPlainValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>.From]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : OverNullingSpanParsableRecord [IUtf8SpanParsable<OverNullingSpanParsableRecord>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : OverNullingSpanParsableRecord [ISpanParsable<OverNullingSpanParsableRecord>.Parse]
+  static Parse(String, IFormatProvider) : OverNullingSpanParsableRecord [IParsable<OverNullingSpanParsableRecord>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out OverNullingSpanParsableRecord) : Boolean [IUtf8SpanParsable<OverNullingSpanParsableRecord>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out OverNullingSpanParsableRecord) : Boolean [ISpanParsable<OverNullingSpanParsableRecord>.TryParse]
+  static TryParse(String, IFormatProvider, out OverNullingSpanParsableRecord) : Boolean [IParsable<OverNullingSpanParsableRecord>.TryParse]
+  static op_Equality(OverNullingSpanParsableRecord, OverNullingSpanParsableRecord) : Boolean
+  static op_Inequality(OverNullingSpanParsableRecord, OverNullingSpanParsableRecord) : Boolean
+  extension static OverNullingSpanParsableRecordExtensions.GetValue(OverNullingSpanParsableRecord) : NullingSpanParsable [IValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>.Value]
+  extension static OverNullingSpanParsableRecordExtensions.ValueOrNull(OverNullingSpanParsableRecord) : NullingSpanParsable [IValueObject<OverNullingSpanParsableRecord, NullingSpanParsable>.Value]
+OverNullingStatic
+  Equals(Object) : Boolean
+  Equals(OverNullingStatic) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NullingStatic [IValueObject<OverNullingStatic, NullingStatic>.Value]
+  attribute GeneratedValueObjectAttribute<OverNullingStatic, NullingStatic>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<OverNullingStatic, OverNullingStatic, Boolean>
+  implements IEquatable<OverNullingStatic>
+  implements IFormattable
+  implements IParsable<OverNullingStatic>
+  implements IPlainValueObject<OverNullingStatic, NullingStatic>
+  implements IValue<NullingStatic>
+  implements IValueObject<OverNullingStatic, NullingStatic>
+  implements IValueObjectMaterializer<OverNullingStatic, NullingStatic>
+  nested OverNullingStaticJsonConverter : JsonConverter<OverNullingStatic>, IStoredJsonConverterSource [IValue<NullingStatic>.OverNullingStaticJsonConverter]
+  nested OverNullingStaticTypeConverter : TypeConverter [IValue<NullingStatic>.OverNullingStaticTypeConverter]
+  new()
+  static From(NullingStatic) : OverNullingStatic [IPlainValueObject<OverNullingStatic, NullingStatic>.From]
+  static Parse(String, IFormatProvider) : OverNullingStatic [IParsable<OverNullingStatic>.Parse]
+  static TryParse(String, IFormatProvider, out OverNullingStatic) : Boolean [IParsable<OverNullingStatic>.TryParse]
+  static op_Equality(OverNullingStatic, OverNullingStatic) : Boolean
+  static op_Inequality(OverNullingStatic, OverNullingStatic) : Boolean
+  extension static OverNullingStaticExtensions.GetValue(OverNullingStatic) : NullingStatic [IValueObject<OverNullingStatic, NullingStatic>.Value]
+  extension static OverNullingStaticExtensions.ValueOrNull(OverNullingStatic?) : NullingStatic [IValueObject<OverNullingStatic, NullingStatic>.Value]
 OverParsedFromText
   Equals(Object) : Boolean
   Equals(OverParsedFromText) : Boolean

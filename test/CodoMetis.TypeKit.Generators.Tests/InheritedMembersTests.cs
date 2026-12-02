@@ -56,6 +56,18 @@ public abstract record LocalEqualityFreeRecord;
 
 /// <summary>Over a base between that implements the deeper base's <c>IEquatable</c> explicitly.</summary>
 public sealed partial record OverABetweenExplicitEqualityRecord : LocalReimplementingBetweenRecord, IValue<int>;
+
+// The same three shapes over base records of another assembly, whose explicit implementations no list of
+// their methods holds (#356).
+
+/// <summary>Over a base record of another assembly whose explicit <c>IEquatable</c> compares by reference.</summary>
+public sealed partial record OverALibraryExplicitEqualityRecord : ProbeExplicitEqualityRecord, IValue<int>;
+
+/// <summary>Two levels above that explicit <c>IEquatable</c>.</summary>
+public sealed partial record OverALibraryDeeperExplicitEqualityRecord : ProbeBetweenRecord, IValue<int>;
+
+/// <summary>Over a base of another assembly that implements the deeper base's <c>IEquatable</c> explicitly.</summary>
+public sealed partial record OverALibraryBetweenExplicitEqualityRecord : ProbeReimplementingBetweenRecord, IValue<int>;
 #pragma warning restore CMTK1023
 
 /// <summary>A base record in this assembly whose <c>ToString()</c> is sealed.</summary>
@@ -229,6 +241,26 @@ public sealed class InheritedMembersTests
         new HashSet<LocalExplicitEqualityRecord> { value, same }.Count.ShouldBe(1);
         ((IEquatable<LocalExplicitEqualityRecord>)value).Equals(same).ShouldBeTrue();
         ((IEquatable<LocalExplicitEqualityRecord>)value).Equals(OverAnExplicitEqualityRecord.From(43)).ShouldBeFalse();
+    }
+
+    /// <summary>
+    /// The same over base records of another assembly (#356). An explicit implementation is private, and a type
+    /// of another assembly lists no private member, so the check that looked through the bases' methods found
+    /// the explicit <c>IEquatable</c> in this project and missed it in a referenced one: a <c>HashSet</c> of the
+    /// base held two value objects holding 42.
+    /// </summary>
+    [Fact]
+    public void A_base_record_of_another_assembly_s_explicit_equality_is_not_the_value_objects()
+    {
+        new HashSet<ProbeExplicitEqualityRecord> { OverALibraryExplicitEqualityRecord.From(42), OverALibraryExplicitEqualityRecord.From(42) }.Count.ShouldBe(1);
+
+        new HashSet<ProbeExplicitEqualityRecord> { OverALibraryDeeperExplicitEqualityRecord.From(42), OverALibraryDeeperExplicitEqualityRecord.From(42) }.Count.ShouldBe(1);
+        new HashSet<ProbeBetweenRecord> { OverALibraryDeeperExplicitEqualityRecord.From(42), OverALibraryDeeperExplicitEqualityRecord.From(42) }.Count.ShouldBe(1);
+        ((IEquatable<ProbeExplicitEqualityRecord>)OverALibraryDeeperExplicitEqualityRecord.From(42)).Equals(OverALibraryDeeperExplicitEqualityRecord.From(42)).ShouldBeTrue();
+        ((IEquatable<ProbeExplicitEqualityRecord>)OverALibraryDeeperExplicitEqualityRecord.From(42)).Equals(OverALibraryDeeperExplicitEqualityRecord.From(43)).ShouldBeFalse();
+
+        new HashSet<ProbeEqualityFreeRecord> { OverALibraryBetweenExplicitEqualityRecord.From(42), OverALibraryBetweenExplicitEqualityRecord.From(42) }.Count.ShouldBe(1);
+        new HashSet<ProbeReimplementingBetweenRecord> { OverALibraryBetweenExplicitEqualityRecord.From(42), OverALibraryBetweenExplicitEqualityRecord.From(42) }.Count.ShouldBe(1);
     }
 
     /// <summary>
