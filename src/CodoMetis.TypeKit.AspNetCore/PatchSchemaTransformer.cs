@@ -1,3 +1,4 @@
+using System.Collections.Immutable;
 using System.Runtime.CompilerServices;
 using System.Text.Json.Serialization.Metadata;
 using Microsoft.AspNetCore.OpenApi;
@@ -129,12 +130,33 @@ internal sealed class PatchSchemaTransformer : IOpenApiSchemaTransformer
         // The argument is held by the patch alone, where ASP.NET asks no transformer of it: a document and a
         // controller that describe it differently are told apart here.
         DescribedOptionsAgreement.ThrowIfDisagreeing(context.ApplicationServices, argument, info.Options);
-        // One the options write with a converter that says nothing is what ASP.NET writes for any such: {}.
-        var inner = DescribedSchemaTransformer.Description(argument, info.Options, property: null) is { } description
-            ? await DescribedSchemaTransformer.SchemaAsync(description, argument, context, cancellationToken)
-            : DescribedSchemaTransformer.Replaced(argument, info.Options)
-                ? new OpenApiSchema()
-                : await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, ValueObjectTypes.WrappedType(argument) ?? argument, parameterDescription: null, cancellationToken);
+
+        OpenApiSchema inner;
+        var open = Open.Value ?? [];
+        if (open.Contains(argument))
+        {
+            // The argument's schema is being made above this one, by a patch that holds this one: asked for again, it
+            // would ask for itself without end, until the process died (#365). The level that repeats admits any value,
+            // as ASP.NET writes a recursive type it inlines, and the level above it describes the argument.
+            inner = new OpenApiSchema();
+        }
+        else
+        {
+            Open.Value = open.Push(argument);
+            try
+            {
+                // One the options write with a converter that says nothing is what ASP.NET writes for any such: {}.
+                inner = DescribedSchemaTransformer.Description(argument, info.Options, property: null) is { } description
+                    ? await DescribedSchemaTransformer.SchemaAsync(description, argument, context, cancellationToken)
+                    : DescribedSchemaTransformer.Replaced(argument, info.Options)
+                        ? new OpenApiSchema()
+                        : await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, ValueObjectTypes.WrappedType(argument) ?? argument, parameterDescription: null, cancellationToken);
+            }
+            finally
+            {
+                Open.Value = open;
+            }
+        }
 
         schema.Properties?.Clear();
         AdmitNull(schema, inner);
@@ -148,4 +170,16 @@ internal sealed class PatchSchemaTransformer : IOpenApiSchemaTransformer
         schema.Description = "A JSON Merge Patch field: absent leaves the value as it is, null clears it, a value sets it."
                            + (inner.Description is null ? "" : " " + inner.Description);
     }
+
+    /// <summary>
+    /// The patch arguments whose schemas are being made, innermost first. A patch's schema is its argument's, which ASP.NET
+    /// makes with every transformer, this one included: a DTO that holds a patch of itself, directly, through a list or a
+    /// dictionary, or through another DTO, asks for its own schema while it is being made.
+    /// </summary>
+    /// <remarks>
+    /// The repeated level ends at <c>{}</c>, not at a reference to the DTO's component. ASP.NET's reference resolution
+    /// follows a reference a transformer placed to its target and walks that, so one that reaches itself overflowed the
+    /// stack there too, and the resolution is internal and changed within 10.0's servicing (KB-089).
+    /// </remarks>
+    private static readonly AsyncLocal<ImmutableStack<Type>?> Open = new();
 }

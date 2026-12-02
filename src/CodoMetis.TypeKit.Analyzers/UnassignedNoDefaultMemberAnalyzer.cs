@@ -278,7 +278,7 @@ public sealed class UnassignedNoDefaultMemberAnalyzer : DiagnosticAnalyzer
             IMethodSymbol? chainsTo = null;
             var assignsEverything = false;
 
-            foreach (var operation in blocks.SelectMany(block => block.DescendantsAndSelf()))
+            foreach (var operation in Run(blocks))
             {
                 switch (operation)
                 {
@@ -306,6 +306,42 @@ public sealed class UnassignedNoDefaultMemberAnalyzer : DiagnosticAnalyzer
 
             return new Assignments(members, chainsTo, assignsEverything);
         }
+
+        /// <summary>
+        /// The operations the constructor runs itself: its blocks, without the body of a lambda, an anonymous
+        /// method or a local function, which runs when it is called, perhaps long after the constructor
+        /// returned; and the body of each local function the constructor calls by name, once.
+        /// </summary>
+        private static IEnumerable<IOperation> Run(ImmutableArray<IOperation> blocks)
+        {
+            var called  = new HashSet<IMethodSymbol>(SymbolEqualityComparer.Default);
+            var pending = new Stack<IOperation>();
+
+            for (var i = blocks.Length - 1; i >= 0; i--) pending.Push(blocks[i]);
+
+            while (pending.Count > 0)
+            {
+                var operation = pending.Pop();
+                yield return operation;
+
+                if (operation is IInvocationOperation { TargetMethod: { MethodKind: MethodKind.LocalFunction } local }
+                 && called.Add(local.OriginalDefinition)
+                 && Declaration(blocks, local.OriginalDefinition) is { } declaration)
+                {
+                    foreach (var child in declaration.ChildOperations.Reverse()) pending.Push(child);
+                }
+
+                foreach (var child in operation.ChildOperations.Reverse())
+                {
+                    if (child is not (IAnonymousFunctionOperation or ILocalFunctionOperation)) pending.Push(child);
+                }
+            }
+        }
+
+        private static ILocalFunctionOperation? Declaration(ImmutableArray<IOperation> blocks, IMethodSymbol local) =>
+            blocks.SelectMany(block => block.DescendantsAndSelf())
+                  .OfType<ILocalFunctionOperation>()
+                  .FirstOrDefault(declaration => SymbolEqualityComparer.Default.Equals(declaration.Symbol, local));
 
         /// <summary>The one constructor of <paramref name="type"/> that an unbound <c>this(…)</c> can mean, judged by its arguments' count.</summary>
         private static IMethodSymbol? UnboundTarget(ConstructorInitializerSyntax initializer, SemanticModel? model, INamedTypeSymbol type)

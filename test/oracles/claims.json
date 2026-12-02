@@ -946,8 +946,8 @@
   {
     "id": "C17-default-and-zero",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0014",
-    "quote": "`default(FaultKind)`, a zero",
-    "claim": "`default(FaultKind)`, a zero",
+    "quote": "`default(FaultKind)`, `new FaultKind()`, a zero",
+    "claim": "`default(FaultKind)`, `new FaultKind()`, a zero",
     "oracle": "exception",
     "surfaces": [
       "FaultKind.*",
@@ -3657,6 +3657,20 @@
     ]
   },
   {
+    "id": "K06-a-constructor-assigns-what-it-runs",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
+    "quote": "A constructor assigns what it runs itself: an assignment inside a lambda or a local function counts only for a local function the constructor calls by name.",
+    "claim": "CMTK0006 does not count an assignment inside a lambda, an anonymous method or a local function as the constructor's, except in a local function the constructor calls by name, directly or through another.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnassignedNoDefaultMemberAnalyzerTests"
+    ]
+  },
+  {
     "id": "K06-an-explicit-implementation-through-a-cast",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
     "quote": "An explicit interface implementation is assigned the only way a class can reach it, through a cast: `((IHasId)this).Id = id` in every constructor keeps it quiet.",
@@ -3697,6 +3711,19 @@
     ],
     "heldBy": [
       "OuterJoinDefaultTests"
+    ]
+  },
+  {
+    "id": "K11-the-fix-chains-to-an-all-optional-constructor",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0011",
+    "quote": "**A constructor whose parameters are all optional** is what `new Plugin()` calls until the class has a parameterless one.",
+    "claim": "CMTK0011's fix adds a constructor that chains to the type's one constructor whose parameters are all optional, with each default written out by name, so new T() builds what it did; with a params array or two such constructors it offers no fix.",
+    "oracle": "claim",
+    "surfaces": [
+      "RequireParameterlessConstructorAttribute.*"
+    ],
+    "heldBy": [
+      "RequiredParameterlessConstructorAnalyzerTests"
     ]
   },
   {
@@ -5005,6 +5032,20 @@
     ]
   },
   {
+    "id": "P06-readme-recursive-patch",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "claim": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "RecursivePatchSchemaTests",
+      "RecursivePatchThroughUnionTests"
+    ]
+  },
+  {
     "id": "P06-through-the-underlying-type",
     "source": "docs/merge-patches.md#use-it-in-an-endpoint-and-in-the-document",
     "quote": "A value object inside a patch is described through its underlying type, so `email` is a `string`.",
@@ -6216,6 +6257,19 @@
     "heldBy": [
       "DroppedTaskVariantTests",
       "IgnoredOutcomeAnalyzerTests"
+    ]
+  },
+  {
+    "id": "T02-a-generic-materialize-is-reported",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#configuration",
+    "quote": "2.4.0 closes one more gap of that kind: CMTK0004 now also reports `Materialize` called on a generic value object you wrote by hand, such as `Code<int>.Materialize(text)`.",
+    "claim": "CMTK0004 reports a hand-written generic value object's own Materialize called closed, with the caller's type argument, nested in a generic type and as a method group, as it reports a non-generic one's.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObjectMaterializer.*"
+    ],
+    "heldBy": [
+      "MaterializeOutsidePersistenceAnalyzerTests"
     ]
   },
   {

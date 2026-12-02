@@ -200,14 +200,73 @@ public sealed class MixedValueComparisonAnalyzer : DiagnosticAnalyzer
 
         if (name is not ("Equals" or "CompareTo" or "Compare" or "CompareOrdinal")) return;
 
-        var arguments = invocation.ArgumentList.Arguments;
+        var arguments = InParameterOrder(invocation, context);
 
         // a.Value.Equals(b.Value) and a.Value.Equals(b.Value, StringComparison.Ordinal).
         if (receiver is not null && name is "Equals" or "CompareTo" && arguments.Count is 1 or 2
-         && Report(context, invocation, receiver, arguments[0].Expression, symbols)) return;
+         && Report(context, invocation, receiver, arguments[0], symbols)) return;
 
         // string.Equals(a.Value, b.Value, …), object.Equals, EqualityComparer<Guid>.Default.Equals, string.Compare.
-        if (name is not "CompareTo" && arguments.Count >= 2) Report(context, invocation, arguments[0].Expression, arguments[1].Expression, symbols);
+        if (name is not "CompareTo" && arguments.Count >= 2) Report(context, invocation, arguments[0], arguments[1], symbols);
+    }
+
+    /// <summary>
+    /// The arguments in the order of the parameters they are given to, which is the order written unless
+    /// one is named: <c>string.Equals(comparisonType: c, a: x.Value, b: y.Value)</c> compares its second
+    /// and third.
+    /// </summary>
+    /// <remarks>
+    /// Read from the method the call binds to or, in the declaring project, where a generated
+    /// <c>.Value</c> leaves the call unbound, from the first candidate that has every name written. A
+    /// call with no such candidate keeps the order written.
+    /// </remarks>
+    private static IReadOnlyList<ExpressionSyntax> InParameterOrder(InvocationExpressionSyntax invocation, SyntaxNodeAnalysisContext context)
+    {
+        var arguments = invocation.ArgumentList.Arguments;
+        var written   = new ExpressionSyntax[arguments.Count];
+        var named     = false;
+
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            written[i] = arguments[i].Expression;
+            named     |= arguments[i].NameColon is not null;
+        }
+
+        if (!named) return written;
+
+        var info = context.SemanticModel.GetSymbolInfo(invocation, context.CancellationToken);
+
+        foreach (var candidate in info.Symbol is { } bound ? [bound] : info.CandidateSymbols)
+        {
+            if (candidate is IMethodSymbol method && Ordered(arguments, method) is { } ordered) return ordered;
+        }
+
+        return written;
+    }
+
+    /// <summary>The arguments by the ordinal of the parameter each is given to, or <see langword="null"/> where <paramref name="method"/> lacks a name written.</summary>
+    private static ExpressionSyntax[]? Ordered(SeparatedSyntaxList<ArgumentSyntax> arguments, IMethodSymbol method)
+    {
+        var ordinals = new int[arguments.Count];
+
+        for (var i = 0; i < arguments.Count; i++)
+        {
+            if (arguments[i].NameColon is not { Name.Identifier.ValueText: var name })
+            {
+                ordinals[i] = i;
+                continue;
+            }
+
+            var parameter = method.Parameters.FirstOrDefault(candidate => candidate.Name == name);
+            if (parameter is null) return null;
+
+            ordinals[i] = parameter.Ordinal;
+        }
+
+        var ordered = arguments.Select(argument => argument.Expression).ToArray();
+        System.Array.Sort(ordinals, ordered);
+
+        return ordered;
     }
 
     /// <summary>Reports <paramref name="left"/> and <paramref name="right"/> when they read two different value objects.</summary>

@@ -27,6 +27,12 @@ namespace CodoMetis.TypeKit.Analyzers;
 /// reports: its parameterless constructor can only be public.
 /// </para>
 /// <para>
+/// Where the type has a constructor whose parameters are all optional, <c>new T()</c> means that one,
+/// and would mean the added one: the fix chains to it with the defaults written out,
+/// <c>public T() : this(retries: 3) { }</c>, so every <c>new T()</c> builds what it did. Where it cannot
+/// (a <c>params</c> array, two such constructors) there is no fix.
+/// </para>
+/// <para>
 /// The fix writes its own trivia and asks no formatter, which would lay out the whole type again: the
 /// type's and the constructor's doc comments, attributes and comments stay where they are, the members
 /// keep their layout, and the lines it adds are indented as the members are and end as the file's do.
@@ -78,12 +84,12 @@ public sealed class RequiredParameterlessConstructorCodeFixProvider : CodeFixPro
                     diagnostic);
             }
             else if (node.FirstAncestorOrSelf<TypeDeclarationSyntax>() is { } type
-                  && await CanAddConstructorAsync(context.Document, type, context.CancellationToken).ConfigureAwait(false))
+                  && await AddedConstructorChainAsync(context.Document, type, context.CancellationToken).ConfigureAwait(false) is { } chain)
             {
                 context.RegisterCodeFix(
                     CodeAction.Create(
                         $"Add {(required == Accessibility.Internal ? "an" : "a")} {spelling} parameterless constructor",
-                        cancellationToken => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(type, WithConstructor(type, required, root.SyntaxTree.GetText(cancellationToken))))),
+                        cancellationToken => Task.FromResult(context.Document.WithSyntaxRoot(root.ReplaceNode(type, WithConstructor(type, required, chain, root.SyntaxTree.GetText(cancellationToken))))),
                         equivalenceKey: $"{DiagnosticId}:add"),
                     diagnostic);
             }
@@ -91,19 +97,59 @@ public sealed class RequiredParameterlessConstructorCodeFixProvider : CodeFixPro
     }
 
     /// <summary>
-    /// Whether a parameterless constructor added to the type compiles, or whether that cannot be told: a
-    /// fix withheld is better than one that does not compile. It does not where any part of the type
-    /// declares a primary constructor, nor where its implicit <c>base()</c> binds to nothing.
+    /// What the added constructor chains to, written after its parameter list: nothing, or
+    /// <c> : this(…)</c>; or <see langword="null"/> where a parameterless constructor added to the type
+    /// does not compile or would change what the type's code means, or where that cannot be told: a fix
+    /// withheld is better than either. It does not compile where any part of the type declares a primary
+    /// constructor, nor where its implicit <c>base()</c> binds to nothing.
     /// </summary>
-    private static async Task<bool> CanAddConstructorAsync(Document document, TypeDeclarationSyntax type, CancellationToken cancellationToken)
+    private static async Task<string?> AddedConstructorChainAsync(Document document, TypeDeclarationSyntax type, CancellationToken cancellationToken)
     {
-        if (type.ParameterList is not null) return false;
+        if (type.ParameterList is not null) return null;
 
         var model = await document.GetSemanticModelAsync(cancellationToken).ConfigureAwait(false);
-        if (model?.GetDeclaredSymbol(type, cancellationToken) is not INamedTypeSymbol symbol) return false;
+        if (model?.GetDeclaredSymbol(type, cancellationToken) is not INamedTypeSymbol symbol) return null;
 
-        return !symbol.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax(cancellationToken) is TypeDeclarationSyntax { ParameterList: not null })
-            && BaseCallBinds(symbol, model.Compilation);
+        if (symbol.DeclaringSyntaxReferences.Any(reference => reference.GetSyntax(cancellationToken) is TypeDeclarationSyntax { ParameterList: not null })) return null;
+
+        return ChainToOptional(symbol, cancellationToken) switch
+        {
+            null   => null,
+            ""     => BaseCallBinds(symbol, model.Compilation) ? "" : null,
+            var to => to,
+        };
+    }
+
+    /// <summary>
+    /// The call to the type's constructor whose parameters are all optional, with each default written
+    /// out by name: <c>new T()</c> binds to that constructor until a parameterless one is declared, and
+    /// to the added one from then on, so the added one hands on what the other was given. Empty where
+    /// the type has no such constructor. <see langword="null"/> where it has two, which <c>new T()</c>
+    /// cannot choose between; where one takes a <c>params</c> array, for which <c>this()</c> would be the
+    /// added constructor calling itself; or where a default is not written in source.
+    /// </summary>
+    private static string? ChainToOptional(INamedTypeSymbol type, CancellationToken cancellationToken)
+    {
+        var optional = type.InstanceConstructors
+                           .Where(constructor => !constructor.IsImplicitlyDeclared
+                                              && !constructor.Parameters.IsEmpty
+                                              && constructor.Parameters.All(parameter => parameter.IsOptional || parameter.IsParams))
+                           .ToList();
+
+        if (optional.Count == 0) return "";
+        if (optional.Count > 1) return null;
+
+        var arguments = new List<string>();
+
+        foreach (var parameter in optional[0].Parameters)
+        {
+            if (parameter.IsParams) return null;
+            if (parameter.DeclaringSyntaxReferences.FirstOrDefault()?.GetSyntax(cancellationToken) is not ParameterSyntax { Default.Value: var value } written) return null;
+
+            arguments.Add($"{written.Identifier.Text}: {value}");
+        }
+
+        return $" : this({string.Join(", ", arguments)})";
     }
 
     /// <summary>
@@ -165,9 +211,9 @@ public sealed class RequiredParameterlessConstructorCodeFixProvider : CodeFixPro
     /// line; on a declaration ending in <c>;</c>, in a body on that line, after which the <c>;</c>'s
     /// trivia, a comment included, is kept.
     /// </summary>
-    private static TypeDeclarationSyntax WithConstructor(TypeDeclarationSyntax type, Accessibility required, SourceText text)
+    private static TypeDeclarationSyntax WithConstructor(TypeDeclarationSyntax type, Accessibility required, string chain, SourceText text)
     {
-        var signature = $"{Spell(required)} {type.Identifier.Text}()";
+        var signature = $"{Spell(required)} {type.Identifier.Text}(){chain}";
 
         if (type.OpenBraceToken.IsKind(SyntaxKind.None) || type.OpenBraceToken.IsMissing)
         {

@@ -146,6 +146,54 @@ public sealed class MixedValueComparisonAnalyzerTests
             .RunAsync(TestContext.Current.CancellationToken);
 
     /// <summary>
+    /// The same comparisons with their arguments named, in each order C# allows: the operands are the
+    /// arguments the two compared parameters are given, not the first two written (#355). The last three
+    /// are the controls: one value object on both sides, a raw value, and a call in the declaring
+    /// project, whose generated <c>Value</c> does not bind where analyzers run.
+    /// </summary>
+    [Fact]
+    public Task Comparisons_with_named_arguments_report_whatever_their_order() =>
+        Test(
+            """
+            public static class C
+            {
+                public static void Run(OrderId order, CustomerId customer, Label label, Title title, Unwoven unwoven, AlsoUnwoven also)
+                {
+                    var last = {|#0:string.Equals(comparisonType: StringComparison.Ordinal, a: label.Value, b: title.Value)|};
+                    var middle = {|#1:string.Equals(a: label.Value, comparisonType: StringComparison.Ordinal, b: title.Value)|};
+                    var swapped = {|#2:string.Equals(b: title.Value, a: label.Value)|};
+                    var written = {|#3:string.Equals(a: label.Value, b: title.Value, comparisonType: StringComparison.Ordinal)|};
+                    var instance = {|#4:label.Value.Equals(comparisonType: StringComparison.OrdinalIgnoreCase, value: title.Value)|};
+                    var objects = {|#5:object.Equals(objB: customer.Value, objA: order.Value)|};
+                    var inherited = {|#6:Equals(objB: customer.Value, objA: order.Value)|};
+                    var comparer = {|#7:EqualityComparer<Guid>.Default.Equals(y: customer.Value, x: order.Value)|};
+                    var compared = {|#8:string.Compare(comparisonType: StringComparison.Ordinal, strA: label.Value, strB: title.Value)|} < 0;
+                    var cultured = {|#9:string.Compare(strB: title.Value, strA: label.Value)|} < 0;
+                    var ordered = {|#10:string.CompareOrdinal(strB: title.Value, strA: label.Value)|} < 0;
+                    var compareTo = {|#11:label.Value.CompareTo(strB: title.Value)|} < 0;
+                    var unbound = {|#12:object.Equals(objB: also.{|CS1061:Value|}, objA: unwoven.{|CS1061:Value|})|};
+
+                    var sameType = string.Equals(comparisonType: StringComparison.Ordinal, a: label.Value, b: label.Value);
+                    var rawValue = string.Equals(comparisonType: StringComparison.Ordinal, a: label.Value, b: "x");
+                }
+            }
+            """,
+            Cmtk0008(0, "Label", "Title"),
+            Cmtk0008(1, "Label", "Title"),
+            Cmtk0008(2, "Label", "Title"),
+            Cmtk0008(3, "Label", "Title"),
+            Cmtk0008(4, "Label", "Title"),
+            Cmtk0008(5, "OrderId", "CustomerId"),
+            Cmtk0008(6, "OrderId", "CustomerId"),
+            Cmtk0008(7, "OrderId", "CustomerId"),
+            Cmtk0008(8, "Label", "Title"),
+            Cmtk0008(9, "Label", "Title"),
+            Cmtk0008(10, "Label", "Title"),
+            Cmtk0008(11, "Label", "Title"),
+            Cmtk0008(12, "Unwoven", "AlsoUnwoven"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
     /// Two value objects of different types, not unwrapped, compile through <c>Equals(object)</c> and
     /// are never equal: the same bug.
     /// </summary>

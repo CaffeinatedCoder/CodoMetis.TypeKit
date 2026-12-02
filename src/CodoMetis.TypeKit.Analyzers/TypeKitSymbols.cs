@@ -277,6 +277,9 @@ internal sealed class TypeKitSymbols
     /// </summary>
     public bool IsDeclaredByResultClass(IMethodSymbol method) => IsDeclaredBy(method, _resultClasses);
 
+    /// <summary>Whether <paramref name="method"/> is declared by the package's <c>Option</c> static class, as <see cref="IsDeclaredByResultClass"/> tells it of <c>Result</c>.</summary>
+    public bool IsDeclaredByOptionClass(IMethodSymbol method) => IsDeclaredBy(method, _optionClasses);
+
     /// <summary>
     /// The methods named <paramref name="name"/> that the package's <c>Option</c> static class
     /// declares, in both forms a call can bind to: the extension block's member, which
@@ -377,7 +380,9 @@ internal sealed class TypeKitSymbols
             if (!_materializers.Contains(candidate.OriginalDefinition, SymbolEqualityComparer.Default)) continue;
 
             var contract = candidate.GetMembers(Materialize).FirstOrDefault();
-            if (contract is not null && SymbolEqualityComparer.Default.Equals(owner.FindImplementationForInterfaceMember(contract), method.OriginalDefinition))
+
+            // Both as declared: on Code<int>, the implementation is the constructed method the call names.
+            if (contract is not null && SymbolEqualityComparer.Default.Equals(owner.FindImplementationForInterfaceMember(contract)?.OriginalDefinition, method.OriginalDefinition))
             {
                 valueObject = owner;
                 return true;

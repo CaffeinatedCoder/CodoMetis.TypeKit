@@ -39,7 +39,7 @@ project. The two packages share a version and move together.
 | CMTK0011 | Error | A concrete class that derives from or implements a type marked `[RequireParameterlessConstructor]`, directly or through another, without a parameterless constructor of the accessibility it asks for. A struct is never reported: its parameterless constructor is public and can be nothing else. The code fix writes or changes the constructor. |
 | CMTK0012 | Error | A closed set's `Match` given an argument by position. It binds to whichever member is declared at that place, so reordering the members swaps the branches. The code fix names every argument. |
 | CMTK0013 | Error | A closed set's member written outside its declaration: in the static constructor, after the generators named the instance it held, or in another static field's initializer, before. |
-| CMTK0014 | Warning | A `FaultKind` or a `ConstructorAccessibility` that names no member: a cast, `default(FaultKind)`, a zero, or a folded constant such as `~FaultKind.NotFound`. A value that is only compared (`kind == default`, a pattern, a `case`) is a guard and isn't reported. |
+| CMTK0014 | Warning | A `FaultKind` or a `ConstructorAccessibility` that names no member: a cast, `default(FaultKind)`, `new FaultKind()`, a zero, or a folded constant such as `~FaultKind.NotFound`. A value that is only compared (`kind == default`, a pattern, a `case`) is a guard and isn't reported. |
 
 The ids are public contract and never change meaning. The generators' own build errors, CMTK1000 to
 CMTK1022, and the warning CMTK1023 come from `CodoMetis.TypeKit.Generators`, and its README lists
@@ -348,6 +348,10 @@ component's `[Parameter]` of a value-object type is reported too, and `required`
 An explicit interface implementation is assigned the only way a class can reach it, through a cast:
 `((IHasId)this).Id = id` in every constructor keeps it quiet. A local that holds `this` isn't
 followed, so `IHasId self = this; self.Id = id;` is still reported.
+
+A constructor assigns what it runs itself: an assignment inside a lambda or a local function counts only for a local
+function the constructor calls by name. `Complete = () => Id = id;` sets nothing until someone
+calls `Complete`, so `Id` is reported.
 
 The message suggests `required` only where it compiles. That leaves out a get-only property or a
 `readonly` field (CS9034), and a member, or a setter, less visible than the class (CS9032). There the
@@ -716,6 +720,10 @@ public sealed class Identity : Module;                       // CMTK0011: the im
   it is.
 - **A wrong accessibility** is reported at the constructor, and the fix changes it there.
 - **A missing constructor** is reported at the type, and the fix adds it.
+- **A constructor whose parameters are all optional** is what `new Plugin()` calls until the class
+  has a parameterless one. The fix adds one that chains to it with the defaults written out,
+  `public Plugin() : this(retries: 3) { }`, so `new Plugin()` builds what it did. With a `params`
+  array, or two such constructors, there is no fix.
 - **A record or class with a primary constructor**, in any of its parts, gets no fix. Every other
   constructor of such a type chains to the primary one, with arguments only its author knows.
 - **A type whose base `base()` can't reach** gets no fix either, since the added constructor calls
@@ -868,6 +876,10 @@ result, so the build points at a real bug. CMTK0003 now also reports these, for 
 - a `Task.WhenEach` of them that you drop;
 - `Wait()` on a `?:`, `??` or `switch` expression of them;
 - an array of them that you write in a `Task.WaitAll` or `Task.WaitAny` call.
+
+2.4.0 closes one more gap of that kind: CMTK0004 now also reports `Materialize` called on a generic value
+object you wrote by hand, such as `Code<int>.Materialize(text)`. It skips the rules as it does on any other
+value object, so call `Create` there.
 
 Handle the results, or discard what you mean to drop with `_ =`. Only a gap found before a version's tag
 is closed this way. After the tag, an Error that reports more of the code you could already write waits
