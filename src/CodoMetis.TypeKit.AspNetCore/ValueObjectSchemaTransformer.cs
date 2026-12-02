@@ -79,6 +79,16 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
             // Written by a converter the options put in charge, not the generated one: not the wrapped type's.
             if (DescribedSchemaTransformer.Replaced(info.Type, info.Options)) return;
 
+            // Nor where the property names a converter of its own, which the serializer runs before the type's
+            // (decision 73). It was described as the wrapped type the converter does not write (#369). What that
+            // converter says of its schema is DescribedSchemaTransformer's; where it says nothing, the position is
+            // ASP.NET's for a converter of one's own, written here and not as the component the other positions share.
+            if (context.JsonPropertyInfo is { CustomConverter: not null } own && DescribedSchemaTransformer.Replaced(info.Type, info.Options, own))
+            {
+                Inline(schema);
+                return;
+            }
+
             // Where ASP.NET makes the value object a component, it adds the null around the reference itself (marked below where
             // it would not).
             // Inlined, the schema is this position's own, and the null goes in it where ASP.NET's exporter puts
@@ -188,8 +198,7 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
                 // transformers ran (MakeArrayItemsNullable). A form's field is a property of the form's schema, which
                 // ASP.NET leaves as it is: its element holds the null itself, as a body's does.
                 var inlined = new OpenApiSchema();
-                inlined.FillFrom(asked);
-                AdmitNull(inlined, inType: !IsParameterOutsideTheBody(context) || IsFormField(context));
+                FillAdmittingNull(inlined, (OpenApiSchema)asked, inType: !IsParameterOutsideTheBody(context) || IsFormField(context));
                 NullableElements.AddOrUpdate(inlined, element);
                 return inlined;
             }
@@ -218,8 +227,7 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
             // Over the wrapped type's component, the content admits null as it does over an inlined wrapped type: a
             // null-or around it is what OpenAPI 2.0 writes as a bare x-nullable, without the type.
             var content = new OpenApiSchema();
-            content.FillFrom(await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, valueObject, parameterDescription: null, cancellationToken));
-            AdmitNull(content, inType: true);
+            FillAdmittingNull(content, await PolymorphicBaseBranch.GetOrCreateSchemaAsync(context, valueObject, parameterDescription: null, cancellationToken), inType: true);
             NullableElements.AddOrUpdate(content, element);
 
             return content;
@@ -242,6 +250,37 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
     {
         if (inType && schema.Type is { } type) schema.Type = type | JsonSchemaType.Null;
         if (schema.Enum is { Count: > 0 } values && !values.Contains(null!)) schema.Enum = [.. values, null!];
+    }
+
+    /// <summary>
+    /// Fills <paramref name="target"/> with <paramref name="source"/> and the null beside it. A schema that says
+    /// what it is through <c>anyOf</c>, <c>oneOf</c> or <c>allOf</c>, as a union's and a polymorphic type's do,
+    /// refuses a null whatever its own type says: the null has to match an alternative too, and none is one. A
+    /// union's has no type at all, so <see cref="AdmitNull"/> added nothing, and the schema refused the null the
+    /// endpoint writes (#368). It is held as it is beside a null alternative, as the path over a component
+    /// writes it.
+    /// </summary>
+    private static void FillAdmittingNull(OpenApiSchema target, OpenApiSchema source, bool inType)
+    {
+        if (inType && SaysItselfByCombination(source))
+        {
+            var content = new OpenApiSchema();
+            content.FillFrom(source);
+            target.OneOf = [new OpenApiSchema { Type = JsonSchemaType.Null }, content];
+            return;
+        }
+
+        target.FillFrom(source);
+        AdmitNull(target, inType);
+    }
+
+    /// <summary>Whether the schema has alternatives a value must match, none of which is the null already.</summary>
+    private static bool SaysItselfByCombination(OpenApiSchema schema)
+    {
+        IEnumerable<IOpenApiSchema> alternatives = [.. schema.AnyOf ?? [], .. schema.OneOf ?? []];
+
+        return (alternatives.Any() || schema.AllOf is { Count: > 0 })
+            && !alternatives.Any(alternative => alternative is OpenApiSchema { Type: JsonSchemaType.Null });
     }
 
     /// <summary>
@@ -320,7 +359,7 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
     /// <c>RefDefaultAnnotation</c>, internal; measured with Microsoft.AspNetCore.OpenApi 10.0). Without the name it writes
     /// the schema inline, so the default goes back on the schema.
     /// </summary>
-    private static void Inline(OpenApiSchema schema)
+    internal static void Inline(OpenApiSchema schema)
     {
         if (schema.Metadata is not { } metadata || !metadata.Remove("x-schema-id")) return;
 
@@ -431,18 +470,18 @@ internal sealed class ValueObjectSchemaTransformer : IOpenApiSchemaTransformer
             }
             else
             {
-                schema.FillFrom(wrappedSchema);
 #if NET11_0_OR_GREATER
                 // ASP.NET Core 11 writes the Nullable<T> of an inlined wrapped value type it is asked for without a
                 // null of its own: none in its type, none among its values, in the body as outside it. A body's or
                 // a response's null is the null-or ASP.NET puts around it. A nullable property still holds its null
                 // itself, and so does the element of a container, which ElementSchemaAsync gives it.
-                if (position == NullablePosition.Property) AdmitNull(schema, inType: true);
+                if (position == NullablePosition.Property) FillAdmittingNull(schema, wrappedSchema, inType: true);
+                else schema.FillFrom(wrappedSchema);
 #else
                 // An inlined wrapped type admits null in its type and among its values. Outside the body ASP.NET
                 // takes the null out of the type and leaves it among the values (a query DayOfWeek? written by
                 // name), so it goes there alone.
-                AdmitNull(schema, inType: position != NullablePosition.ParameterOutsideTheBody);
+                FillAdmittingNull(schema, wrappedSchema, inType: position != NullablePosition.ParameterOutsideTheBody);
 #endif
             }
         }

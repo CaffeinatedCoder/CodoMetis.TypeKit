@@ -258,10 +258,23 @@ internal sealed class FaultResponsesOperationTransformer : IOpenApiOperationTran
                        : null;
         }
 
+        // An inline alternative carries no name of the type it was made for, so it is told by its members: it is
+        // a declared problem type's where it holds each of that type's and nothing else but what this transformer
+        // adds. Holding ProblemDetails' members was not enough: another declared type with those names and one
+        // more, a LegacyError with a Retryable, got fault and rule, which it never writes (#370).
         return alternative is OpenApiSchema { Properties: { } properties } inline
-            && json.GetTypeInfo(typeof(ProblemDetails)).Properties.All(member => member.IsExtensionData || properties.ContainsKey(member.Name))
+            && problems.Any(problem => IsSchemaOf(json.GetTypeInfo(problem.Type!), properties))
                    ? inline
                    : null;
+    }
+
+    /// <summary>Whether <paramref name="properties"/> are the members <paramref name="type"/> writes, with or without the two this transformer adds.</summary>
+    private static bool IsSchemaOf(System.Text.Json.Serialization.Metadata.JsonTypeInfo type, IDictionary<string, IOpenApiSchema> properties)
+    {
+        var written = type.Properties.Where(member => !member.IsExtensionData).Select(member => member.Name).ToHashSet(StringComparer.Ordinal);
+
+        return written.All(properties.ContainsKey)
+            && properties.Keys.All(name => written.Contains(name) || name is FaultMember or RuleMember);
     }
 
     /// <summary>
