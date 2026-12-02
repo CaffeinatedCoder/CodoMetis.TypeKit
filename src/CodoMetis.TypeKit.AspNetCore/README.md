@@ -151,7 +151,9 @@ element schema, so `Quantity` gets no component at all, and both parameters are 
   of your own. That converter then writes it instead of the generated one, so it's described as that
   converter says (see "A described type" below). Where the converter says nothing, it's left as
   ASP.NET writes any custom converter. It's never described as an underlying type the converter
-  doesn't write. A parameter still binds through `TryParse` and is described as before.
+  doesn't write. A converter on one property counts the same way for that property, and the other
+  properties of that type keep their schema. A parameter still binds through `TryParse` and is
+  described as before.
 
 **A merge patch.** A property typed `Patch<T>` (from CodoMetis.TypeKit, a JSON Merge Patch field) is
 described as `T`'s schema:
@@ -566,6 +568,9 @@ constants:
 [FaultStatus<AccountFault>(nameof(AccountFault.EmailTaken), StatusCodes.Status422UnprocessableEntity)]
 public Results<Ok<Account>, FaultProblem<AccountFault>> Open(NewAccount body) => accounts.Open(body).ToHttpResult();
 ```
+
+An enum member that is an alias of another, `Gone = Missing`, names the member it shares its value
+with, so a status for either is a status for both.
 
 A route group does it for its endpoints, and a controller class does it for its actions, with the
 same attribute. The status applies to those endpoints of the group or controller that answer with the

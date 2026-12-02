@@ -157,8 +157,8 @@ internal sealed class DescribedSchemaTransformer : IOpenApiSchemaTransformer
     /// says, or, where it says nothing, what ASP.NET writes for a converter of one's own. A factory that
     /// makes the generated converter, <c>StoredJsonConverterFactory</c>, writes what it writes.
     /// </summary>
-    internal static bool Replaced(Type type, JsonSerializerOptions options) =>
-        Generated(Nullable.GetUnderlyingType(type) ?? type) is { } generated && !DescribedOptionsAgreement.Same(JsonSchemaDescription.For(type, options), generated);
+    internal static bool Replaced(Type type, JsonSerializerOptions options, JsonPropertyInfo? property = null) =>
+        Generated(Nullable.GetUnderlyingType(type) ?? type) is { } generated && !DescribedOptionsAgreement.Same(JsonSchemaDescription.For(type, options, property), generated);
 
     private static readonly ConcurrentDictionary<Type, JsonSchemaDescription?> GeneratedDescriptions = new();
 

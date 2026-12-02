@@ -254,6 +254,21 @@
     ]
   },
   {
+    "id": "C04-an-alias-names-the-member-it-shares-a-value-with",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-status-per-endpoint",
+    "quote": "An enum member that is an alias of another, `Gone = Missing`, names the member it shares its value with, so a status for either is a status for both.",
+    "claim": "A FaultStatus attribute, WithFaultStatus and WithoutFaults naming an enum alias act on the member whose value it has, alone and beside its target; the host maps and documents that member once, and a name no member has still stops the host.",
+    "oracle": "claim",
+    "surfaces": [
+      "FaultStatusAttribute.*",
+      "WithoutFaultsAttribute.*",
+      "TypeKitFaultStatusEndpointConventionBuilderExtensions.*"
+    ],
+    "heldBy": [
+      "FaultAliasTests"
+    ]
+  },
+  {
     "id": "C04-doc-omits-left-out",
     "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#leaving-out-what-a-route-cannot-answer",
     "quote": "The operation then lists no status and no problem type for a member left out.",
@@ -5096,6 +5111,19 @@
     "heldBy": [
       "PatchSchemaTests",
       "MergePatchesTests"
+    ]
+  },
+  {
+    "id": "P07-a-property-converter-is-not-the-wrapped-type",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A converter on one property counts the same way for that property, and the other properties of that type keep their schema.",
+    "claim": "A property that names an undescribed converter of its own for a value object or a closed set accepts what that converter writes and is not described as the wrapped type or the set's names, with value objects as components, inlined, and with everything inlined; its neighbours of the same type are described as before.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.*"
+    ],
+    "heldBy": [
+      "PropertyConverterSchemaTests"
     ]
   },
   {
