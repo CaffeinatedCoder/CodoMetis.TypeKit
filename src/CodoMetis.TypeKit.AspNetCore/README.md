@@ -170,6 +170,11 @@ Each element of a list, an array or a dictionary of patches is described as a pa
 nullable patch, `Patch<T>?`, admits the same values and null, but isn't described as a merge patch:
 a `null` there reads as a `null` patch, the same as a property left out.
 
+A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described
+once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any
+value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or
+another type too.
+
 **A described type.** ASP.NET can't see through a JSON converter you write yourself. It writes the
 type as `{}`, or with only the `format` its CLR type maps to. It also drops a list's `items` and a
 dictionary's `additionalProperties` of that type. The same goes for a converter a library registers for
