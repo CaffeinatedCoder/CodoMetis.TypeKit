@@ -7,8 +7,8 @@ using Microsoft.EntityFrameworkCore.Metadata.Conventions.Infrastructure;
 namespace CodoMetis.TypeKit.EntityFrameworkCore;
 
 /// <summary>
-/// A single-column primary key that is a value object over an integer is declared generated on add, as
-/// a key of that integer type is: EF's own convention looks at the property's CLR type and leaves every
+/// A single-column primary key that is a value object over an integer, or an owned collection's own key
+/// column that is one, is declared generated on add, as a key of that integer type is: EF's own convention looks at the property's CLR type and leaves every
 /// value object alone, so <c>OrderNo : IValue&lt;int&gt;</c> lost the identity column <c>int</c> had,
 /// and an entity added without a key was stored as 0.
 /// </summary>
@@ -57,9 +57,23 @@ internal sealed class ValueObjectKeyValueGenerationConvention : IModelFinalizing
     }
 
     /// <summary>The entity type's key, where it is a value object over an integer EF generates a key of.</summary>
+    /// <remarks>
+    /// Which property of the key, as EF's own rule says (<c>ValueGenerationConvention.ShouldHaveGeneratedProperty</c>
+    /// in EF Core 10 and 11): the one property of a key of one, and, on an owned type, the one property of its key
+    /// that is no foreign key. An owned collection's key is the owner's and the element's own, <c>(OrderId, Id)</c>,
+    /// and an <c>int Id</c> there is generated: the same key over a value object was not, so two lines added
+    /// without an id had one key and the second could not be tracked (#348).
+    /// </remarks>
     internal static IConventionProperty? GeneratedKey(IConventionEntityType entityType)
     {
-        if (entityType.BaseType is not null || entityType.FindPrimaryKey() is not { Properties: [var property] }) return null;
+        if (entityType.BaseType is not null || entityType.FindPrimaryKey() is not { } key) return null;
+
+        var property = entityType.IsOwned()
+            ? key.Properties.Where(candidate => !candidate.IsForeignKey()).Take(2).ToList() is [var own] ? own : null
+            : key.Properties is [var only] ? only : null;
+
+        if (property is null) return null;
+
         // As EF's own rule: the foreign key that links a TPT table to its base type's is no reason not to
         // generate the key, and EntityTypeHierarchyMappingConvention has added it by now.
         if (property.GetContainingForeignKeys().Any(foreignKey => !foreignKey.IsBaseLinking())) return null;

@@ -100,7 +100,7 @@ public sealed class SqlServerKeyVariantTests(SqlServer server)
             bool generated, numbered;
             using (var db = KeyShapeDb.OnSqlServer(shape, key, typeKit, database, schema))
             {
-                generated = KeyShapes.KeyOf(db, shape, key) is [{ ValueGenerated: ValueGenerated.OnAdd }];
+                generated = KeyShapes.OwnKeyOf(db, shape, key) is [{ ValueGenerated: ValueGenerated.OnAdd }];
                 object Value(int index) => typeKit ? kind.Wrap(kind.Values[index]) : kind.Values[index];
                 (saved, numbered) = Save(db, shape, key, Value);
             }
@@ -134,11 +134,34 @@ public sealed class SqlServerKeyVariantTests(SqlServer server)
             KeyShape.OwnedDependent                                                          => [New(Closed(typeof(Owner<>)), 0), New(Closed(typeof(Owner<>)), 1)],
             KeyShape.SharedKeyDependent or KeyShape.TableSplitDependent                      => [New(Closed(typeof(Principal<>)), 0), New(Closed(typeof(Principal<>)), 1)],
             KeyShape.Composite                                                               => [Composite(key, value(0), value(1)), Composite(key, value(1), value(0))],
+            KeyShape.OwnedCollection                                                         => [],
 #if NET11_0_OR_GREATER
             KeyShape.ComplexTypeMember                                                       => [New(Closed(typeof(Housed<>)), 0), New(Closed(typeof(Housed<>)), 1)],
 #endif
             _                                                                                => [New(Closed(typeof(Alone<>)), 0), New(Closed(typeof(Alone<>)), 1)],
         };
+        // An owned collection's elements are saved with their owner, and are what the shape is about: two of one
+        // owner, each key left to the model's generation where it is generated (issue 348).
+        if (shape == KeyShape.OwnedCollection)
+        {
+            // The owner's own key is an int the database numbers, on either side.
+            var basket = Activator.CreateInstance(Closed(typeof(Basket<>)))!;
+            var items = (System.Collections.IList)basket.GetType().GetProperty("Items")!.GetValue(basket)!;
+            var left = KeyShapes.OwnKeyOf(db, shape, key) is [{ ValueGenerated: ValueGenerated.OnAdd }];
+
+            for (var index = 0; index < 2; index++)
+            {
+                var item = Activator.CreateInstance(Closed(typeof(BasketItem<>)))!;
+                if (!left) item.GetType().GetProperty("Id")!.SetValue(item, value(index));
+                items.Add(item);
+            }
+
+            db.Add(basket);
+            db.SaveChanges();
+
+            return ([.. items.Cast<object>().Select(Text)], left);
+        }
+
         db.AddRange(entities);
         db.SaveChanges();
 
@@ -172,11 +195,18 @@ public sealed class SqlServerKeyVariantTests(SqlServer server)
     {
         var type = shape switch
         {
-            KeyShape.OwnedDependent => typeof(Owner<>).MakeGenericType(key),
-            _                       => KeyShapes.Subject(shape, key),
+            KeyShape.OwnedDependent  => typeof(Owner<>).MakeGenericType(key),
+            KeyShape.OwnedCollection => typeof(Basket<>).MakeGenericType(key),
+            _                        => KeyShapes.Subject(shape, key),
         };
         var set = (IQueryable)typeof(DbContext).GetMethod(nameof(DbContext.Set), Type.EmptyTypes)!.MakeGenericMethod(type).Invoke(db, null)!;
-        return [.. set.Cast<object>().AsEnumerable().Select(Text)];
+        var read = set.Cast<object>().AsEnumerable();
+
+        // An owned collection is read with its owner, and its elements are what the shape is about.
+        if (shape == KeyShape.OwnedCollection)
+            read = read.SelectMany(basket => ((System.Collections.IEnumerable)basket.GetType().GetProperty("Items")!.GetValue(basket)!).Cast<object>());
+
+        return [.. read.Select(Text)];
     }
 
     /// <summary>An entity's key as text, both properties of a composite one.</summary>

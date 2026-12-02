@@ -2809,6 +2809,21 @@
     ]
   },
   {
+    "id": "E04-an-owned-collection-s-key-is-generated",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
+    "quote": "So is the key of an element of an owned collection (`OwnsMany`), which EF keys by the owner and the element's own `Id`.",
+    "claim": "The one property of an owned collection element's key that is no foreign key is declared generated on add where it is a value object over an integer EF generates, as the same key over the integer is, on SQLite, Npgsql and SQL Server; PostgreSQL and SQL Server number two elements added without an id as they number the plain key's.",
+    "oracle": "claim",
+    "surfaces": [
+      "WrappedTypeValueGeneratorFactory.*"
+    ],
+    "heldBy": [
+      "KeyGenerationVariantTests",
+      "SqlServerKeyVariantTests",
+      "PostgreSqlRoundTripTests"
+    ]
+  },
+  {
     "id": "E04-byte-not-generated",
     "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
     "quote": "That's EF's own list: `int`, `long`, `short`, `sbyte`, `uint`, `ulong` and `ushort`, and not `byte`.",
