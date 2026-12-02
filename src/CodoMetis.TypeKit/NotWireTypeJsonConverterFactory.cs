@@ -94,11 +94,39 @@ public sealed class NotWireTypeJsonConverterFactory : JsonConverterFactory
             + "anyway, register a converter for it on the JsonSerializerOptions, which takes precedence over this refusal." + Refusals.NotAWireType;
     }
 
-    /// <summary><c>Option&lt;Customer&gt;</c> rather than <c>Option`1</c>.</summary>
-    internal static string Name(Type type) =>
-        type.IsGenericType
-            ? $"{type.Name[..type.Name.IndexOf('`', StringComparison.Ordinal)]}<{string.Join(", ", type.GetGenericArguments().Select(Name))}>"
-            : type.Name;
+    /// <summary>
+    /// <c>Option&lt;Customer&gt;</c> rather than <c>Option`1</c>, as the type is written in C# from outside its
+    /// containing types: <c>Scope&lt;Int32&gt;.Payload</c>, <c>List&lt;Int32&gt;[]</c>.
+    /// </summary>
+    /// <remarks>
+    /// A nested type's generic arguments are its containing types' and then its own, in one list, and a type
+    /// nested in a generic one is generic without an arity of its own (<c>Payload</c>, not <c>Payload`1</c>). The
+    /// name was cut at a backtick it does not have, so naming the type threw
+    /// <see cref="ArgumentOutOfRangeException"/> in place of the refusal that was to name it (#351). Each name in
+    /// the chain takes as many arguments as its own arity says.
+    /// </remarks>
+    internal static string Name(Type type)
+    {
+        if (type.IsArray) return $"{Name(type.GetElementType()!)}[{new string(',', type.GetArrayRank() - 1)}]";
+        if (type.IsGenericParameter) return type.Name;
+
+        var arguments = type.IsGenericType ? type.GetGenericArguments() : [];
+        var chain = new List<Type>();
+        for (var link = type; link is not null; link = link.DeclaringType) chain.Insert(0, link);
+
+        var taken = 0;
+        return string.Join(".", chain.Select(link =>
+        {
+            var tick = link.Name.IndexOf('`', StringComparison.Ordinal);
+            if (tick < 0) return link.Name;
+
+            var arity = int.Parse(link.Name.AsSpan(tick + 1), System.Globalization.CultureInfo.InvariantCulture);
+            var own = arguments.Skip(taken).Take(arity).Select(Name);
+            taken += arity;
+
+            return $"{link.Name[..tick]}<{string.Join(", ", own)}>";
+        }));
+    }
 
     /// <summary>
     /// Refuses the type it was created for. A read is handed the type the serializer asked for, the

@@ -26,6 +26,21 @@ public sealed partial class NotWireTypeTests
 {
     private const string Secret = "s3cr3t-content";
 
+    public class Scope<T>
+    {
+        public sealed class Payload;
+
+        public sealed class Deep<TInner>
+        {
+            public sealed class Leaf;
+        }
+    }
+
+    public static class Plain
+    {
+        public sealed class Inner;
+    }
+
     private static readonly Dictionary<string, (object Instance, string TypeName, string Advice)> Cases = new()
     {
         ["Some"]                = (Option.Some(Secret), "Option<String>", "String?"),
@@ -38,6 +53,20 @@ public sealed partial class NotWireTypeTests
         ["Success() marker"]    = (Result.Success(), "Success", "Match it"),
         ["Success(value) marker"] = (Result.Success(Secret), "Success<String>", "Match it"),
         ["Error(error) marker"] = (Result.Error(Secret), "Error<String>", "Match it"),
+
+        // A type nested in a generic type is generic and has no arity of its own: naming it threw
+        // ArgumentOutOfRangeException in place of the refusal (issue 351). Named as C# writes it from outside.
+        ["Some of a type nested in a generic one"]       = (Option.Some(new Scope<int>.Payload()), "Option<NotWireTypeTests.Scope<Int32>.Payload>", "NotWireTypeTests.Scope<Int32>.Payload?"),
+        ["None of a type nested in a generic one"]       = (Option.None<Scope<int>.Payload>(), "Option<NotWireTypeTests.Scope<Int32>.Payload>", "ToOption() and OrNull()"),
+        ["a value nested in a generic type"]             = (Result<Scope<int>.Payload, string>.Success(new()), "Result<NotWireTypeTests.Scope<Int32>.Payload, String>", "Match it"),
+        ["an error nested in a generic type"]            = (Result<int, Scope<int>.Payload>.Error(new()), "Result<Int32, NotWireTypeTests.Scope<Int32>.Payload>", "Match it"),
+        ["an error-only result's nested error"]          = (Result<Scope<string>.Payload>.Error(new()), "Result<NotWireTypeTests.Scope<String>.Payload>", "Match it"),
+        ["nested twice, each generic"]                   = (Option.Some(new Scope<int>.Deep<string>.Leaf()), "Option<NotWireTypeTests.Scope<Int32>.Deep<String>.Leaf>", "NotWireTypeTests.Scope<Int32>.Deep<String>.Leaf?"),
+        ["a generic type nested in a generic one"]       = (Option.Some(new Scope<int>.Deep<string>()), "Option<NotWireTypeTests.Scope<Int32>.Deep<String>>", "NotWireTypeTests.Scope<Int32>.Deep<String>?"),
+        ["nested in a type that is not generic"]         = (Option.Some(new Plain.Inner()), "Option<NotWireTypeTests.Plain.Inner>", "NotWireTypeTests.Plain.Inner?"),
+        ["an array of a generic type"]                   = (Option.Some(new List<int>[1]), "Option<List<Int32>[]>", "List<Int32>[]?"),
+        ["an array of a type nested in a generic one"]   = (Option.Some(new Scope<int>.Payload[1, 1]), "Option<NotWireTypeTests.Scope<Int32>.Payload[,]>", "NotWireTypeTests.Scope<Int32>.Payload[,]?"),
+        ["a Success marker of a nested type"]            = (Result.Success(new Scope<int>.Payload()), "Success<NotWireTypeTests.Scope<Int32>.Payload>", "Match it"),
         ["fault of two types"]  = ((Fault<string, int>)Fault.Of(Secret), "Fault<String, Int32>", "Match it"),
         ["fault of three types"] = ((Fault<string, int, bool>)Fault.Of(Secret), "Fault<String, Int32, Boolean>", "Match it"),
     };
