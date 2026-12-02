@@ -30,6 +30,12 @@ public enum KeyShape
     /// <summary>An owned type, whose key is its owner's.</summary>
     OwnedDependent,
 
+    /// <summary>
+    /// An element of an owned collection, whose key is its owner's and its own, <c>(BasketId, Id)</c>: EF generates
+    /// the one property of it that is no foreign key, as it generates a key of one (issue 348).
+    /// </summary>
+    OwnedCollection,
+
     /// <summary>A key of two properties of the kind.</summary>
     Composite,
 
@@ -66,6 +72,7 @@ public static class KeyShapes
         KeyShape.AbstractTphRoot or KeyShape.AbstractTptRoot or KeyShape.AbstractTpcRoot     => typeof(AbstractRoot<>).MakeGenericType(key),
         KeyShape.SharedKeyDependent or KeyShape.TableSplitDependent                          => typeof(Dependent<>).MakeGenericType(key),
         KeyShape.OwnedDependent                                                              => typeof(OwnedNote),
+        KeyShape.OwnedCollection                                                             => typeof(BasketItem<>).MakeGenericType(key),
         KeyShape.Composite                                                                   => typeof(Composite<>).MakeGenericType(key),
 #if NET11_0_OR_GREATER
         KeyShape.ComplexTypeMember                                                           => typeof(Housed<>).MakeGenericType(key),
@@ -108,6 +115,9 @@ public static class KeyShapes
             case KeyShape.OwnedDependent:
                 model.Entity(Closed(typeof(Owner<>))).OwnsOne(typeof(OwnedNote), "Part");
                 break;
+            case KeyShape.OwnedCollection:
+                model.Entity(Closed(typeof(Basket<>))).OwnsMany(Closed(typeof(BasketItem<>)), "Items");
+                break;
             case KeyShape.Composite:
                 model.Entity(Closed(typeof(Composite<>))).HasKey("Id", "Line");
                 break;
@@ -133,6 +143,13 @@ public static class KeyShapes
     /// <summary>The finished model's key properties of the shape's subject.</summary>
     public static IReadOnlyList<IProperty> KeyOf(DbContext db, KeyShape shape, Type key) =>
         db.GetService<IDesignTimeModel>().Model.FindEntityType(Subject(shape, key))!.FindPrimaryKey()!.Properties;
+
+    /// <summary>
+    /// The subject's key properties that are its own to have a value: all of them, but for an owned collection's
+    /// element, whose key starts with its owner's.
+    /// </summary>
+    public static IReadOnlyList<IProperty> OwnKeyOf(DbContext db, KeyShape shape, Type key) =>
+        shape == KeyShape.OwnedCollection ? [.. KeyOf(db, shape, key).Where(property => !property.IsForeignKey())] : KeyOf(db, shape, key);
 }
 
 /// <summary>A model of one key shape, cached per shape, key type and side, in a schema of its own where many share one database.</summary>
@@ -240,6 +257,21 @@ public class Owner<TKey>
 
 public class OwnedNote
 {
+    public string Note { get; set; } = "";
+}
+
+/// <summary>Owns a collection whose elements are keyed by the kind; its own key is an <see cref="int"/>, the same on either side.</summary>
+public class Basket<TKey>
+{
+    public int Id { get; set; }
+
+    public List<BasketItem<TKey>> Items { get; } = [];
+}
+
+public class BasketItem<TKey>
+{
+    public TKey Id { get; set; } = default!;
+
     public string Note { get; set; } = "";
 }
 

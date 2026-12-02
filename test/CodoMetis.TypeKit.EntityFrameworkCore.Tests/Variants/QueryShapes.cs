@@ -119,6 +119,10 @@ public enum Op
 
     /// <summary><c>Join(rows, a =&gt; a.Id, b =&gt; b.Id, (a, b) =&gt; new BoxedKey { Key = a.P }).OrderBy(b =&gt; b.Key)</c>: a join's boxed result.</summary>
     OrderByJoinedBoxed,
+
+    /// <summary>The same through <c>LeftJoin</c> and <c>RightJoin</c>, .NET 10's outer joins, whose result selector is given an element of each side too (issue 366).</summary>
+    OrderByLeftJoinedBoxed,
+    OrderByRightJoinedBoxed,
     Order,
     OrderDescending,
     Min,
@@ -167,6 +171,7 @@ public sealed record QueryCase(WrappedKind Kind, Conversion Conversion, Site Sit
     public bool Orders => Op is Op.GreaterOrEqual or Op.LessThan or Op.LessOrEqual or Op.LessThanOrNull or Op.CompareTo or Op.OrderBy or Op.OrderByDescending or Op.ThenBy or Op.ThenByDescending
                              or Op.OrderByBoxed or Op.ThenByBoxed or Op.OrderBoxed or Op.OrderByItselfBoxed or Op.MinBoxed or Op.MaxBoxed
                              or Op.OrderByCoalescedBoxed or Op.OrderByProjectedBoxed or Op.MaxProjectedBoxed or Op.OrderByGroupKeyBoxed or Op.OrderByJoinedBoxed
+                             or Op.OrderByLeftJoinedBoxed or Op.OrderByRightJoinedBoxed
                              or Op.Order or Op.OrderDescending or Op.Min or Op.Max or Op.MinBy or Op.MaxBy
                              or Op.AnyGreaterOrEqual or Op.CountGreaterOrEqual or Op.ElementMax or Op.ElementOrderFirst
                              or Op.NavigationMin or Op.NavigationMax or Op.NavigationOrderFirst or Op.NavigationOrderDescendingFirst
@@ -192,7 +197,7 @@ public static class QueryShapes
         Op.EqualsLiteral, Op.EqualsCaptured, Op.NotEquals, Op.GreaterOrEqual, Op.LessThan, Op.LessOrEqual, Op.CompareTo,
         Op.OrderBy, Op.OrderByDescending, Op.ThenBy, Op.ThenByDescending, Op.OrderByBoxed, Op.ThenByBoxed,
         Op.OrderBoxed, Op.OrderByItselfBoxed, Op.MinBoxed, Op.MaxBoxed, Op.OrderByCoalescedBoxed, Op.OrderByProjectedBoxed, Op.MaxProjectedBoxed,
-        Op.OrderByGroupKeyBoxed, Op.OrderByJoinedBoxed,
+        Op.OrderByGroupKeyBoxed, Op.OrderByJoinedBoxed, Op.OrderByLeftJoinedBoxed, Op.OrderByRightJoinedBoxed,
         Op.Order, Op.OrderDescending,
         Op.Min, Op.Max, Op.MinBy, Op.MaxBy, Op.Contains, Op.GroupBy, Op.Select, Op.Distinct, .. FunctionOps,
     ];
@@ -486,9 +491,10 @@ public sealed class QueryBuilder(QueryCase @case, bool valueObject)
         var group = Expression.Parameter(grouping, "g");
         var groupKey = Expression.Lambda(Expression.Property(group, "Key"), group);
         var other = Expression.Parameter(Source, "o");
-        var joined = Q("Join", [Source, Source, typeof(int), typeof(BoxedKey)], source, source,
+        Expression Joined(string join) => Q(join, [Source, Source, typeof(int), typeof(BoxedKey)], source, source,
             Expression.Lambda(Expression.Property(row, "Id"), row), Expression.Lambda(Expression.Property(other, "Id"), other),
             Expression.Lambda(Expression.MemberInit(Expression.New(typeof(BoxedKey)), Expression.Bind(typeof(BoxedKey).GetProperty(nameof(BoxedKey.Key))!, Expression.Convert(read, typeof(object)))), row, other));
+        var joined = Joined("Join");
 
         return @case.Op switch
         {
@@ -515,6 +521,8 @@ public sealed class QueryBuilder(QueryCase @case, bool valueObject)
             Op.MaxProjectedBoxed => (Q("Max", [typeof(BoxedKey), typeof(object)], projected, heldKey), true),
             Op.OrderByGroupKeyBoxed => (Q("Select", [grouping, typeof(object)], Q("OrderBy", [grouping, typeof(object)], Q("GroupBy", [Source, typeof(object)], source, boxed), groupKey), groupKey), true),
             Op.OrderByJoinedBoxed => (Q("Select", [typeof(BoxedKey), typeof(object)], Q("OrderBy", [typeof(BoxedKey), typeof(object)], joined, heldKey), heldKey), true),
+            Op.OrderByLeftJoinedBoxed => (Q("Select", [typeof(BoxedKey), typeof(object)], Q("OrderBy", [typeof(BoxedKey), typeof(object)], Joined("LeftJoin"), heldKey), heldKey), true),
+            Op.OrderByRightJoinedBoxed => (Q("Select", [typeof(BoxedKey), typeof(object)], Q("OrderBy", [typeof(BoxedKey), typeof(object)], Joined("RightJoin"), heldKey), heldKey), true),
             Op.Order             => (Q("Order", [type], Values(source)), true),
             Op.OrderDescending   => (Q("OrderDescending", [type], Values(source)), true),
             Op.Min               => (Q("Min", [Source, type], source, key), true),
