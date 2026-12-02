@@ -73,6 +73,20 @@ public sealed class HandWrittenOrderingTests : IDisposable
         ["Max of a grouping's boxed elements"]            = db => db.Ranked.GroupBy(r => r.Id % 1, r => (object)r.Rank).Select(g => g.Max()).ToList(),
         ["OrderBy a GroupBy result's boxed key"]          = db => db.Ranked.GroupBy(r => r.Rank, (k, g) => new { Key = (object)k }).OrderBy(a => a.Key).ToList(),
         ["OrderBy a Join result's boxed member"]          = db => db.Ranked.Join(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)b.Rank }).OrderBy(x => x.Key).ToList(),
+        // The outer joins of .NET 10, whose result selector is given an element of each side as Join's is: each answered
+        // 1, 2, 3 where memory answers 3, 2, 1, and Join beside them was refused (issue 366).
+        ["OrderBy a LeftJoin result's boxed outer member"]  = db => db.Ranked.LeftJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)a.Rank }).OrderBy(x => x.Key).ToList(),
+        ["OrderBy a LeftJoin result's boxed inner member"]  = db => db.Ranked.LeftJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)b!.Rank }).OrderBy(x => x.Key).ToList(),
+        ["OrderBy a RightJoin result's boxed outer member"] = db => db.Ranked.RightJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)a!.Rank }).OrderBy(x => x.Key).ToList(),
+        ["OrderBy a RightJoin result's boxed inner member"] = db => db.Ranked.RightJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)b.Rank }).OrderBy(x => x.Key).ToList(),
+        ["Max of a LeftJoin result's boxed member"]         = db => db.Ranked.LeftJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)a.Rank }).Max(x => x.Key)!,
+        ["OrderBy a LeftJoin of a boxed projection"]        = db => db.Ranked.Select(r => new { r.Id, Key = (object)r.Rank }).LeftJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { a.Key }).OrderBy(x => x.Key).ToList(),
+#if NET11_0_OR_GREATER
+        ["OrderBy a FullJoin result's boxed outer member"]  = db => db.Ranked.FullJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)a!.Rank }).OrderBy(x => x.Key).ToList(),
+        ["OrderBy a FullJoin result's boxed inner member"]  = db => db.Ranked.FullJoin(db.Ranked, a => a.Id, b => b.Id, (a, b) => new { Key = (object)b!.Rank }).OrderBy(x => x.Key).ToList(),
+        ["OrderBy a tuple LeftJoin's boxed outer member"]   = db => db.Ranked.Select(r => new { r.Id, Key = (object)r.Rank }).LeftJoin(db.Ranked, a => a.Id, b => b.Id).OrderBy(x => x.Item1.Key).ToList(),
+        ["OrderBy a tuple RightJoin's boxed inner member"]  = db => db.Ranked.RightJoin(db.Ranked.Select(r => new { r.Id, Key = (object)r.Rank }), a => a.Id, b => b.Id).OrderBy(x => x.Item2.Key).ToList(),
+#endif
         ["OrderBy a GroupJoin result's boxed member"]     = db => db.Parents.GroupJoin(db.Set<RankChild>(), p => p.Id, c => c.ParentId, (p, cs) => new { Key = (object)cs.First().Rank }).OrderBy(x => x.Key).ToList(),
         ["OrderBy a SelectMany result's boxed member"]    = db => db.Parents.SelectMany(p => p.Children, (p, c) => new { Key = (object)c.Rank }).OrderBy(x => x.Key).ToList(),
         ["Max of boxed values through SelectMany"]        = db => db.Parents.SelectMany(p => p.Children.Select(c => (object)c.Rank)).Max()!,

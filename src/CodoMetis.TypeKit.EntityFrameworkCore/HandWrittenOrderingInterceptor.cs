@@ -191,6 +191,17 @@ internal static class HandWrittenOrdering
         /// <summary>A grouping (its keys, and its elements), or with no keys, a sequence a lambda is given whole.</summary>
         private sealed record Group(IReadOnlyList<Meaning> Keys, IReadOnlyList<Meaning> Elements) : Meaning;
 
+        /// <summary>The tuple of a join that has no result selector, .NET 11's: an element of each side, read as <c>Item1</c> and <c>Item2</c>.</summary>
+        private sealed record Pair(IReadOnlyList<Meaning> Outer, IReadOnlyList<Meaning> Inner) : Meaning;
+
+        /// <summary>
+        /// The joins whose result selector is given an element of each side, as <c>Join</c>'s is: the outer joins of
+        /// .NET 10, and <c>FullJoin</c>, which is .NET 11's and so named here by its text. A boxed key reached through
+        /// one was not followed, and an ordering by it was not refused (#366).
+        /// </summary>
+        private static bool JoinsElements(string name) =>
+            name is nameof(Queryable.Join) or nameof(Queryable.LeftJoin) or nameof(Queryable.RightJoin) or "FullJoin";
+
         /// <summary>What each lambda parameter in reach stands for; a parameter it does not name is read as its own type.</summary>
         private sealed class Scope(ImmutableDictionary<ParameterExpression, IReadOnlyList<Meaning>> bound)
         {
@@ -203,7 +214,7 @@ internal static class HandWrittenOrdering
 
         /// <summary>
         /// <paramref name="scope"/> with the parameters of a LINQ operator's lambdas bound: to the elements of the source
-        /// for a selector, key or predicate; for <c>Join</c> and <c>GroupJoin</c>, each side's to its sequence; for
+        /// for a selector, key or predicate; for <c>Join</c>, the outer joins and <c>GroupJoin</c>, each side's to its sequence; for
         /// <c>SelectMany</c>'s result selector, the collection's elements; for <c>GroupBy</c>'s, the key and the elements.
         /// </summary>
         private static Scope Bound(MethodCallExpression call, Scope scope)
@@ -216,10 +227,12 @@ internal static class HandWrittenOrdering
             var source = Elements(call.Arguments[0], scope);
             switch (call.Method.Name)
             {
-                case nameof(Queryable.Join) or nameof(Queryable.GroupJoin) when lambdas is [var outerKey, var innerKey, var result]:
+                case var name when (JoinsElements(name) || name is nameof(Queryable.GroupJoin)) && lambdas is [var outerKey, var innerKey, var result]:
                     var inner = Elements(call.Arguments[1], scope);
                     return scope.With(outerKey.Parameters[0], source).With(innerKey.Parameters[0], inner).With(result.Parameters[0], source)
-                                .With(result.Parameters[1], call.Method.Name is nameof(Queryable.Join) ? inner : [new Group([], inner)]);
+                                .With(result.Parameters[1], JoinsElements(name) ? inner : [new Group([], inner)]);
+                case var name when JoinsElements(name) && lambdas is [var outerKey, var innerKey]:
+                    return scope.With(outerKey.Parameters[0], source).With(innerKey.Parameters[0], Elements(call.Arguments[1], scope));
                 case nameof(Queryable.SelectMany):
                     var collection = scope.With(lambdas[0].Parameters[0], source);
                     return lambdas is [var selector, var resultSelector]
@@ -266,8 +279,10 @@ internal static class HandWrittenOrdering
                             return [new Value(selector.Body, Bound(call, scope))];
                         case nameof(Queryable.SelectMany) when lambdas is [var selector]:
                             return Elements(selector.Body, Bound(call, scope));
-                        case nameof(Queryable.SelectMany) or nameof(Queryable.Join) or nameof(Queryable.GroupJoin) when lambdas is [.., { Parameters.Count: 2 } result]:
+                        case var name when (name is nameof(Queryable.SelectMany) or nameof(Queryable.GroupJoin) || JoinsElements(name)) && lambdas is [.., { Parameters.Count: 2 } result]:
                             return [new Value(result.Body, Bound(call, scope))];
+                        case var name when JoinsElements(name) && lambdas is [{ Parameters.Count: 1 }, { Parameters.Count: 1 }]:
+                            return [new Pair(Elements(call.Arguments[0], scope), Elements(call.Arguments[1], scope))];
                         case nameof(Queryable.GroupBy) when lambdas is [_, ..]:
                             if (lambdas.FirstOrDefault(lambda => lambda.Parameters.Count == 2) is { } resultOf) return [new Value(resultOf.Body, Bound(call, scope))];
                             var (keys, elements) = Grouping(lambdas, scope, Elements(call.Arguments[0], scope));
@@ -349,6 +364,8 @@ internal static class HandWrittenOrdering
             Value value => Members(value.Expression, member, value.Scope),
             Group group when member is { Name: nameof(IGrouping<,>.Key), DeclaringType: { IsGenericType: true } declaring }
                           && declaring.GetGenericTypeDefinition() == typeof(IGrouping<,>) => group.Keys,
+            Pair pair when member is { DeclaringType: { IsGenericType: true } tuple } && tuple.GetGenericTypeDefinition() == typeof(ValueTuple<,>) =>
+                member.Name switch { nameof(ValueTuple<,>.Item1) => pair.Outer, nameof(ValueTuple<,>.Item2) => pair.Inner, _ => [] },
             _ => [],
         };
 
