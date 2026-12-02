@@ -4979,6 +4979,20 @@
     ]
   },
   {
+    "id": "P06-readme-recursive-patch",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "claim": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "RecursivePatchSchemaTests",
+      "RecursivePatchThroughUnionTests"
+    ]
+  },
+  {
     "id": "P06-through-the-underlying-type",
     "source": "docs/merge-patches.md#use-it-in-an-endpoint-and-in-the-document",
     "quote": "A value object inside a patch is described through its underlying type, so `email` is a `string`.",
