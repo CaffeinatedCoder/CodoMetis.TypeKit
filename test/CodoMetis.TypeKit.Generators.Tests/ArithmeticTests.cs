@@ -33,6 +33,9 @@ public abstract record AddingBase<TSelf> : IAdditionOperators<TSelf, TSelf, TSel
 /// <summary>Its <c>+</c> is its base record's, which every caller through the interface reaches: none is generated.</summary>
 public sealed partial record InheritsAddition : AddingBase<InheritsAddition>, IValue<int>;
 
+/// <summary>The same over a base record of another assembly, whose explicit <c>+</c> no list of its methods holds (#356).</summary>
+public sealed partial record InheritsLibraryAddition : ProbeKeepLeft<InheritsLibraryAddition>, IValue<int>;
+
 /// <summary>An interface that implements <c>+</c> explicitly, the default of every type that declares it: the left operand.</summary>
 public interface IAddsLeft<TSelf> : IAdditionOperators<TSelf, TSelf, TSelf> where TSelf : IAddsLeft<TSelf>
 {
@@ -218,6 +221,19 @@ public sealed class ArithmeticTests
         Should.Throw<NotSupportedException>(() => Add(InheritsAddition.From(1), InheritsAddition.From(2)));
         Operators(typeof(InheritsAddition), "op_Addition").ShouldBeEmpty();
         Operators(typeof(InheritsAddition), "op_CheckedAddition").ShouldBeEmpty();
+    }
+
+    /// <summary>
+    /// The same where the base record is in another assembly (#356): its explicit <c>+</c> is private there, the
+    /// seam check that listed the base's methods missed it, and a public <c>+</c> was generated beside it, so
+    /// <c>a + b</c> answered 3 and generic addition 1.
+    /// </summary>
+    [Fact]
+    public void A_base_record_of_another_assembly_s_explicit_implementation_is_kept()
+    {
+        Add(InheritsLibraryAddition.From(1), InheritsLibraryAddition.From(2)).ShouldBe(InheritsLibraryAddition.From(1));
+        Operators(typeof(InheritsLibraryAddition), "op_Addition").ShouldBeEmpty();
+        Operators(typeof(InheritsLibraryAddition), "op_CheckedAddition").ShouldBeEmpty();
     }
 
     /// <summary>

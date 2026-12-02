@@ -22,6 +22,13 @@ namespace CodoMetis.TypeKit.CompilerServices;
 /// <see cref="ConvertFromString{TValueObject, T}"/> or <see cref="Guarded{TValueObject, T}"/>, which
 /// replace its exception with that one, and drop it as the inner exception, since it carries the input too.
 /// </para>
+/// <para>
+/// A parser that answers <see langword="null"/> has read nothing: a <c>TryParse</c> that returns
+/// <see langword="true"/> with a null result is <see langword="false"/> here, and a <c>Parse</c> that
+/// returns null is <see cref="Unreadable{TValueObject, T}"/>. Every generated text entry point comes
+/// through these, and wrapped the null in a value object whose <c>Value</c> promises never to be one,
+/// where <c>From(null)</c> throws (#358).
+/// </para>
 /// </remarks>
 [EditorBrowsable(EditorBrowsableState.Never)]
 public static class GeneratedParsing
@@ -45,7 +52,7 @@ public static class GeneratedParsing
     /// <returns>Whether parsing succeeded.</returns>
     public static bool TryParse<T>([NotNullWhen(true)] string? s, IFormatProvider? provider, [MaybeNullWhen(false)] out T result)
         where T : IParsable<T> =>
-        T.TryParse(s, provider, out result);
+        T.TryParse(s, provider, out result) && result is not null;
 
     /// <summary><see cref="ISpanParsable{TSelf}.TryParse"/> of <typeparamref name="T"/>.</summary>
     /// <param name="s">The characters.</param>
@@ -55,7 +62,7 @@ public static class GeneratedParsing
     /// <returns>Whether parsing succeeded.</returns>
     public static bool TryParseSpan<T>(ReadOnlySpan<char> s, IFormatProvider? provider, [MaybeNullWhen(false)] out T result)
         where T : ISpanParsable<T> =>
-        T.TryParse(s, provider, out result);
+        T.TryParse(s, provider, out result) && result is not null;
 
     /// <summary><see cref="IUtf8SpanParsable{TSelf}.TryParse"/> of <typeparamref name="T"/>.</summary>
     /// <param name="utf8Text">The UTF-8 text.</param>
@@ -65,7 +72,7 @@ public static class GeneratedParsing
     /// <returns>Whether parsing succeeded.</returns>
     public static bool TryParseUtf8<T>(ReadOnlySpan<byte> utf8Text, IFormatProvider? provider, [MaybeNullWhen(false)] out T result)
         where T : IUtf8SpanParsable<T> =>
-        T.TryParse(utf8Text, provider, out result);
+        T.TryParse(utf8Text, provider, out result) && result is not null;
 
     /// <summary>
     /// <paramref name="s"/> read as <typeparamref name="T"/> through the type converter of
@@ -110,14 +117,18 @@ public static class GeneratedParsing
     {
         ArgumentNullException.ThrowIfNull(parse);
 
+        T parsed;
+
         try
         {
-            return parse(s);
+            parsed = parse(s);
         }
         catch (Exception exception) when (IsRefusal(exception))
         {
             throw Unreadable<TValueObject, T>();
         }
+
+        return parsed is null ? throw Unreadable<TValueObject, T>() : parsed;
     }
 
     /// <summary>

@@ -180,7 +180,8 @@ On .NET 11 you can wrap a C# 15 union, such as `union Pet(Cat, Dog)`, or a `clos
   The value object compares and prints as the union does.
 - **A union has no `Parse`.** C# doesn't say how text becomes one case or another, so the value object
   gets no parsing, even when one of the cases is a `string`.
-- **`From` rejects a union that holds no case**, its `default`, as it rejects a null. Declare the
+- **`From` rejects a union that holds no case**, its `default`, as it rejects a null. A JSON read
+  rejects one too, when a converter you register for the union hands it back. Declare the
   property as `PetId?` where the value can be absent.
 - **A closed class is an abstract class to the serializer.** With
   `[JsonPolymorphic(InferClosedTypePolymorphism = true)]` on it, the value object writes the subtype with its
@@ -651,6 +652,10 @@ The one place the input still appears is System.Text.Json's own: a rejected dict
 
 `TryParse` answers `false` for both. It lets anything else through, as `Parse` does: an exception
 `Create` throws is a bug you should see, not text to reject.
+
+A null string is `false` as well, whatever the underlying type's parser makes of one. Text the
+underlying type's own parser answers with `null` is text it can't read: `Parse` throws that
+`FormatException` and `TryParse` answers `false`.
 
 ## Comparison
 

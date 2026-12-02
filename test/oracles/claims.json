@@ -1998,6 +1998,19 @@
     ]
   },
   {
+    "id": "C31-a-json-read-rejects-a-union-without-a-case",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "A JSON read rejects one too, when a converter you register for the union hands it back.",
+    "claim": "A plain value object over a C# 15 union refuses, with a JsonException naming the two types and not the input, a union that holds no case handed back by a registered converter: read as itself, a property, a collection element, a dictionary value and a dictionary key, over a struct and a record class. A validated one asks its Create, as TryFrom does.",
+    "oracle": "exception",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
     "id": "C31-a-union-in-a-context-is-listed-too",
     "source": "src/CodoMetis.TypeKit.Generators/README.md#json",
     "quote": "A union or a closed class needs listing too.",
@@ -2511,6 +2524,19 @@
     ]
   },
   {
+    "id": "C35-a-null-string-is-false",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#when-text-is-rejected",
+    "quote": "A null string is `false` as well, whatever the underlying type's parser makes of one.",
+    "claim": "Every generated TryParse(string?) answers false for a null string, also over a wrapped type whose span parser reads empty input or whose own TryParse reads null, and Parse throws ArgumentNullException for it.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "NullFromTheWrappedParserTests"
+    ]
+  },
+  {
     "id": "C35-ignore-default-modifier",
     "source": "docs/json.md#leaving-out-a-default",
     "quote": "Add `ValueObjectJsonModifiers.WhenWritingDefault` to your resolver, and it compares the value inside",
@@ -2521,6 +2547,19 @@
     ],
     "heldBy": [
       "ValueObjectJsonModifierTests"
+    ]
+  },
+  {
+    "id": "C36-a-null-from-the-wrapped-parser-is-a-refusal",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#when-text-is-rejected",
+    "quote": "Text the underlying type's own parser answers with `null` is text it can't read: `Parse` throws that `FormatException` and `TryParse` answers `false`.",
+    "claim": "Where the wrapped type's static Parse returns null, or its string, span or UTF-8 TryParse returns true with a null result, the generated Parse and the type converter throw the FormatException that names the two types and not the input, and each TryParse answers false; no value object holds a null.",
+    "oracle": "exception",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "NullFromTheWrappedParserTests"
     ]
   },
   {

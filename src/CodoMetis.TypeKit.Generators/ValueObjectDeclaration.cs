@@ -346,7 +346,30 @@ internal static class ValueObjectDeclaration
     internal static bool ImplementsExplicitly(INamedType target, INamedType @interface) =>
         SelfAndBases(target).Concat(target.AllImplementedInterfaces)
                             .Any(type => type.Methods.Any(method => method is { IsImplicitlyDeclared: false, IsExplicitInterfaceImplementation: true }
-                                                                 && method.ExplicitInterfaceImplementations.Any(implemented => implemented.DeclaringType.Equals(@interface))));
+                                                                 && method.ExplicitInterfaceImplementations.Any(implemented => implemented.DeclaringType.Equals(@interface))))
+     || MappedExplicitly(target, @interface).Any();
+
+    /// <summary>
+    /// The hand-written explicit implementations of <paramref name="interface"/>'s methods that
+    /// <paramref name="type"/> reaches, found through the interface map.
+    /// </summary>
+    /// <remarks>
+    /// A type of another assembly lists no private member in <c>Methods</c>, and an explicit implementation
+    /// is one. Enumerating a base's methods therefore found a base's explicit <c>IEquatable&lt;TBase&gt;</c>
+    /// or operator in this project and missed the same base in a referenced one, without a word: a
+    /// <c>HashSet</c> of the base held two equal value objects, and a generated <c>+</c> answered 3 where
+    /// generic addition, through the base's, answered 1 (#356). The map resolves both.
+    /// </remarks>
+    internal static IEnumerable<IMethod> MappedExplicitly(INamedType type, INamedType @interface)
+    {
+        foreach (var member in @interface.Methods)
+        {
+            if (type.TryFindImplementationForInterfaceMember(member, out var implementation)
+             && implementation is IMethod { IsExplicitInterfaceImplementation: true } method
+             && IsHandWritten(method))
+                yield return method;
+        }
+    }
 
     /// <summary>
     /// Where <paramref name="implementation"/> is declared, as an error names it, when it is not
@@ -559,8 +582,13 @@ internal static class ValueObjectDeclaration
     {
         var equatable = TypeFactory.GetNamedType(typeof(IEquatable<>));
 
-        return
+        // The explicit ones of a base in another assembly are in no Methods, and are found through the map (#356);
+        // one found both ways is named once.
+        string[] found =
         [
+            .. SelfAndBases(target).Skip(1).SelectMany(type => MappedExplicitly(target, equatable.MakeGenericInstance(type))
+                                                                   .Where(method => !method.DeclaringType.Equals(target))
+                                                                   .Select(method => $"{Describe(method)} in its base type {method.DeclaringType.ToDisplayString()}")),
             .. SelfAndBases(target).Skip(1).SelectMany(type => type.Methods
                                                                    .Where(method => method is { IsStatic: false } && IsByValueAndNotGeneric(method) && IsHandWritten(method)
                                                                                  && (method.IsExplicitInterfaceImplementation
@@ -569,6 +597,8 @@ internal static class ValueObjectDeclaration
                                                                                         || method is { Name: nameof(GetHashCode), Parameters.Count: 0 }))
                                                                    .Select(method => $"{Describe(method)} in its base type {type.ToDisplayString()}"))
         ];
+
+        return [.. found.Distinct()];
     }
 
     /// <summary>
