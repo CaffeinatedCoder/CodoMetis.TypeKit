@@ -596,8 +596,9 @@ public sealed class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
             return IsStored(invocation.Instance, symbols, tasks);
 
         // pending.TapAsync(log) binds to the extension block's member, with the task as its instance;
-        // Result.TapAsync(pending, log) to its implementation, with the task as the first argument.
-        if (method.Name is "TapAsync" or "TapErrorAsync" && symbols.IsDeclaredByResultClass(method))
+        // Result.TapAsync(pending, log) to its implementation, with the task as the first argument. Option's
+        // continuation is the same call, declared by its own class.
+        if (method.Name is "TapAsync" or "TapErrorAsync" && (symbols.IsDeclaredByResultClass(method) || symbols.IsDeclaredByOptionClass(method)))
             return IsStored(invocation.Instance ?? invocation.Arguments.FirstOrDefault(argument => argument.Parameter?.Ordinal == 0)?.Value, symbols, tasks);
 
         // Task.WhenAny(first, second) completes with one of the tasks it was given, results and all.

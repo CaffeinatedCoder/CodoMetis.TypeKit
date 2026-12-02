@@ -181,4 +181,36 @@ public sealed class UndefinedEnumValueAnalyzerTests
                 }
             }
             """);
+
+    /// <summary>
+    /// <c>new FaultKind()</c> is the same zero as <c>new()</c> and <c>default</c>, written as an object
+    /// creation (#354): in a body, an argument and a field's initializer. <c>ConstructorAccessibility</c>'s
+    /// zero is <c>Public</c>, a member, so the same expression there says what it means and stays silent,
+    /// as a <c>FaultKind</c> only compared does.
+    /// </summary>
+    [Fact]
+    public Task An_enum_created_with_new_reports_as_its_target_typed_form_does() =>
+        ShouldFlag(
+            """
+            using System;
+            using CodoMetis.TypeKit;
+            using CodoMetis.TypeKit.ClosedSets;
+
+            public static class Kinds
+            {
+                private static readonly FaultKind Field = {|#0:new FaultKind()|};
+                public static FaultKind TargetTyped() => {|#1:new()|};
+                public static FaultKind Written() => {|#2:new FaultKind()|};
+                public static void Take(FaultKind kind, ConstructorAccessibility accessibility) { }
+                public static void Give() => Take({|#3:new FaultKind()|}, new ConstructorAccessibility());
+                public static bool Guard(FaultKind kind) => kind == new FaultKind();
+            }
+
+            [RequireParameterlessConstructor(new ConstructorAccessibility())]
+            public interface IEndpoint { }
+            """,
+            Cmtk0014(0, "new FaultKind()", "FaultKind", FaultKindConsequence),
+            Cmtk0014(1, "new()", "FaultKind", FaultKindConsequence),
+            Cmtk0014(2, "new FaultKind()", "FaultKind", FaultKindConsequence),
+            Cmtk0014(3, "new FaultKind()", "FaultKind", FaultKindConsequence));
 }

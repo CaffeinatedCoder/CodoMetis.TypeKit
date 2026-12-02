@@ -300,6 +300,96 @@ public sealed class RequiredParameterlessConstructorAnalyzerTests
             }
             .RunAsync(TestContext.Current.CancellationToken);
 
+    /// <summary>
+    /// <c>new Plugin()</c> means the constructor whose parameters are all optional, until a parameterless
+    /// one is declared, and the added one from then on: the fix chains to the other with its defaults
+    /// written out by name, so every <c>new Plugin()</c> builds what it did (#350). An empty constructor
+    /// here left <c>Retries</c> at 0 without a word.
+    /// </summary>
+    [Theory]
+    [InlineData("int retries = 3", "retries: 3")]
+    [InlineData("int retries = 3, string? name = null", "retries: 3, name: null")]
+    [InlineData("System.TimeSpan wait = default, int @class = Limit", "wait: default, @class: Limit")]
+    [InlineData("int retries = /* three */ 1 + 2", "retries: 1 + 2")]
+    public Task The_fix_chains_to_a_constructor_whose_parameters_are_all_optional(string parameters, string arguments) =>
+        new CodeFixTest<RequiredParameterlessConstructorAnalyzer, RequiredParameterlessConstructorCodeFixProvider>(
+            Subjects + $$"""
+            public sealed class {|#0:Plugin|} : Subjects.IEndpoint
+            {
+                private const int Limit = 5;
+
+                public Plugin({{parameters}}) { }
+
+                public Plugin(string name, int port) { }
+            }
+            """,
+            Subjects + $$"""
+            public sealed class Plugin : Subjects.IEndpoint
+            {
+                public Plugin() : this({{arguments}})
+                {
+                }
+
+                private const int Limit = 5;
+
+                public Plugin({{parameters}}) { }
+
+                public Plugin(string name, int port) { }
+            }
+            """)
+            {
+                ExpectedDiagnostics = { Cmtk0011("Plugin", "declares no parameterless constructor", "IEndpoint", "public") },
+            }
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>The same on a body of one line, where the added constructor is written on that line.</summary>
+    [Fact]
+    public Task The_fix_chains_on_one_line_as_it_adds_on_one_line() =>
+        new CodeFixTest<RequiredParameterlessConstructorAnalyzer, RequiredParameterlessConstructorCodeFixProvider>(
+            Subjects + "public sealed class {|#0:Plugin|} : Subjects.Module { public Plugin(int retries = 3) { } }",
+            Subjects + "public sealed class Plugin : Subjects.Module { internal Plugin() : this(retries: 3) { } public Plugin(int retries = 3) { } }")
+            {
+                ExpectedDiagnostics = { Cmtk0011("Plugin", "declares no parameterless constructor", "Module", "internal") },
+            }
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
+    /// Where the added constructor cannot hand on what <c>new Plugin()</c> was given, there is no fix: a
+    /// <c>params</c> array, alone or after optional parameters, for which <c>this()</c> would be the added
+    /// constructor calling itself; and two constructors <c>new Plugin()</c> could not choose between.
+    /// </summary>
+    [Theory]
+    [InlineData("public Plugin(params int[] ports) { }")]
+    [InlineData("public Plugin(int retries = 3, params int[] ports) { }")]
+    [InlineData("public Plugin(int retries = 3) { } public Plugin(string name = \"\") { }")]
+    public Task A_type_whose_new_would_change_its_meaning_gets_no_fix(string constructors)
+    {
+        var source = Subjects + $$"""
+            public sealed class {|#0:Plugin|} : Subjects.IEndpoint
+            {
+                {{constructors}}
+            }
+            """;
+
+        return new CodeFixTest<RequiredParameterlessConstructorAnalyzer, RequiredParameterlessConstructorCodeFixProvider>(source, source)
+        {
+            ExpectedDiagnostics = { Cmtk0011("Plugin", "declares no parameterless constructor", "IEndpoint", "public") },
+            FixedState          = { ExpectedDiagnostics = { Cmtk0011("Plugin", "declares no parameterless constructor", "IEndpoint", "public") } },
+        }
+        .RunAsync(TestContext.Current.CancellationToken);
+    }
+
+    /// <summary>An optional parameter after a required one is no constructor <c>new Plugin()</c> reaches, and the fix is the plain one.</summary>
+    [Fact]
+    public Task The_fix_adds_a_plain_constructor_beside_an_optional_parameter_after_a_required_one() =>
+        new CodeFixTest<RequiredParameterlessConstructorAnalyzer, RequiredParameterlessConstructorCodeFixProvider>(
+            Subjects + "public sealed class {|#0:Plugin|} : Subjects.IEndpoint { public Plugin(string name, int retries = 3) { } }",
+            Subjects + "public sealed class Plugin : Subjects.IEndpoint { public Plugin() { } public Plugin(string name, int retries = 3) { } }")
+            {
+                ExpectedDiagnostics = { Cmtk0011("Plugin", "declares no parameterless constructor", "IEndpoint", "public") },
+            }
+            .RunAsync(TestContext.Current.CancellationToken);
+
     [Fact]
     public Task The_fix_changes_a_wrong_accessibility_in_place() =>
         new CodeFixTest<RequiredParameterlessConstructorAnalyzer, RequiredParameterlessConstructorCodeFixProvider>(
