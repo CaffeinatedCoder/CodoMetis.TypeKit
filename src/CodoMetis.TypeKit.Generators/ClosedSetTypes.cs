@@ -28,13 +28,36 @@ internal static class ClosedSetTypes
 
     /// <summary>The expression that makes <c>All</c>: the members in declaration order, wrapped read-only.</summary>
     /// <remarks>
-    /// Each member is written as <c>@Name</c>: a symbol's name has no <c>@</c>, so a member declared
-    /// <c>@default</c> was written <c>KeywordMode.default</c>, which does not parse, and the template failed
-    /// with LAMA0041 naming none of the user's code (#361). C# reads <c>@</c> before any identifier as that
-    /// identifier, keyword or not, so no list of keywords is kept here to fall behind the language's.
+    /// A symbol's name has no <c>@</c>, so a member declared <c>@default</c> was written
+    /// <c>KeywordMode.default</c>, which does not parse, and the template failed with LAMA0041 naming none of
+    /// the user's code (#361). <see cref="Identifier"/> writes it back.
     /// </remarks>
     public static string AllExpression(INamedType set, IReadOnlyList<IField> members) =>
-        $"global::System.Array.AsReadOnly(new {ValueObjectTypes.SourceName(set)}[] {{ {string.Join(", ", members.Select(member => $"{ValueObjectTypes.SourceName(set)}.@{member.Name}"))} }})";
+        $"global::System.Array.AsReadOnly(new {ValueObjectTypes.SourceName(set)}[] {{ {string.Join(", ", members.Select(member => $"{ValueObjectTypes.SourceName(set)}.{Identifier(member.Name)}"))} }})";
+
+    /// <summary>
+    /// <paramref name="name"/> as C# writes it as an identifier: with <c>@</c> where it is a reserved
+    /// keyword, and as it is anywhere else, so the code the README shows for a set stays the code a person
+    /// would write. A contextual keyword (<c>record</c>, <c>var</c>, <c>async</c>) is an identifier after a
+    /// dot and needs none.
+    /// </summary>
+    /// <remarks>
+    /// The reserved keywords of C#. Every keyword the language added after 1.0 is contextual, so that
+    /// existing identifiers keep compiling, and this list has not grown. A pattern, not a set held in a
+    /// static field, which compile-time code may not keep (CompileTimeStaticStateTests).
+    /// </remarks>
+    public static string Identifier(string name) =>
+        name is "abstract" or "as" or "base" or "bool" or "break" or "byte" or "case" or "catch" or "char" or "checked"
+             or "class" or "const" or "continue" or "decimal" or "default" or "delegate" or "do" or "double" or "else"
+             or "enum" or "event" or "explicit" or "extern" or "false" or "finally" or "fixed" or "float" or "for"
+             or "foreach" or "goto" or "if" or "implicit" or "in" or "int" or "interface" or "internal" or "is" or "lock"
+             or "long" or "namespace" or "new" or "null" or "object" or "operator" or "out" or "override" or "params"
+             or "private" or "protected" or "public" or "readonly" or "ref" or "return" or "sbyte" or "sealed" or "short"
+             or "sizeof" or "stackalloc" or "static" or "string" or "struct" or "switch" or "this" or "throw" or "true"
+             or "try" or "typeof" or "uint" or "ulong" or "unchecked" or "unsafe" or "ushort" or "using" or "virtual"
+             or "void" or "volatile" or "while"
+            ? "@" + name
+            : name;
 
     /// <summary>
     /// The names of what the generators introduce into the set itself, read from what they introduce
