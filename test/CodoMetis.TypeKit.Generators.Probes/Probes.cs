@@ -462,3 +462,75 @@ public readonly partial record struct ProbeMoney : IValue<decimal>,
     System.Numerics.IModulusOperators<ProbeMoney, decimal, ProbeMoney>,
     System.Numerics.IUnaryNegationOperators<ProbeMoney, ProbeMoney>,
     System.Numerics.IUnaryPlusOperators<ProbeMoney, ProbeMoney>;
+
+/// <summary>
+/// A value object nested at each accessibility C# has (#360). The extension class sits at namespace
+/// level: it reaches a public, an internal and a protected internal one, and no other.
+/// </summary>
+public partial class ProbeNesting
+{
+    public readonly partial record struct PublicId : IValue<int>;
+
+    internal readonly partial record struct InternalId : IValue<int>;
+
+    protected internal readonly partial record struct ProtectedInternalId : IValue<int>;
+
+    protected readonly partial record struct ProtectedId : IValue<int>;
+
+    private protected readonly partial record struct PrivateProtectedId : IValue<int>;
+
+    private readonly partial record struct PrivateId : IValue<int>;
+
+    /// <summary>Protected internal inside protected internal: still reached from the assembly.</summary>
+    protected internal partial class Inner
+    {
+        protected internal readonly partial record struct DeepId : IValue<int>;
+    }
+}
+
+/// <summary>
+/// A closed set whose members are declared with escaped keywords (#361): the names are
+/// <c>default</c>, <c>class</c> and <c>new</c>, and the code that lists them has to write the <c>@</c> back.
+/// </summary>
+public sealed partial class ProbeEscaped : IClosedSet<ProbeEscaped>
+{
+    public static readonly ProbeEscaped @default = new();
+    public static readonly ProbeEscaped @class = new();
+    public static readonly ProbeEscaped @new = new();
+    public static readonly ProbeEscaped Plain = new();
+}
+
+/// <summary>
+/// A closed set whose members are created with one <c>new</c> each, given a literal of every kind C# has
+/// with a closing bracket inside it (#362): none of them ends the argument list.
+/// </summary>
+public sealed partial class ProbeLiteral : IClosedSet<ProbeLiteral>
+{
+    private const string Part = "x";
+
+    public static readonly ProbeLiteral Ordinary = new("a \") b");
+    public static readonly ProbeLiteral Raw = new("""name")suffix""");
+    public static readonly ProbeLiteral RawOfFourQuotes = new(""""a """) b"""");
+    public static readonly ProbeLiteral RawOfLines = new("""
+        a ) b
+        """);
+    public static readonly ProbeLiteral RawInterpolated = new($"""{Part})""");
+    public static readonly ProbeLiteral RawOfTwoDollars = new($$"""{)}{{Part + ")"}})""");
+    public static readonly ProbeLiteral Verbatim = new(@"a "")"" b");
+    public static readonly ProbeLiteral VerbatimInterpolated = new($@"{Part} "")""");
+    public static readonly ProbeLiteral Interpolated = new($"{Part + ")"}{{)");
+    public static readonly ProbeLiteral Utf8 = new(")"u8);
+    public static readonly ProbeLiteral RawUtf8 = new("""a")"""u8);
+    public static readonly ProbeLiteral Character = new(')') { Note = """}")""" };
+    public static readonly ProbeLiteral Empty = new("") { Note = ")" };
+
+    private ProbeLiteral(string label) => Label = label;
+
+    private ProbeLiteral(ReadOnlySpan<byte> label) => Label = System.Text.Encoding.UTF8.GetString(label);
+
+    private ProbeLiteral(char label) => Label = label.ToString();
+
+    public string Label { get; }
+
+    public string? Note { get; private init; }
+}

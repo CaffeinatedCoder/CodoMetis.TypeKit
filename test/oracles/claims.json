@@ -946,8 +946,8 @@
   {
     "id": "C17-default-and-zero",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0014",
-    "quote": "`default(FaultKind)`, a zero",
-    "claim": "`default(FaultKind)`, a zero",
+    "quote": "`default(FaultKind)`, `new FaultKind()`, a zero",
+    "claim": "`default(FaultKind)`, `new FaultKind()`, a zero",
     "oracle": "exception",
     "surfaces": [
       "FaultKind.*",
@@ -3475,6 +3475,59 @@
     ]
   },
   {
+    "id": "G02-a-member-declared-with-a-keyword",
+    "source": "docs/closed-sets.md#handle-every-member",
+    "quote": "A member you declare with an escaped keyword, `@default`, works too: its name is `default`, and you write `@default:` at a `Match` call.",
+    "claim": "A closed set whose members are declared @default, @class and @new is generated: All lists them, Name, ToString, Parse, TryParse and JSON use the name without the @, and Match's parameters carry those names.",
+    "oracle": "claim",
+    "surfaces": [
+      "IClosedSet.*"
+    ],
+    "heldBy": [
+      "ClosedSetTests"
+    ]
+  },
+  {
+    "id": "G02-an-overload-of-create-it-cannot-mean",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#write-your-own-members",
+    "quote": "An overload the generated call can't mean, such as `Create(int)` on a value object over a `string`, is yours to add.",
+    "claim": "Beside a Create inherited from a base record of another project, a Create overload that Create(value) of the wrapped type cannot bind to (another parameter type, two required parameters, none, a generic one it cannot infer) builds.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.Create"
+    ],
+    "heldBy": [
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G02-an-overload-of-create-it-would-mean",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#write-your-own-members",
+    "quote": "One it would mean instead of the base's fails the build the same way: `Create(object)`, a generic `Create<T>(T)`, or a `Create(string, int count = 0)`.",
+    "claim": "Beside a Create inherited from a base record of another project, a Create overload the generated call would bind to before the base's (a parameter the wrapped type converts to, an inferred type parameter, optional or params further parameters) is refused with CMTK1011.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.Create"
+    ],
+    "heldBy": [
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G02-the-extension-class-where-it-can-reach",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#what-is-generated",
+    "quote": "every value object an extension class can reach: `internal` for an internal or `protected internal` one, and none for a `private`, `protected` or `private protected` nested one",
+    "claim": "A nested value object gets its {TSelf}Extensions class where a namespace-level class can reach it: public for a public one, internal for an internal or protected internal one, at any depth, and none for a private, protected or private protected one.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "FabricTests"
+    ]
+  },
+  {
     "id": "H01-any-closed-set",
     "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-closed-set-as-the-fault-type",
     "quote": "**Any closed set can be an error type**, with a mapping of its own: `AddFaultResponses<TSet>(fault => ...)`. `ToHttpResult()` takes a result over either.",
@@ -3604,6 +3657,20 @@
     ]
   },
   {
+    "id": "K06-a-constructor-assigns-what-it-runs",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
+    "quote": "A constructor assigns what it runs itself: an assignment inside a lambda or a local function counts only for a local function the constructor calls by name.",
+    "claim": "CMTK0006 does not count an assignment inside a lambda, an anonymous method or a local function as the constructor's, except in a local function the constructor calls by name, directly or through another.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnassignedNoDefaultMemberAnalyzerTests"
+    ]
+  },
+  {
     "id": "K06-an-explicit-implementation-through-a-cast",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
     "quote": "An explicit interface implementation is assigned the only way a class can reach it, through a cast: `((IHasId)this).Id = id` in every constructor keeps it quiet.",
@@ -3644,6 +3711,19 @@
     ],
     "heldBy": [
       "OuterJoinDefaultTests"
+    ]
+  },
+  {
+    "id": "K11-the-fix-chains-to-an-all-optional-constructor",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0011",
+    "quote": "**A constructor whose parameters are all optional** is what `new Plugin()` calls until the class has a parameterless one.",
+    "claim": "CMTK0011's fix adds a constructor that chains to the type's one constructor whose parameters are all optional, with each default written out by name, so new T() builds what it did; with a params array or two such constructors it offers no fix.",
+    "oracle": "claim",
+    "surfaces": [
+      "RequireParameterlessConstructorAttribute.*"
+    ],
+    "heldBy": [
+      "RequiredParameterlessConstructorAnalyzerTests"
     ]
   },
   {
@@ -6177,6 +6257,19 @@
     "heldBy": [
       "DroppedTaskVariantTests",
       "IgnoredOutcomeAnalyzerTests"
+    ]
+  },
+  {
+    "id": "T02-a-generic-materialize-is-reported",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#configuration",
+    "quote": "2.4.0 closes one more gap of that kind: CMTK0004 now also reports `Materialize` called on a generic value object you wrote by hand, such as `Code<int>.Materialize(text)`.",
+    "claim": "CMTK0004 reports a hand-written generic value object's own Materialize called closed, with the caller's type argument, nested in a generic type and as a method group, as it reports a non-generic one's.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObjectMaterializer.*"
+    ],
+    "heldBy": [
+      "MaterializeOutsidePersistenceAnalyzerTests"
     ]
   },
   {

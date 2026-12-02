@@ -50,7 +50,7 @@ public sealed class UndefinedEnumValueAnalyzer : DiagnosticAnalyzer
 
     /// <summary>The operations that can be a constant of an enum, folded or not; each is judged only where no other contains it.</summary>
     private static readonly ImmutableArray<OperationKind> Kinds =
-        [OperationKind.Conversion, OperationKind.DefaultValue, OperationKind.Binary, OperationKind.Unary, OperationKind.Conditional];
+        [OperationKind.Conversion, OperationKind.DefaultValue, OperationKind.Binary, OperationKind.Unary, OperationKind.Conditional, OperationKind.ObjectCreation];
 
     /// <inheritdoc/>
     public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
