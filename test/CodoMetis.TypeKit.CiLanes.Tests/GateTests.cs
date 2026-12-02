@@ -13,6 +13,13 @@ public sealed class GateTests : IDisposable
     private const string LinuxAndWindows = """["ubuntu-latest","windows-latest"]""";
     private const string EveryLeg = """["ubuntu-latest","windows-latest","macos-latest"]""";
 
+    /// <summary>The matrix the sandbox's checkout gives these answers: it has no shard, so each leg is one job.</summary>
+    private const string Unsharded = "the matrix of a checkout without shards";
+
+    private const string Analyzers = "test/CodoMetis.TypeKit.Analyzers.Tests/CodoMetis.TypeKit.Analyzers.Tests.csproj";
+    private const string Conventions = "test/CodoMetis.TypeKit.Conventions.Tests/CodoMetis.TypeKit.Conventions.Tests.csproj";
+    private const string Hygiene = "tools/PrHygiene/PrHygiene.csproj";
+
     private readonly ToolSandbox _tool = new("CiLanes", "ci-lanes");
 
     public void Dispose() => _tool.Dispose();
@@ -23,6 +30,7 @@ public sealed class GateTests : IDisposable
         string? Pack = "false",
         string? Suite = "prose",
         string? Projects = "[]",
+        string? Matrix = Unsharded,
         string Test = "success",
         string PackJob = "skipped",
         string Consumer = "skipped",
@@ -45,6 +53,17 @@ public sealed class GateTests : IDisposable
         if (run.Pack is not null) outputs["pack"] = run.Pack;
         if (run.Suite is not null) outputs["suite"] = run.Suite;
         if (run.Projects is not null) outputs["projects"] = run.Projects;
+        if (run.Matrix == Unsharded && run.Legs is not null && TryRunners(run.Legs) is { } runners)
+        {
+            var (shard, solution, projects) = run.Suite switch
+            {
+                "prose" => ("prose", "test/Prose.slnf", "[]"),
+                "reach" => ("reach", "test/Reach.slnf", run.Projects ?? "[]"),
+                _ => ("all", "CodoMetis.TypeKit.slnx", "[]"),
+            };
+            outputs["matrix"] = $"[{string.Join(',', runners.Select(os => Row(os, shard, solution, projects)))}]";
+        }
+        else if (run.Matrix is not null && run.Matrix != Unsharded) outputs["matrix"] = run.Matrix;
 
         var needs = new Dictionary<string, object>
         {
@@ -61,6 +80,30 @@ public sealed class GateTests : IDisposable
         var (code, output, _) = _tool.Run(arguments: ["gate", file]);
         return (code, output);
     }
+
+    private static string Row(string os, string shard, string solution, string projects = "[]") =>
+        $$"""{"os":"{{os}}","shard":"{{shard}}","solution":"{{solution}}","projects":{{projects}}}""";
+
+    private static string List(params string[] projects) => JsonSerializer.Serialize(projects);
+
+    private static string[]? TryRunners(string legs)
+    {
+        try { return JsonSerializer.Deserialize<string[]>(legs); }
+        catch (JsonException) { return null; }
+    }
+
+    /// <summary>The sandbox's checkout as one with two shards: the analyzer tests alone, and the conventions with a tool.</summary>
+    private void Shards()
+    {
+        File.WriteAllText(Path.Combine(_tool.Repo, "CodoMetis.TypeKit.slnx"),
+            $"""<Solution><Project Path="src/CodoMetis.TypeKit/CodoMetis.TypeKit.csproj" /><Project Path="{Analyzers}" /><Project Path="{Conventions}" /><Project Path="{Hygiene}" /></Solution>""");
+        Directory.CreateDirectory(Path.Combine(_tool.Repo, "test", "shards"));
+        foreach (var (name, projects) in new (string, string[])[] { ("analyzers", [Analyzers]), ("rest", [Conventions, Hygiene]) })
+            File.WriteAllText(Path.Combine(_tool.Repo, "test", "shards", $"{name}.slnf"), JsonSerializer.Serialize(new { solution = new { path = "../../CodoMetis.TypeKit.slnx", projects } }));
+    }
+
+    private static string Sharded(params string[] runners) =>
+        $"[{string.Join(',', runners.SelectMany(os => new[] { Row(os, "analyzers", "test/shards/analyzers.slnf"), Row(os, "rest", "test/shards/rest.slnf") }))}]";
 
     private void Passes(Run run)
     {
@@ -211,6 +254,106 @@ public sealed class GateTests : IDisposable
     public void A_matrix_the_selection_does_not_write_fails(string legs) =>
         Fails(Prose with { Legs = legs }, "The changes job's legs output is");
 
+    /// <summary>
+    /// The test jobs are the matrix (design/adr/0150), and a matrix job reports one result for all its rows: a shard
+    /// the matrix leaves out is a job that never ran, beside jobs that all passed. So the matrix is held to the one
+    /// the tool writes from the checkout for the same answers.
+    /// </summary>
+    [Fact]
+    public void A_run_with_every_shard_on_every_leg_passes()
+    {
+        Shards();
+
+        Passes(Full with { Matrix = Sharded("ubuntu-latest", "windows-latest", "macos-latest") });
+        Passes(Package with { Matrix = Sharded("ubuntu-latest") });
+    }
+
+    [Fact]
+    public void A_matrix_without_one_of_its_shards_fails()
+    {
+        Shards();
+
+        Fails(Package with { Matrix = $"[{Row("ubuntu-latest", "analyzers", "test/shards/analyzers.slnf")}]" }, "The changes job's matrix output is");
+    }
+
+    [Fact]
+    public void A_matrix_without_a_shard_on_one_leg_fails()
+    {
+        Shards();
+
+        Fails(Package with { Legs = LinuxAndWindows, Matrix = $"[{Row("ubuntu-latest", "analyzers", "test/shards/analyzers.slnf")},{Row("ubuntu-latest", "rest", "test/shards/rest.slnf")},{Row("windows-latest", "rest", "test/shards/rest.slnf")}]" },
+            "The changes job's matrix output is");
+    }
+
+    /// <summary>One job a leg is what a checkout without usable shards gets, and no other.</summary>
+    [Fact]
+    public void A_matrix_that_ignores_the_shards_fails()
+    {
+        Shards();
+
+        Fails(Package, "The changes job's matrix output is");
+    }
+
+    [Fact]
+    public void A_matrix_whose_shard_tests_another_solution_fails()
+    {
+        Shards();
+
+        Fails(Package with { Matrix = Sharded("ubuntu-latest").Replace("test/shards/analyzers.slnf", "test/shards/rest.slnf") }, "The changes job's matrix output is");
+    }
+
+    [Theory]
+    [InlineData("[]")]
+    [InlineData("""{"include":[]}""")]
+    [InlineData("ubuntu-latest")]
+    [InlineData("")]
+    public void A_matrix_answer_the_selection_does_not_write_fails(string matrix) =>
+        Fails(Prose with { Matrix = matrix }, $"The changes job's matrix output is '{matrix}'");
+
+    [Fact]
+    public void A_missing_matrix_fails() => Fails(Prose with { Matrix = null }, "The changes job's matrix output is missing");
+
+    [Fact]
+    public void A_prose_run_whose_job_tests_the_whole_solution_fails() =>
+        Fails(Prose with { Matrix = $"[{Row("ubuntu-latest", "all", "CodoMetis.TypeKit.slnx")}]" }, "The changes job's matrix output is");
+
+    /// <summary>A reached suite's rows hold its projects between them, each in its shard's job.</summary>
+    [Fact]
+    public void A_reached_suite_passes_with_each_project_in_its_shards_job()
+    {
+        Shards();
+
+        Passes(Reach with
+        {
+            Legs = LinuxOnly, Projects = List(Analyzers, Conventions, Hygiene),
+            Matrix = $"[{Row("ubuntu-latest", "analyzers", "test/Reach.slnf", List(Analyzers))},{Row("ubuntu-latest", "rest", "test/Reach.slnf", List(Conventions, Hygiene))}]",
+        });
+    }
+
+    [Fact]
+    public void A_reached_suite_whose_jobs_leave_a_project_out_fails()
+    {
+        Shards();
+
+        Fails(Reach with
+        {
+            Legs = LinuxOnly, Projects = List(Analyzers, Conventions, Hygiene),
+            Matrix = $"[{Row("ubuntu-latest", "analyzers", "test/Reach.slnf", List(Analyzers))},{Row("ubuntu-latest", "rest", "test/Reach.slnf", List(Conventions))}]",
+        }, "The changes job's matrix output is");
+    }
+
+    /// <summary>A shard that was cancelled, skipped or failed ends the matrix job that way, whatever its other shards did.</summary>
+    [Theory]
+    [InlineData("cancelled")]
+    [InlineData("skipped")]
+    [InlineData("failure")]
+    public void A_sharded_run_whose_test_jobs_did_not_all_succeed_fails(string result)
+    {
+        Shards();
+
+        Fails(Package with { Matrix = Sharded("ubuntu-latest"), Test = result }, $"The job 'test' was selected and ended '{result}'.");
+    }
+
     [Fact]
     public void A_job_the_gate_does_not_know_fails() =>
         Fails(Prose, "The gate does not know the job 'docs'", needs => needs["docs"] = new { result = "success", outputs = new { } });
@@ -225,7 +368,7 @@ public sealed class GateTests : IDisposable
         var file = Path.Combine(_tool.Work, "needs.json");
         File.WriteAllText(file, JsonSerializer.Serialize(new Dictionary<string, object>
         {
-            ["changes"] = new { result = "success", outputs = new { legs = LinuxOnly, pack = "false", suite = "prose", projects = "[]" } },
+            ["changes"] = new { result = "success", outputs = new { legs = LinuxOnly, pack = "false", suite = "prose", projects = "[]", matrix = $"[{Row("ubuntu-latest", "prose", "test/Prose.slnf")}]" } },
             ["test"] = new { result = "success" },
             ["pack"] = new { result = "skipped" },
             ["consumer"] = new { result = "skipped" },

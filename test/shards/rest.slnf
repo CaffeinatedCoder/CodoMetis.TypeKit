@@ -1,0 +1,32 @@
+{
+  "solution": {
+    "path": "../../CodoMetis.TypeKit.slnx",
+    "projects": [
+      "benchmarks/CodoMetis.TypeKit.Benchmarks/CodoMetis.TypeKit.Benchmarks.csproj",
+      "test/CodoMetis.TypeKit.BashGuard.Tests/CodoMetis.TypeKit.BashGuard.Tests.csproj",
+      "test/CodoMetis.TypeKit.BuildVerdict.Tests/CodoMetis.TypeKit.BuildVerdict.Tests.csproj",
+      "test/CodoMetis.TypeKit.CiLanes.Tests/CodoMetis.TypeKit.CiLanes.Tests.csproj",
+      "test/CodoMetis.TypeKit.Conventions.Tests/CodoMetis.TypeKit.Conventions.Tests.csproj",
+      "test/CodoMetis.TypeKit.DocsQuery.Tests/CodoMetis.TypeKit.DocsQuery.Tests.csproj",
+      "test/CodoMetis.TypeKit.Facts/CodoMetis.TypeKit.Facts.csproj",
+      "test/CodoMetis.TypeKit.Generators.Probes/CodoMetis.TypeKit.Generators.Probes.csproj",
+      "test/CodoMetis.TypeKit.Generators.Tests/CodoMetis.TypeKit.Generators.Tests.csproj",
+      "test/CodoMetis.TypeKit.Oracles.Tests/CodoMetis.TypeKit.Oracles.Tests.csproj",
+      "test/CodoMetis.TypeKit.PrHygiene.Tests/CodoMetis.TypeKit.PrHygiene.Tests.csproj",
+      "test/CodoMetis.TypeKit.ReleaseCheck.Tests/CodoMetis.TypeKit.ReleaseCheck.Tests.csproj",
+      "test/CodoMetis.TypeKit.Samples/CodoMetis.TypeKit.Samples.csproj",
+      "test/CodoMetis.TypeKit.Serilog.Tests/CodoMetis.TypeKit.Serilog.Tests.csproj",
+      "test/CodoMetis.TypeKit.Testing.Tests/CodoMetis.TypeKit.Testing.Tests.csproj",
+      "test/CodoMetis.TypeKit.Tests/CodoMetis.TypeKit.Tests.csproj",
+      "test/CodoMetis.TypeKit.Unions.Tests/CodoMetis.TypeKit.Unions.Tests.csproj",
+      "tools/BashGuard/BashGuard.csproj",
+      "tools/BuildVerdict/BuildVerdict.csproj",
+      "tools/CiLanes/CiLanes.csproj",
+      "tools/ConsumerSmokeTest/ConsumerSmokeTest.csproj",
+      "tools/DocsQuery/DocsQuery.csproj",
+      "tools/Oracles/Oracles.csproj",
+      "tools/PrHygiene/PrHygiene.csproj",
+      "tools/ReleaseCheck/ReleaseCheck.csproj"
+    ]
+  }
+}

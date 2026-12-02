@@ -1,5 +1,7 @@
-// Which lanes of .github/workflows/dotnet.yml a run needs, which tests its legs run, and whether the run did what was
-// selected (design/adr/0113-ci-runs-the-lanes-a-change-can-affect.md, design/adr/0127-a-change-to-tools-or-tests-runs-the-test-projects-it-reaches.md).
+// Which lanes of .github/workflows/dotnet.yml a run needs, which tests its legs run, in which jobs, and whether the run
+// did what was selected (design/adr/0113-ci-runs-the-lanes-a-change-can-affect.md,
+// design/adr/0127-a-change-to-tools-or-tests-runs-the-test-projects-it-reaches.md,
+// design/adr/0150-a-test-leg-runs-as-one-job-per-shard.md).
 // Four lanes: the Linux test leg, in every run;
 // `windows` and `macos`, those test legs; `pack`, the Pack and Consumer jobs and the smoke test where the SDK is
 // alone in its installation (design/adr/0135-a-lane-whose-net-installation-holds-one-sdk.md). Each changed path selects lanes by
@@ -10,18 +12,21 @@
 //   ci-lanes select --event <name> --ref <ref> [--base <branch>] [--before <sha>] [--output <file>] [--summary <file>]
 //       A pull request into release/** is selected by `git diff origin/<base>...HEAD`, a push to release/** by
 //       `git diff <before> HEAD`; every other run gets every lane, macOS included. Appends `legs=<json array>`,
-//       `pack=true|false`, `suite=prose|reach|full` and `projects=<json array>` to --output (the step's GITHUB_OUTPUT),
-//       or prints them, and each path's class to --summary. The suite is prose when every changed path is: the Linux
-//       leg then builds and runs only the test projects of test/Prose.slnf, the ones that read prose. It is reach when
-//       every other path is in a solution project under tools/ or test/, or is the ignore list: the legs then build
-//       and run the projects those paths reach (Reach below), which `projects` names, and the whole solution otherwise.
+//       `pack=true|false`, `suite=prose|reach|full`, `projects=<json array>` and `matrix=<json array>` to --output (the
+//       step's GITHUB_OUTPUT), or prints them, and each path's class to --summary. The suite is prose when every changed
+//       path is: the Linux leg then builds and runs only the test projects of test/Prose.slnf, the ones that read prose.
+//       It is reach when every other path is in a solution project under tools/ or test/, or is the ignore list: the
+//       legs then build and run the projects those paths reach (Reach below), which `projects` names, and the whole
+//       solution otherwise. The matrix is the test jobs, one per leg and shard (Shards below): each row names its
+//       runner, its shard, the solution or filter it builds and tests, and the projects a reached suite gives it.
 //   ci-lanes classify <path>...
 //       One line per path: the path, its class and its lanes, tab-separated.
 //   ci-lanes suite <path>...
 //       One line per path: the path, the suite a change to it alone runs, and that suite's projects, tab-separated.
 //   ci-lanes gate <needs.json> [--summary <file>]
 //       Reads the workflow's toJSON(needs) and passes only when the changes job succeeded with answers this tool
-//       writes, every job it selected succeeded and every other was skipped.
+//       writes, its matrix the one this tool writes from the checkout for those answers, every job it selected
+//       succeeded and every other was skipped.
 //
 // Exit 0 is a pass, 1 a failed gate or a git command that failed, 2 a usage error, 3 a tool built from other
 // sources than the checkout holds, which names the command that rebuilds it.
@@ -50,7 +55,7 @@ return args switch
                                  && options.ContainsKey("event") && options.ContainsKey("ref") => Selection.Run(root!, options),
     ["classify", _, ..] => Classify(args[1..]),
     ["suite", _, ..] => Suite(root!, args[1..]),
-    ["gate", var needs, .. var rest] when Options.Parse(rest, ["summary"]) is { } options => Gate.Run(needs, options),
+    ["gate", var needs, .. var rest] when Options.Parse(rest, ["summary"]) is { } options => Gate.Run(root!, needs, options),
     _ => Usage(),
 };
 
@@ -240,13 +245,16 @@ static class Selection
         var pack = lanes.HasFlag(Lane.Pack) ? "true" : "false";
         var suite = Reach.Suite(root, classified);
         var projects = JsonSerializer.Serialize(suite.Projects);
+        var (rows, unsharded) = Shards.Matrix(root, lanes, suite.Kind, suite.Projects);
+        var matrix = Shards.Write(rows);
 
         Console.WriteLine($"{char.ToUpperInvariant(why[0])}{why[1..]}.");
         foreach (var (path, @class) in classified) Console.WriteLine($"  {path}: {@class.Name} ({Table.Describe(@class.Lanes)})");
         Console.WriteLine($"Lanes: {Table.Describe(lanes)}. Test legs: {string.Join(", ", Table.Legs(lanes))}. Pack, Consumer and SDK alone: {(pack == "true" ? "run" : "skipped")}. Suite: {suite.Kind}{(suite.Why is null ? "" : $" ({suite.Why})")}.");
         foreach (var project in suite.Projects) Console.WriteLine($"  {project}");
+        Console.WriteLine($"Test jobs: {string.Join(", ", rows.Select(row => $"{row.Os} {row.Shard}"))}.{(unsharded is null ? "" : $" Not sharded: {unsharded}.")}");
 
-        var answers = $"legs={legs}\npack={pack}\nsuite={suite.Kind}\nprojects={projects}\n";
+        var answers = $"legs={legs}\npack={pack}\nsuite={suite.Kind}\nprojects={projects}\nmatrix={matrix}\n";
         if (options.TryGetValue("output", out var file)) File.AppendAllText(file, answers);
         else Console.Write(answers);
 
@@ -256,6 +264,8 @@ static class Selection
             if (suite.Why is not null) text.Append($"The suite is the whole solution: {suite.Why}.\n\n");
             if (suite.Projects.Length > 0)
                 text.Append("The legs build and test the projects the change reaches:\n\n").AppendJoin("", suite.Projects.Select(p => $"- `{p}`\n")).Append('\n');
+            text.Append($"Test jobs: {string.Join(", ", rows.Select(row => $"{row.Os} `{row.Shard}`"))}.\n\n");
+            if (unsharded is not null) text.Append($"Each leg is one job, not one per shard: {unsharded}.\n\n");
             if (classified.Count > 0)
             {
                 text.Append("| Path | Class | Lanes |\n|---|---|---|\n");
@@ -291,7 +301,10 @@ static class Reach
 {
     public sealed record Answer(string Kind, string[] Projects, string? Why = null);
 
-    const string ProseFilter = "test/Prose.slnf";
+    public const string ProseFilter = "test/Prose.slnf";
+
+    // Written by the test job from its row's projects, beside the prose filter; ignored by git.
+    public const string ReachFilter = "test/Reach.slnf";
 
     public static Answer Suite(string root, IReadOnlyList<(string Path, Table.Class Class)> classified)
     {
@@ -411,12 +424,102 @@ static class Reach
         return string.Join('/', parts);
     }
 
-    static string Normalize(string path) => path.Replace('\\', '/');
+    public static string Normalize(string path) => path.Replace('\\', '/');
 
     static string DirectoryOf(string project) => project.LastIndexOf('/') is var slash and >= 0 ? project[..slash] : "";
 
     static bool Under(string path, string read) =>
         read.Length == 0 || path == read || path.StartsWith(read + "/", StringComparison.Ordinal);
+}
+
+// The test jobs of a run (design/adr/0150). A leg's four cores bind the whole suite, so it runs as one job per shard:
+// a solution filter under test/shards/, named after its file, holding some of the solution's projects. The filters
+// together hold every solution project outside src/ exactly once, which TestShardTests (conventions) holds and Read
+// checks again: where they do not, or cannot be read, each leg runs the whole solution as one job, so a project in no
+// shard costs time, never its tests. The prose suite is one job. A reached suite runs each reached project in its
+// shard's job, so one that stays inside a shard stays one job.
+static partial class Shards
+{
+    public const string Folder = "test/shards";
+
+    const string Solution = "CodoMetis.TypeKit.slnx";
+
+    public sealed record Shard(string Name, string Filter, string[] Projects);
+
+    // One test job: its runner, its shard, what it restores, builds and tests, and the projects of test/Reach.slnf when it is that.
+    public sealed record Row(string Os, string Shard, string Solution, string[] Projects);
+
+    static readonly JsonSerializerOptions Json = new() { PropertyNamingPolicy = JsonNamingPolicy.CamelCase };
+
+    public static string Write(Row[] rows) => JsonSerializer.Serialize(rows, Json);
+
+    // The matrix of a selection, and why its legs are not sharded when the shards cannot be used.
+    public static (Row[] Rows, string? Unsharded) Matrix(string root, Lane lanes, string suite, string[] projects)
+    {
+        var legs = Table.Legs(lanes);
+        Row[] Rows(IEnumerable<(string Shard, string Solution, string[] Projects)> jobs) =>
+            [.. legs.SelectMany(leg => jobs.Select(job => new Row(leg, job.Shard, job.Solution, job.Projects)))];
+
+        if (suite == "prose") return (Rows([("prose", Reach.ProseFilter, [])]), null);
+
+        var (shards, why) = Read(root);
+        if (suite == "reach")
+        {
+            if (shards is not null && projects.FirstOrDefault(project => !shards.Any(shard => shard.Projects.Contains(project, StringComparer.Ordinal))) is { } outside)
+                (shards, why) = (null, $"{outside} is in no shard");
+            return shards is null
+                ? (Rows([("reach", Reach.ReachFilter, projects)]), why)
+                : (Rows(shards.Select(shard => (shard.Name, Reach.ReachFilter, (string[])[.. projects.Where(project => shard.Projects.Contains(project, StringComparer.Ordinal))]))
+                              .Where(job => job.Item3.Length > 0)), null);
+        }
+
+        return shards is null
+            ? (Rows([("all", Solution, [])]), why)
+            : (Rows(shards.Select(shard => (shard.Name, shard.Filter, (string[])[]))), null);
+    }
+
+    // The shards, in the ordinal order of their names; null, and why, when a filter cannot be read or the filters do
+    // not hold every solution project outside src/ exactly once.
+    public static (Shard[]?, string?) Read(string root)
+    {
+        var shards = new List<Shard>();
+        string[] solution;
+        try
+        {
+            solution = [.. XDocument.Load(Path.Combine(root, Solution)).Descendants("Project")
+                                    .Select(project => Reach.Normalize((string?)project.Attribute("Path") ?? ""))
+                                    .Where(path => !path.StartsWith("src/", StringComparison.Ordinal))];
+
+            var folder = Path.Combine(root, Folder);
+            if (!Directory.Exists(folder)) return (null, $"{Folder} does not exist");
+            foreach (var file in Directory.GetFiles(folder, "*.slnf").Order(StringComparer.Ordinal))
+            {
+                var name = Path.GetFileNameWithoutExtension(file);
+                if (!Name().IsMatch(name)) return (null, $"{Folder}/{Path.GetFileName(file)} is not named in lower-case letters, digits and hyphens");
+
+                using var filter = JsonDocument.Parse(File.ReadAllText(file));
+                shards.Add(new(name, $"{Folder}/{name}.slnf",
+                    [.. filter.RootElement.GetProperty("solution").GetProperty("projects").EnumerateArray().Select(project => Reach.Normalize(project.GetString()!))]));
+            }
+        }
+        catch (Exception e) when (e is IOException or UnauthorizedAccessException or XmlException or JsonException or KeyNotFoundException or InvalidOperationException)
+        {
+            return (null, $"{Solution} or a filter of {Folder} cannot be read ({e.Message})");
+        }
+
+        if (shards.Count == 0) return (null, $"{Folder} holds no filter");
+        foreach (var shard in shards.Where(shard => shard.Projects.Length == 0)) return (null, $"{shard.Filter} holds no project");
+
+        var held = shards.SelectMany(shard => shard.Projects).ToList();
+        if (solution.FirstOrDefault(project => !held.Contains(project, StringComparer.Ordinal)) is { } missing) return (null, $"{missing} is in no shard");
+        if (held.GroupBy(project => project, StringComparer.Ordinal).FirstOrDefault(group => group.Count() > 1) is { } twice) return (null, $"{twice.Key} is in more than one shard");
+        if (held.FirstOrDefault(project => !solution.Contains(project, StringComparer.Ordinal)) is { } unknown) return (null, $"{unknown}, which a shard names, is no project of the solution outside src/");
+        return ([.. shards], null);
+    }
+
+    // A shard's name is in its job's name and its artifact's: lower-case letters, digits and hyphens.
+    [GeneratedRegex("^[a-z0-9]+(?:-[a-z0-9]+)*$")]
+    private static partial Regex Name();
 }
 
 static partial class Gate
@@ -432,7 +535,7 @@ static partial class Gate
         ["sdk-alone"] = Lane.Pack,
     };
 
-    public static int Run(string file, Dictionary<string, string> options)
+    public static int Run(string root, string file, Dictionary<string, string> options)
     {
         Dictionary<string, (string Result, Dictionary<string, string> Outputs)> needs;
         try
@@ -486,6 +589,11 @@ static partial class Gate
                     problems.Add($"The changes job chose the reached suite with the projects {changes.Outputs["projects"]}, not one or more distinct project files under tools/ or test/: a filter of nothing builds and tests nothing, and passes.");
                 if (projects is { Length: > 0 } && suite is "prose" or "full")
                     problems.Add($"The changes job named projects for the {suite} suite, which tests a filter of its own.");
+                // The test jobs are the matrix, so it is held to the one this tool writes from the checkout for the
+                // same answers: a matrix without one of its shards would run fewer tests, and its jobs would all pass.
+                if (legs is not null && projects is not null && suite is "prose" or "reach" or "full"
+                    && changes.Outputs.GetValueOrDefault("matrix") != Shards.Write(Shards.Matrix(root, legs.Value, suite, projects).Rows))
+                    problems.Add($"The changes job's matrix output is {Quote(changes.Outputs.GetValueOrDefault("matrix"))}, not the test jobs ci-lanes writes for these legs, this suite and the shards of {Shards.Folder}: a shard is missing, added or changed.");
                 if (legs is not null && pack is ("true" or "false"))
                     lanes = legs.Value | (pack == "true" ? Lane.Pack : 0);
             }

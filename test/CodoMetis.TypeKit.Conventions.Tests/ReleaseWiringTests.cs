@@ -217,7 +217,7 @@ public sealed partial class ReleaseWiringTests
     {
         var changes = Job(BuildWorkflow, "changes");
 
-        foreach (var output in new[] { "legs", "pack", "suite", "projects" })
+        foreach (var output in new[] { "legs", "pack", "suite", "projects", "matrix" })
             changes.ShouldMatch($@"(?m)^      {output}:\s*\$\{{\{{ steps\.select\.outputs\.{output} \}}\}}\s*$",
                 $"dotnet.yml:changes has no `{output}` output taken from the select step's, so the jobs it selects have nothing to read.");
 
@@ -233,25 +233,36 @@ public sealed partial class ReleaseWiringTests
         changes.ShouldMatch(@"(?m)^\s+fetch-depth:\s*0\s*$", "dotnet.yml:changes checks out a shallow clone, which has neither the base branch nor the commit a push replaced.");
     }
 
+    /// <summary>
+    /// The test jobs are the matrix the selection writes, one per leg and shard (design/adr/0150), and nothing else
+    /// decides which run: the release calls this workflow, so its run has every shard on every leg because the
+    /// selection gives a run that is not selected all of them (SelectionTests), and the gate holds the matrix to that.
+    /// A condition on the job, or a matrix cut short on its first failure, would take a shard out past both.
+    /// </summary>
     [Fact]
     public void The_test_matrix_is_the_selection()
     {
         var test = Job(BuildWorkflow, "test");
 
         test.ShouldMatch(JobKey("needs", @"(?:changes|\[\s*changes\s*\])"), "dotnet.yml:test does not need changes, so it cannot read the selected legs.");
-        test.ShouldMatch(@"(?m)^\s+os:\s*\$\{\{ fromJSON\(needs\.changes\.outputs\.legs\) \}\}\s*$",
-            "dotnet.yml:test's matrix is not the changes job's legs, so the selection no longer decides which legs run.");
+        test.ShouldMatch(@"(?m)^      matrix:\s*\n        include:\s*\$\{\{ fromJSON\(needs\.changes\.outputs\.matrix\) \}\}\s*$",
+            "dotnet.yml:test's matrix is not the changes job's matrix alone, so the selection no longer decides which legs and shards run.");
+        test.ShouldMatch(JobKey("runs-on", Regex.Escape("${{ matrix.os }}")), "dotnet.yml:test does not run on its row's runner.");
+        test.ShouldMatch(@"(?m)^      fail-fast:\s*false\s*$", "dotnet.yml:test cancels its other shards when one fails, so a run reports one failure of several.");
+        test.ShouldNotMatch(JobKey("if", ".*"), "dotnet.yml:test carries a condition, so a shard the selection chose can be skipped: the matrix alone decides.");
+        test.ShouldMatch(@"(?m)^\s+name:\s*test-results-\$\{\{ matrix\.os \}\}-\$\{\{ matrix\.shard \}\}\s*$",
+            "dotnet.yml:test does not name its results after its runner and its shard, so two shards upload under one name and the second fails.");
 
-        // A prose-only change runs test/Prose.slnf, a reached suite test/Reach.slnf (decision 127); any other answer, a
-        // missing one included, the whole solution.
-        test.ShouldMatch(@"(?m)^      SOLUTION:\s*\$\{\{ needs\.changes\.outputs\.suite == 'prose' && 'test/Prose\.slnf' \|\| needs\.changes\.outputs\.suite == 'reach' && 'test/Reach\.slnf' \|\| 'CodoMetis\.TypeKit\.slnx' \}\}\s*$",
-            "dotnet.yml:test does not choose its solution from the changes job's suite, falling back to the whole solution.");
+        // A row names what it restores, builds and tests: a shard's filter, test/Prose.slnf, or test/Reach.slnf
+        // (decision 127); a row that names nothing, the whole solution.
+        test.ShouldMatch(@"(?m)^      SOLUTION:\s*\$\{\{ matrix\.solution \|\| 'CodoMetis\.TypeKit\.slnx' \}\}\s*$",
+            "dotnet.yml:test does not take its solution from its row of the matrix, falling back to the whole solution.");
 
         // The reached suite is written from the changes job's projects before anything restores it.
         var write = Steps(test).SingleOrDefault(step => step.Contains("> test/Reach.slnf", StringComparison.Ordinal));
         write.ShouldNotBeNull("dotnet.yml:test does not write test/Reach.slnf, so a reached suite builds a filter nobody wrote.");
         write.ShouldMatch(@"(?m)^\s+if:\s*needs\.changes\.outputs\.suite == 'reach'\s*$", "dotnet.yml:test writes test/Reach.slnf for a run that is not a reached suite.");
-        write.ShouldContain("PROJECTS: ${{ needs.changes.outputs.projects }}", Case.Sensitive, "dotnet.yml:test does not write test/Reach.slnf from the changes job's projects.");
+        write.ShouldContain("PROJECTS: ${{ toJSON(matrix.projects) }}", Case.Sensitive, "dotnet.yml:test does not write test/Reach.slnf from its row's projects, the reached projects of its shard.");
         write.ShouldContain("""printf '{"solution":{"path":"../CodoMetis.TypeKit.slnx","projects":%s}}\n' "$PROJECTS" > test/Reach.slnf""", Case.Sensitive,
             "dotnet.yml:test does not write test/Reach.slnf as a filter of the solution holding the changes job's projects.");
         test.IndexOf("> test/Reach.slnf", StringComparison.Ordinal).ShouldBeLessThan(test.IndexOf(@"dotnet restore ""$SOLUTION""", StringComparison.Ordinal),

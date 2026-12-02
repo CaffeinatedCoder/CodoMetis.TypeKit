@@ -46,6 +46,9 @@ analyzers (netstandard2.0) · EF Core 10 and 11 · Microsoft.AspNetCore.OpenApi 
   compiled code, between `// sample: {page}/{name}` and `// end sample`, beside tests that check the
   outputs the blocks state in comments. `{page}` is `README`, a package id, or a docs page's file name
   without `.md`. `ReadmeSampleTests` (conventions) holds each block to exactly one region.
+- `test/shards/` holds the solution filters CI's test legs run as, one job per filter. Every project of the
+  solution outside `src/` is in exactly one (`TestShardTests`), so a new test project joins a shard
+  ([decision 150](design/adr/0150-a-test-leg-runs-as-one-job-per-shard.md)).
 - `spikes/` holds experiments that decided something. Each one has a README with the question,
   the answer and the evidence. Spikes are not in the main solution and are never packed.
 - `docs/` holds the topic pages a consumer reads, one per topic, each linked from the root README's
