@@ -1,6 +1,6 @@
-using System.Collections.Concurrent;
 using System.Diagnostics.CodeAnalysis;
 using System.Reflection;
+using System.Runtime.CompilerServices;
 using CodoMetis.TypeKit.CompilerServices;
 using Serilog.Core;
 using Serilog.Events;
@@ -25,10 +25,20 @@ namespace CodoMetis.TypeKit.Serilog;
 /// <see cref="GeneratedClosedSetAttribute"/> every closed set carries, never by a name or by
 /// <see cref="Type.GetInterfaces"/>, and remembered per type.
 /// </para>
+/// <para>
+/// Remembered weakly. The policy is asked about every type Serilog destructures, value object or not, and a
+/// static dictionary of them held each one for the life of the process: a type of a collectible
+/// <see cref="System.Runtime.Loader.AssemblyLoadContext"/>, a plugin's or a scripting host's, kept its
+/// context from unloading after the logger was gone (#364). A <see cref="ConditionalWeakTable{TKey, TValue}"/>
+/// keeps an answer for as long as its type lives and no longer, and the answers hold no type.
+/// </para>
 /// </remarks>
 internal sealed class ValueObjectDestructuringPolicy : IDestructuringPolicy
 {
-    private static readonly ConcurrentDictionary<Type, bool> PrintedTypes = new();
+    private static readonly ConditionalWeakTable<Type, object> PrintedTypes = new();
+
+    /// <summary>The two answers, shared by every type: neither refers to the type it answers for.</summary>
+    private static readonly object Printed = new(), Destructured = new();
 
     public bool TryDestructure(object value, ILogEventPropertyValueFactory propertyValueFactory, [NotNullWhen(true)] out LogEventPropertyValue? result)
     {
@@ -39,7 +49,9 @@ internal sealed class ValueObjectDestructuringPolicy : IDestructuringPolicy
 
     /// <summary>A boxed nullable arrives as its underlying type, so the type itself is the value object.</summary>
     private static bool PrintsItself(Type type) =>
-        PrintedTypes.GetOrAdd(type, static candidate =>
+        ReferenceEquals(Printed, PrintedTypes.GetValue(type, static candidate =>
             (candidate.GetCustomAttribute<GeneratedValueObjectAttribute>(inherit: false) is { } valueObject && valueObject.ValueObjectType == candidate)
-         || (candidate.GetCustomAttribute<GeneratedClosedSetAttribute>(inherit: false) is { } set && set.SetType == candidate));
+         || (candidate.GetCustomAttribute<GeneratedClosedSetAttribute>(inherit: false) is { } set && set.SetType == candidate)
+                ? Printed
+                : Destructured));
 }
