@@ -516,6 +516,37 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
         consumer.Errors.ShouldNotContain(error => error.Message.Contains($"'{type}'"), consumer.Output);
 
     /// <summary>
+    /// An overload of <c>Create</c> that <c>{TSelf}.Create(value)</c> cannot mean is the value object's own
+    /// business: the base's stays the one rule set, and the value object builds (#363). It was refused for
+    /// any static method of that name.
+    /// </summary>
+    [Theory]
+    [InlineData("IntOverPublicBase")]
+    [InlineData("TwoArgumentsOverPublicBase")]
+    [InlineData("NoArgumentOverPublicBase")]
+    [InlineData("GenericIntOverPublicBase")]
+    public void An_overload_of_Create_the_generated_call_cannot_mean_is_not_refused(string type) =>
+        consumer.Errors.ShouldNotContain(error => error.Message.Contains($"'{type}'"), consumer.Output);
+
+    /// <summary>
+    /// One it would mean is a second rule set, as a <c>Create(string)</c> is: C# looks at the value
+    /// object's own methods before the base's, so <c>Create(object)</c>, a <c>Create&lt;T&gt;(T)</c> it
+    /// infers, one whose other parameters are optional or a <c>params</c> array, and one whose parameter
+    /// <c>string</c> converts to by an operator each take the generated call away from the base's.
+    /// </summary>
+    [Theory]
+    [InlineData("ObjectOverPublicBase")]
+    [InlineData("InferredOverPublicBase")]
+    [InlineData("OptionalOverPublicBase")]
+    [InlineData("ParamsOverPublicBase")]
+    [InlineData("SpanOverPublicBase")]
+    [InlineData("NullableOverPublicBase")]
+    public void An_overload_of_Create_the_generated_call_would_mean_is_refused(string type) =>
+        consumer.Errors.ShouldContain(
+            error => error.Id == "CMTK1011" && error.Message.StartsWith($"'{type}' declares Create both as a static method and as PublicCreateBase<{type}>.Create(string) in its base type"),
+            consumer.Output);
+
+    /// <summary>
     /// What a base record declares counts as the value object's own. Its unsealed <c>ToString()</c> and its
     /// <c>PrintMembers</c> were replaced by the generated <c>ToString()</c>, printing what they hid; an
     /// explicit implementation of a generated interface was replaced without a word (<c>IFormattable</c>,
@@ -1688,6 +1719,60 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
             }
 
             public sealed partial record OnlyPublicBase : Library.PublicCreateBase<OnlyPublicBase>;
+
+            // An overload the generated call, Create(string), cannot mean leaves the base's as the one rule set (#363).
+            public sealed partial record IntOverPublicBase : Library.PublicCreateBase<IntOverPublicBase>
+            {
+                public static Result<IntOverPublicBase, Library.LibraryFault> Create(int value) => Create(value.ToString());
+            }
+
+            public sealed partial record TwoArgumentsOverPublicBase : Library.PublicCreateBase<TwoArgumentsOverPublicBase>
+            {
+                public static Result<TwoArgumentsOverPublicBase, Library.LibraryFault> Create(string value, int count) => Create(value);
+            }
+
+            public sealed partial record NoArgumentOverPublicBase : Library.PublicCreateBase<NoArgumentOverPublicBase>
+            {
+                public static Result<NoArgumentOverPublicBase, Library.LibraryFault> Create() => Create("");
+            }
+
+            public sealed partial record GenericIntOverPublicBase : Library.PublicCreateBase<GenericIntOverPublicBase>
+            {
+                public static Result<GenericIntOverPublicBase, Library.LibraryFault> Create<TOther>(int value) => Create(value.ToString());
+            }
+
+            // One the generated call would mean instead of the base's, since C# looks at the value object's own
+            // methods first: a second rule set, as a Create(string) is.
+            public sealed partial record ObjectOverPublicBase : Library.PublicCreateBase<ObjectOverPublicBase>
+            {
+                public static Result<ObjectOverPublicBase, Library.LibraryFault> Create(object value) => Result.Error(Library.LibraryFault.Refused);
+            }
+
+            public sealed partial record InferredOverPublicBase : Library.PublicCreateBase<InferredOverPublicBase>
+            {
+                public static Result<InferredOverPublicBase, Library.LibraryFault> Create<TOther>(TOther value) => Result.Error(Library.LibraryFault.Refused);
+            }
+
+            public sealed partial record OptionalOverPublicBase : Library.PublicCreateBase<OptionalOverPublicBase>
+            {
+                public static Result<OptionalOverPublicBase, Library.LibraryFault> Create(string value, int count = 0) => Result.Error(Library.LibraryFault.Refused);
+            }
+
+            // string converts to ReadOnlySpan<char> by an operator of its own, which the call applies too.
+            public sealed partial record SpanOverPublicBase : Library.PublicCreateBase<SpanOverPublicBase>
+            {
+                public static Result<SpanOverPublicBase, Library.LibraryFault> Create(System.ReadOnlySpan<char> value) => Result.Error(Library.LibraryFault.Refused);
+            }
+
+            public sealed partial record NullableOverPublicBase : Library.PublicCreateBase<NullableOverPublicBase>
+            {
+                public static Result<NullableOverPublicBase, Library.LibraryFault> Create(in string? value) => Result.Error(Library.LibraryFault.Refused);
+            }
+
+            public sealed partial record ParamsOverPublicBase : Library.PublicCreateBase<ParamsOverPublicBase>
+            {
+                public static Result<ParamsOverPublicBase, Library.LibraryFault> Create(params string[] values) => Result.Error(Library.LibraryFault.Refused);
+            }
 
             // An interface's default the generators do not replace. Beside ToString(), the seam, no
             // formatting interface is generated, and a Uri has no ordering. The record's own == replaces an

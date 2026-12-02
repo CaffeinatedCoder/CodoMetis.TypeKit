@@ -476,6 +476,23 @@ ProbeDuration
   static op_LessThanOrEqual(ProbeDuration, ProbeDuration) : Boolean [IComparisonOperators<ProbeDuration, ProbeDuration, Boolean>.op_LessThanOrEqual]
   extension static ProbeDurationExtensions.GetValue(ProbeDuration) : TimeSpan [IValueObject<ProbeDuration, TimeSpan>.Value]
   extension static ProbeDurationExtensions.ValueOrNull(ProbeDuration?) : TimeSpan? [IValueObject<ProbeDuration, TimeSpan>.Value]
+ProbeEscaped
+  Match<TResult>(Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeEscaped>.Match]
+  Name : String [IClosedSet<ProbeEscaped>.Name]
+  QualifiedName : String [IClosedSet<ProbeEscaped>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeEscaped>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeEscaped>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeEscaped>
+  implements IParsable<ProbeEscaped>
+  nested ProbeEscapedJsonConverter : JsonConverter<ProbeEscaped> [IClosedSet<ProbeEscaped>.ProbeEscapedJsonConverter]
+  nested ProbeEscapedTypeConverter : TypeConverter [IClosedSet<ProbeEscaped>.ProbeEscapedTypeConverter]
+  static All : IReadOnlyList<ProbeEscaped> [IClosedSet<ProbeEscaped>.All]
+  static Parse(String) : ProbeEscaped [IClosedSet<ProbeEscaped>.Parse]
+  static Parse(String, Boolean) : ProbeEscaped [IClosedSet<ProbeEscaped>.Parse]
+  static TryParse(String, Boolean, out ProbeEscaped) : Boolean [IClosedSet<ProbeEscaped>.TryParse]
+  static TryParse(String, out ProbeEscaped) : Boolean [IClosedSet<ProbeEscaped>.TryParse]
 ProbeFlag
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ProbeFlag) : Int32 [IComparable<ProbeFlag>.CompareTo]
@@ -796,6 +813,25 @@ ProbeLevel
   static TryParse(String, Boolean, out ProbeLevel) : Boolean [IClosedSet<ProbeLevel>.TryParse]
   static TryParse(String, out ProbeLevel) : Boolean [IClosedSet<ProbeLevel>.TryParse]
   static Unlisted() : ProbeLevel
+ProbeLiteral
+  Label : String
+  Match<TResult>(Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeLiteral>.Match]
+  Name : String [IClosedSet<ProbeLiteral>.Name]
+  Note : String
+  QualifiedName : String [IClosedSet<ProbeLiteral>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeLiteral>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeLiteral>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeLiteral>
+  implements IParsable<ProbeLiteral>
+  nested ProbeLiteralJsonConverter : JsonConverter<ProbeLiteral> [IClosedSet<ProbeLiteral>.ProbeLiteralJsonConverter]
+  nested ProbeLiteralTypeConverter : TypeConverter [IClosedSet<ProbeLiteral>.ProbeLiteralTypeConverter]
+  static All : IReadOnlyList<ProbeLiteral> [IClosedSet<ProbeLiteral>.All]
+  static Parse(String) : ProbeLiteral [IClosedSet<ProbeLiteral>.Parse]
+  static Parse(String, Boolean) : ProbeLiteral [IClosedSet<ProbeLiteral>.Parse]
+  static TryParse(String, Boolean, out ProbeLiteral) : Boolean [IClosedSet<ProbeLiteral>.TryParse]
+  static TryParse(String, out ProbeLiteral) : Boolean [IClosedSet<ProbeLiteral>.TryParse]
 ProbeLocalDate
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ProbeLocalDate) : Int32 [IComparable<ProbeLocalDate>.CompareTo]
@@ -994,6 +1030,357 @@ ProbeName
   static op_LessThanOrEqual(ProbeName, ProbeName) : Boolean [IComparisonOperators<ProbeName, ProbeName, Boolean>.op_LessThanOrEqual]
   extension static ProbeNameExtensions.GetValue(ProbeName) : String [IValueObject<ProbeName, String>.Value]
   extension static ProbeNameExtensions.ValueOrNull(ProbeName?) : String [IValueObject<ProbeName, String>.Value]
+ProbeNesting.Inner.DeepId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.Inner.DeepId) : Int32 [IComparable<ProbeNesting.Inner.DeepId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.Inner.DeepId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.Inner.DeepId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.Inner.DeepId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.Inner.DeepId>
+  implements IComparisonOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>
+  implements IEquatable<ProbeNesting.Inner.DeepId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.Inner.DeepId>
+  implements IParsable<ProbeNesting.Inner.DeepId>
+  implements IPlainValueObject<ProbeNesting.Inner.DeepId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.Inner.DeepId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.Inner.DeepId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.Inner.DeepId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.Inner.DeepId, Int32>
+  nested DeepIdJsonConverter : JsonConverter<ProbeNesting.Inner.DeepId>, IStoredJsonConverterSource [IValue<Int32>.DeepIdJsonConverter]
+  nested DeepIdTypeConverter : TypeConverter [IValue<Int32>.DeepIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.Inner.DeepId [IPlainValueObject<ProbeNesting.Inner.DeepId, Int32>.From]
+  static MaxValue : ProbeNesting.Inner.DeepId [IMinMaxValue<ProbeNesting.Inner.DeepId>.MaxValue]
+  static MinValue : ProbeNesting.Inner.DeepId [IMinMaxValue<ProbeNesting.Inner.DeepId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.Inner.DeepId [IUtf8SpanParsable<ProbeNesting.Inner.DeepId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.Inner.DeepId [ISpanParsable<ProbeNesting.Inner.DeepId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.Inner.DeepId [IParsable<ProbeNesting.Inner.DeepId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.Inner.DeepId) : Boolean [IUtf8SpanParsable<ProbeNesting.Inner.DeepId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.Inner.DeepId) : Boolean [ISpanParsable<ProbeNesting.Inner.DeepId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.Inner.DeepId) : Boolean [IParsable<ProbeNesting.Inner.DeepId>.TryParse]
+  static op_Equality(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean
+  static op_GreaterThan(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean [IComparisonOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean [IComparisonOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean
+  static op_LessThan(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean [IComparisonOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId) : Boolean [IComparisonOperators<ProbeNesting.Inner.DeepId, ProbeNesting.Inner.DeepId, Boolean>.op_LessThanOrEqual]
+  extension internal static ProbeNestingInnerDeepIdExtensions.GetValue(ProbeNesting.Inner.DeepId) : Int32 [IValueObject<ProbeNesting.Inner.DeepId, Int32>.Value]
+  extension internal static ProbeNestingInnerDeepIdExtensions.ValueOrNull(ProbeNesting.Inner.DeepId?) : Int32? [IValueObject<ProbeNesting.Inner.DeepId, Int32>.Value]
+ProbeNesting.InternalId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.InternalId) : Int32 [IComparable<ProbeNesting.InternalId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.InternalId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.InternalId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.InternalId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.InternalId>
+  implements IComparisonOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>
+  implements IEquatable<ProbeNesting.InternalId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.InternalId>
+  implements IParsable<ProbeNesting.InternalId>
+  implements IPlainValueObject<ProbeNesting.InternalId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.InternalId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.InternalId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.InternalId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.InternalId, Int32>
+  nested InternalIdJsonConverter : JsonConverter<ProbeNesting.InternalId>, IStoredJsonConverterSource [IValue<Int32>.InternalIdJsonConverter]
+  nested InternalIdTypeConverter : TypeConverter [IValue<Int32>.InternalIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.InternalId [IPlainValueObject<ProbeNesting.InternalId, Int32>.From]
+  static MaxValue : ProbeNesting.InternalId [IMinMaxValue<ProbeNesting.InternalId>.MaxValue]
+  static MinValue : ProbeNesting.InternalId [IMinMaxValue<ProbeNesting.InternalId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.InternalId [IUtf8SpanParsable<ProbeNesting.InternalId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.InternalId [ISpanParsable<ProbeNesting.InternalId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.InternalId [IParsable<ProbeNesting.InternalId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.InternalId) : Boolean [IUtf8SpanParsable<ProbeNesting.InternalId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.InternalId) : Boolean [ISpanParsable<ProbeNesting.InternalId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.InternalId) : Boolean [IParsable<ProbeNesting.InternalId>.TryParse]
+  static op_Equality(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean
+  static op_GreaterThan(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean [IComparisonOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean [IComparisonOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean
+  static op_LessThan(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean [IComparisonOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.InternalId, ProbeNesting.InternalId) : Boolean [IComparisonOperators<ProbeNesting.InternalId, ProbeNesting.InternalId, Boolean>.op_LessThanOrEqual]
+  extension internal static ProbeNestingInternalIdExtensions.GetValue(ProbeNesting.InternalId) : Int32 [IValueObject<ProbeNesting.InternalId, Int32>.Value]
+  extension internal static ProbeNestingInternalIdExtensions.ValueOrNull(ProbeNesting.InternalId?) : Int32? [IValueObject<ProbeNesting.InternalId, Int32>.Value]
+ProbeNesting.PrivateId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.PrivateId) : Int32 [IComparable<ProbeNesting.PrivateId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.PrivateId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.PrivateId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.PrivateId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.PrivateId>
+  implements IComparisonOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>
+  implements IEquatable<ProbeNesting.PrivateId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.PrivateId>
+  implements IParsable<ProbeNesting.PrivateId>
+  implements IPlainValueObject<ProbeNesting.PrivateId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.PrivateId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.PrivateId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.PrivateId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.PrivateId, Int32>
+  nested PrivateIdJsonConverter : JsonConverter<ProbeNesting.PrivateId>, IStoredJsonConverterSource [IValue<Int32>.PrivateIdJsonConverter]
+  nested PrivateIdTypeConverter : TypeConverter [IValue<Int32>.PrivateIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.PrivateId [IPlainValueObject<ProbeNesting.PrivateId, Int32>.From]
+  static MaxValue : ProbeNesting.PrivateId [IMinMaxValue<ProbeNesting.PrivateId>.MaxValue]
+  static MinValue : ProbeNesting.PrivateId [IMinMaxValue<ProbeNesting.PrivateId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.PrivateId [IUtf8SpanParsable<ProbeNesting.PrivateId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.PrivateId [ISpanParsable<ProbeNesting.PrivateId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.PrivateId [IParsable<ProbeNesting.PrivateId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.PrivateId) : Boolean [IUtf8SpanParsable<ProbeNesting.PrivateId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.PrivateId) : Boolean [ISpanParsable<ProbeNesting.PrivateId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.PrivateId) : Boolean [IParsable<ProbeNesting.PrivateId>.TryParse]
+  static op_Equality(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean
+  static op_GreaterThan(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean [IComparisonOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean [IComparisonOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean
+  static op_LessThan(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean [IComparisonOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.PrivateId, ProbeNesting.PrivateId) : Boolean [IComparisonOperators<ProbeNesting.PrivateId, ProbeNesting.PrivateId, Boolean>.op_LessThanOrEqual]
+ProbeNesting.PrivateProtectedId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.PrivateProtectedId) : Int32 [IComparable<ProbeNesting.PrivateProtectedId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.PrivateProtectedId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.PrivateProtectedId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.PrivateProtectedId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.PrivateProtectedId>
+  implements IComparisonOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>
+  implements IEquatable<ProbeNesting.PrivateProtectedId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.PrivateProtectedId>
+  implements IParsable<ProbeNesting.PrivateProtectedId>
+  implements IPlainValueObject<ProbeNesting.PrivateProtectedId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.PrivateProtectedId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.PrivateProtectedId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.PrivateProtectedId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.PrivateProtectedId, Int32>
+  nested PrivateProtectedIdJsonConverter : JsonConverter<ProbeNesting.PrivateProtectedId>, IStoredJsonConverterSource [IValue<Int32>.PrivateProtectedIdJsonConverter]
+  nested PrivateProtectedIdTypeConverter : TypeConverter [IValue<Int32>.PrivateProtectedIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.PrivateProtectedId [IPlainValueObject<ProbeNesting.PrivateProtectedId, Int32>.From]
+  static MaxValue : ProbeNesting.PrivateProtectedId [IMinMaxValue<ProbeNesting.PrivateProtectedId>.MaxValue]
+  static MinValue : ProbeNesting.PrivateProtectedId [IMinMaxValue<ProbeNesting.PrivateProtectedId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.PrivateProtectedId [IUtf8SpanParsable<ProbeNesting.PrivateProtectedId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.PrivateProtectedId [ISpanParsable<ProbeNesting.PrivateProtectedId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.PrivateProtectedId [IParsable<ProbeNesting.PrivateProtectedId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.PrivateProtectedId) : Boolean [IUtf8SpanParsable<ProbeNesting.PrivateProtectedId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.PrivateProtectedId) : Boolean [ISpanParsable<ProbeNesting.PrivateProtectedId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.PrivateProtectedId) : Boolean [IParsable<ProbeNesting.PrivateProtectedId>.TryParse]
+  static op_Equality(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean
+  static op_GreaterThan(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean [IComparisonOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean [IComparisonOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean
+  static op_LessThan(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean [IComparisonOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId) : Boolean [IComparisonOperators<ProbeNesting.PrivateProtectedId, ProbeNesting.PrivateProtectedId, Boolean>.op_LessThanOrEqual]
+ProbeNesting.ProtectedId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.ProtectedId) : Int32 [IComparable<ProbeNesting.ProtectedId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.ProtectedId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.ProtectedId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.ProtectedId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.ProtectedId>
+  implements IComparisonOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>
+  implements IEquatable<ProbeNesting.ProtectedId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.ProtectedId>
+  implements IParsable<ProbeNesting.ProtectedId>
+  implements IPlainValueObject<ProbeNesting.ProtectedId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.ProtectedId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.ProtectedId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.ProtectedId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.ProtectedId, Int32>
+  nested ProtectedIdJsonConverter : JsonConverter<ProbeNesting.ProtectedId>, IStoredJsonConverterSource [IValue<Int32>.ProtectedIdJsonConverter]
+  nested ProtectedIdTypeConverter : TypeConverter [IValue<Int32>.ProtectedIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.ProtectedId [IPlainValueObject<ProbeNesting.ProtectedId, Int32>.From]
+  static MaxValue : ProbeNesting.ProtectedId [IMinMaxValue<ProbeNesting.ProtectedId>.MaxValue]
+  static MinValue : ProbeNesting.ProtectedId [IMinMaxValue<ProbeNesting.ProtectedId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.ProtectedId [IUtf8SpanParsable<ProbeNesting.ProtectedId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.ProtectedId [ISpanParsable<ProbeNesting.ProtectedId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.ProtectedId [IParsable<ProbeNesting.ProtectedId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.ProtectedId) : Boolean [IUtf8SpanParsable<ProbeNesting.ProtectedId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.ProtectedId) : Boolean [ISpanParsable<ProbeNesting.ProtectedId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.ProtectedId) : Boolean [IParsable<ProbeNesting.ProtectedId>.TryParse]
+  static op_Equality(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean
+  static op_GreaterThan(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean
+  static op_LessThan(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.ProtectedId, ProbeNesting.ProtectedId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedId, ProbeNesting.ProtectedId, Boolean>.op_LessThanOrEqual]
+ProbeNesting.ProtectedInternalId (internal)
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.ProtectedInternalId) : Int32 [IComparable<ProbeNesting.ProtectedInternalId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.ProtectedInternalId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.ProtectedInternalId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.ProtectedInternalId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.ProtectedInternalId>
+  implements IComparisonOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>
+  implements IEquatable<ProbeNesting.ProtectedInternalId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.ProtectedInternalId>
+  implements IParsable<ProbeNesting.ProtectedInternalId>
+  implements IPlainValueObject<ProbeNesting.ProtectedInternalId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.ProtectedInternalId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.ProtectedInternalId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.ProtectedInternalId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.ProtectedInternalId, Int32>
+  nested ProtectedInternalIdJsonConverter : JsonConverter<ProbeNesting.ProtectedInternalId>, IStoredJsonConverterSource [IValue<Int32>.ProtectedInternalIdJsonConverter]
+  nested ProtectedInternalIdTypeConverter : TypeConverter [IValue<Int32>.ProtectedInternalIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.ProtectedInternalId [IPlainValueObject<ProbeNesting.ProtectedInternalId, Int32>.From]
+  static MaxValue : ProbeNesting.ProtectedInternalId [IMinMaxValue<ProbeNesting.ProtectedInternalId>.MaxValue]
+  static MinValue : ProbeNesting.ProtectedInternalId [IMinMaxValue<ProbeNesting.ProtectedInternalId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.ProtectedInternalId [IUtf8SpanParsable<ProbeNesting.ProtectedInternalId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.ProtectedInternalId [ISpanParsable<ProbeNesting.ProtectedInternalId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.ProtectedInternalId [IParsable<ProbeNesting.ProtectedInternalId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.ProtectedInternalId) : Boolean [IUtf8SpanParsable<ProbeNesting.ProtectedInternalId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.ProtectedInternalId) : Boolean [ISpanParsable<ProbeNesting.ProtectedInternalId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.ProtectedInternalId) : Boolean [IParsable<ProbeNesting.ProtectedInternalId>.TryParse]
+  static op_Equality(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean
+  static op_GreaterThan(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean
+  static op_LessThan(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId) : Boolean [IComparisonOperators<ProbeNesting.ProtectedInternalId, ProbeNesting.ProtectedInternalId, Boolean>.op_LessThanOrEqual]
+  extension internal static ProbeNestingProtectedInternalIdExtensions.GetValue(ProbeNesting.ProtectedInternalId) : Int32 [IValueObject<ProbeNesting.ProtectedInternalId, Int32>.Value]
+  extension internal static ProbeNestingProtectedInternalIdExtensions.ValueOrNull(ProbeNesting.ProtectedInternalId?) : Int32? [IValueObject<ProbeNesting.ProtectedInternalId, Int32>.Value]
+ProbeNesting.PublicId
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  CompareTo(ProbeNesting.PublicId) : Int32 [IComparable<ProbeNesting.PublicId>.CompareTo]
+  Equals(Object) : Boolean
+  Equals(ProbeNesting.PublicId) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<ProbeNesting.PublicId, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<ProbeNesting.PublicId, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<ProbeNesting.PublicId>
+  implements IComparisonOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>
+  implements IEquatable<ProbeNesting.PublicId>
+  implements IFormattable
+  implements IMinMaxValue<ProbeNesting.PublicId>
+  implements IParsable<ProbeNesting.PublicId>
+  implements IPlainValueObject<ProbeNesting.PublicId, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<ProbeNesting.PublicId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<ProbeNesting.PublicId>
+  implements IValue<Int32>
+  implements IValueObject<ProbeNesting.PublicId, Int32>
+  implements IValueObjectMaterializer<ProbeNesting.PublicId, Int32>
+  nested PublicIdJsonConverter : JsonConverter<ProbeNesting.PublicId>, IStoredJsonConverterSource [IValue<Int32>.PublicIdJsonConverter]
+  nested PublicIdTypeConverter : TypeConverter [IValue<Int32>.PublicIdTypeConverter]
+  new()
+  static From(Int32) : ProbeNesting.PublicId [IPlainValueObject<ProbeNesting.PublicId, Int32>.From]
+  static MaxValue : ProbeNesting.PublicId [IMinMaxValue<ProbeNesting.PublicId>.MaxValue]
+  static MinValue : ProbeNesting.PublicId [IMinMaxValue<ProbeNesting.PublicId>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : ProbeNesting.PublicId [IUtf8SpanParsable<ProbeNesting.PublicId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : ProbeNesting.PublicId [ISpanParsable<ProbeNesting.PublicId>.Parse]
+  static Parse(String, IFormatProvider) : ProbeNesting.PublicId [IParsable<ProbeNesting.PublicId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out ProbeNesting.PublicId) : Boolean [IUtf8SpanParsable<ProbeNesting.PublicId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out ProbeNesting.PublicId) : Boolean [ISpanParsable<ProbeNesting.PublicId>.TryParse]
+  static TryParse(String, IFormatProvider, out ProbeNesting.PublicId) : Boolean [IParsable<ProbeNesting.PublicId>.TryParse]
+  static op_Equality(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean
+  static op_GreaterThan(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean [IComparisonOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean [IComparisonOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean
+  static op_LessThan(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean [IComparisonOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(ProbeNesting.PublicId, ProbeNesting.PublicId) : Boolean [IComparisonOperators<ProbeNesting.PublicId, ProbeNesting.PublicId, Boolean>.op_LessThanOrEqual]
+  extension static ProbeNestingPublicIdExtensions.GetValue(ProbeNesting.PublicId) : Int32 [IValueObject<ProbeNesting.PublicId, Int32>.Value]
+  extension static ProbeNestingPublicIdExtensions.ValueOrNull(ProbeNesting.PublicId?) : Int32? [IValueObject<ProbeNesting.PublicId, Int32>.Value]
 ProbeOrder.Status
   Match<TResult>(Func<TResult>) : TResult [IClosedSet<ProbeOrder.Status>.Match]
   Name : String [IClosedSet<ProbeOrder.Status>.Name]

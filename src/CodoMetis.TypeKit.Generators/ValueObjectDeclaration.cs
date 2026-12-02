@@ -447,7 +447,7 @@ internal static class ValueObjectDeclaration
             }
             else if (method.Name == nameof(IValidatedValue<,,>.Create))
             {
-                callable = true;
+                callable |= TakesOne(method, marker.TypeArguments[1]);
             }
         }
 
@@ -463,6 +463,31 @@ internal static class ValueObjectDeclaration
         }
 
         return (explicitly, callable);
+    }
+
+    /// <summary>
+    /// Whether <c>{TSelf}.Create(value)</c>, with one argument of the wrapped type, can mean
+    /// <paramref name="create"/>: it takes one argument, any further parameter being optional or a
+    /// <c>params</c> array, and the wrapped type converts to its first parameter's, or that parameter is of
+    /// a type parameter, which the call would infer.
+    /// </summary>
+    /// <remarks>
+    /// Wider than "one parameter of the wrapped type" on purpose. C# looks at the value object's own
+    /// methods before a base's, so its <c>Create(object)</c>, <c>Create&lt;T&gt;(T)</c> or
+    /// <c>Create(string, int = 0)</c> takes the generated call away from an inherited <c>Create(string)</c>,
+    /// which is the second rule set the check exists for. A <c>Create(int)</c> over a <c>string</c> cannot,
+    /// and was refused as if it did (#363).
+    /// </remarks>
+    private static bool TakesOne(IMethod create, IType valueType)
+    {
+        var parameters = create.Parameters;
+
+        if (parameters.Count == 0 || parameters.Skip(1).Any(parameter => !parameter.IsParams && parameter.DefaultValue is null)) return false;
+
+        var first = parameters[0].Type;
+        if (parameters[0].IsParams && first is Metalama.Framework.Code.Types.IArrayType array) first = array.ElementType;
+
+        return first.TypeKind == TypeKind.TypeParameter || valueType.IsConvertibleTo(first, ConversionKind.Implicit);
     }
 
     /// <summary>

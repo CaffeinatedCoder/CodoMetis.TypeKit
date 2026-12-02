@@ -43,7 +43,8 @@ Small, each closable in a minor version. Found by the reviews named.
   collection expression. Measure on the same file before and after.
 
 **Generators**
-- A C# keyword in a namespace or a member name fails with LAMA0041, not a CMTK error.
+- A C# keyword in a namespace fails with LAMA0041, not a CMTK error. A closed set's member declared with
+  one, `@default`, is generated since 2.4.0 (#361).
 
 **Run time**
 - The Serilog policy ignores `ToMaximumStringLength`.

@@ -208,7 +208,7 @@ build (CMTK1005), and so does a `closed` class (CMTK1022). Wrap it in a value ob
 | `+`, `-`, `*`, `/`, `%`, unary `-` and `+`, and their `checked` forms | `IValue<T>` that declares `IAdditionOperators`, `ISubtractionOperators`, `IMultiplyOperators`, `IDivisionOperators`, `IModulusOperators`, `IUnaryNegationOperators` or `IUnaryPlusOperators`, where `T` implements the same interface with `T` in place of the value object | Only what you declare, and never for a validated value object. Each operator calls `T`'s, so the result, the overflow and the checked context are `T`'s. A `null` operand of a record class throws `ArgumentNullException`. An operator you write is kept (see "Write your own members" below). |
 | `[TypeConverter]` with a nested converter | when parsing is generated | MVC model binding and the reflection-based configuration binder use it. The configuration binding source generator, which `PublishAot` and `PublishTrimmed` turn on, doesn't bind value objects and leaves them `default`. Bind the underlying type there. |
 | `IConvertible` | when the underlying type is convertible | Explicit, so `Convert.ToInt64(quantity)` and `Convert.ChangeType(quantity, typeof(Quantity))` work. |
-| `{TSelf}Extensions.GetValue()` and `ValueOrNull()` | every value object an extension class can reach (not a `private` or `protected` nested one) | For EF Core queries, where they translate to the column. |
+| `{TSelf}Extensions.GetValue()` and `ValueOrNull()` | every value object an extension class can reach: `internal` for an internal or `protected internal` one, and none for a `private`, `protected` or `private protected` nested one | For EF Core queries, where they translate to the column. |
 | `IValueObjectMaterializer<TSelf, T>` | every value object | Explicit, so it's invisible on the type. Rebuilds an instance without validation, for the EF Core package. |
 
 Every generated way of creating a validated value object goes through `Create`. Two paths skip it,
@@ -293,6 +293,10 @@ The same goes for a `Create` your value object inherits from a base record in an
 the value object only gets the marker through that base, generic code calling `T.Create` reaches the
 base's `Create`, while everything generated calls yours, and the build fails (CMTK1011). Declare the
 marker on the value object too, and your `Create` is the one both reach.
+
+An overload the generated call can't mean, such as `Create(int)` on a value object over a `string`, is
+yours to add. One it would mean instead of the base's fails the build the same way: `Create(object)`, a
+generic `Create<T>(T)`, or a `Create(string, int count = 0)`.
 
 To change what a value object prints, declare `ToString()`. A record's
 `PrintMembers(StringBuilder)` without it fails the build (CMTK1011), since the generated `ToString()`

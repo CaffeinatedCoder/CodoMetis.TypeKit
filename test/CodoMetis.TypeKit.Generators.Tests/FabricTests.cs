@@ -71,6 +71,38 @@ public sealed class FabricTests
         ProbeInternalId.From(4).GetValue().ShouldBe(4);
     }
 
+    /// <summary>
+    /// The extension class sits at namespace level, so it exists for a nested value object it can reach
+    /// there, internal where the value object is less than public, and for no other (#360): a
+    /// <c>protected internal</c> one is reached from its whole assembly and had none.
+    /// </summary>
+    [Theory]
+    [InlineData("ProbeNestingPublicId", true, true)]
+    [InlineData("ProbeNestingInternalId", true, false)]
+    [InlineData("ProbeNestingProtectedInternalId", true, false)]
+    [InlineData("ProbeNestingInnerDeepId", true, false)]
+    [InlineData("ProbeNestingProtectedId", false, false)]
+    [InlineData("ProbeNestingPrivateProtectedId", false, false)]
+    [InlineData("ProbeNestingPrivateId", false, false)]
+    public void A_nested_value_object_gets_the_extension_class_that_can_reach_it(string valueObject, bool generated, bool isPublic)
+    {
+        var extensions = typeof(ProbeNesting).Assembly.GetType($"{typeof(ProbeNesting).Namespace}.{valueObject}Extensions");
+
+        (extensions is not null).ShouldBe(generated);
+        if (extensions is null) return;
+
+        extensions.IsPublic.ShouldBe(isPublic);
+        extensions.GetMethods(BindingFlags.Public | BindingFlags.NonPublic | BindingFlags.Static | BindingFlags.DeclaredOnly).Select(method => method.Name).ShouldBe(["GetValue", "ValueOrNull"], ignoreOrder: true);
+    }
+
+    [Fact]
+    public void A_protected_internal_nested_value_object_is_read_through_its_extension_class()
+    {
+        ProbeNesting.ProtectedInternalId.From(42).GetValue().ShouldBe(42);
+        ((ProbeNesting.ProtectedInternalId?)null).ValueOrNull().ShouldBeNull();
+        ProbeNesting.Inner.DeepId.From(7).GetValue().ShouldBe(7);
+    }
+
     private static IEnumerable<Type> ValueObjectDeclarations(Assembly assembly) =>
         assembly.GetTypes().Where(type => type is { IsAbstract: false, IsInterface: false } && type.GetInterfaces().Any(IsMarker));
 
