@@ -134,9 +134,9 @@ public sealed class ComposedFaultTests
 #pragma warning restore CMTK0001
 
         Should.Throw<InvalidOperationException>(() => two.Match(_ => 1, _ => 2)).Message
-              .ShouldStartWith("This Fault<OrderFault, ConcurrencyFault> holds no fault: it is a default instance");
+              .ShouldStartWith("This Fault<ComposedFaultTests.OrderFault, ComposedFaultTests.ConcurrencyFault> holds no fault: it is a default instance");
         Should.Throw<InvalidOperationException>(() => three.Match(_ => 1, _ => 2, _ => 3)).Message
-              .ShouldStartWith("This Fault<OrderFault, ConcurrencyFault, RemovalFault> holds no fault");
+              .ShouldStartWith("This Fault<ComposedFaultTests.OrderFault, ComposedFaultTests.ConcurrencyFault, ComposedFaultTests.RemovalFault> holds no fault");
     }
 
     /// <summary>
