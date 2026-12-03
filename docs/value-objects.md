@@ -199,6 +199,10 @@ bool ordered = Percentage.FromKnownGood(5) < Percentage.FromKnownGood(50);   // 
   declare. Its JSON and its OpenAPI schema are the underlying type's. A decimal keeps its trailing zeros,
   so `1.50` is written `1.50`. EF Core 11 has no column type for any of the four, so a model with one
   fails to build and names the property, as it does for the type itself.
+  To store one anyway, write a value converter for the value object, to text or to `decimal`, and name it
+  with `HasConversion<TConverter>()` on the property. A text column keeps every value, and compares and
+  sorts as text, so `1.5` doesn't find `1.50`. A `decimal` column compares as a number, and holds only
+  what a `decimal` holds. `.Value` in a query isn't translated for either, and the query fails.
 
 ### Add, subtract and scale
 

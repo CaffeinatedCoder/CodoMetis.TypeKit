@@ -2402,6 +2402,32 @@
     ]
   },
   {
+    "id": "C34-a-converter-of-your-own-stores-one",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "To store one anyway, write a value converter for the value object, to text or to `decimal`, and name it with `HasConversion<TConverter>()` on the property.",
+    "claim": "To store one anyway, write a value converter for the value object, to text or to `decimal`, and name it with `HasConversion<TConverter>()` on the property.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeConversionTests"
+    ]
+  },
+  {
+    "id": "C34-a-decimal-column-holds-a-decimal",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "A `decimal` column compares as a number, and holds only what a `decimal` holds.",
+    "claim": "A `decimal` column compares as a number, and holds only what a `decimal` holds.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeConversionTests"
+    ]
+  },
+  {
     "id": "C34-a-decimal-keeps-its-trailing-zeros",
     "source": "docs/value-objects.md#numbers",
     "quote": "A decimal keeps its trailing zeros, so `1.50` is written `1.50`.",
@@ -2459,6 +2485,19 @@
     ]
   },
   {
+    "id": "C34-a-text-column-compares-as-text",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "A text column keeps every value, and compares and sorts as text, so `1.5` doesn't find `1.50`.",
+    "claim": "A text column keeps every value, and compares and sorts as text, so `1.5` doesn't find `1.50`.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeConversionTests"
+    ]
+  },
+  {
     "id": "C34-ef-core-11-maps-none-of-them",
     "source": "docs/value-objects.md#numbers",
     "quote": "EF Core 11 has no column type for any of the four, so a model with one fails to build and names the property, as it does for the type itself.",
@@ -2510,6 +2549,19 @@
     ],
     "heldBy": [
       "HexFloatFormatTests"
+    ]
+  },
+  {
+    "id": "C34-value-is-not-translated-under-your-converter",
+    "source": "docs/value-objects.md#numbers",
+    "quote": "`.Value` in a query isn't translated for either, and the query fails.",
+    "claim": "`.Value` in a query isn't translated for either, and the query fails.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "NumberTypeConversionTests"
     ]
   },
   {

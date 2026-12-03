@@ -12,9 +12,9 @@ section is the GitHub release's notes.
 
 ## 2.4.0-preview.4 — Unreleased
 
-### Changed
+### Added
 
-- Generators: the package still requires `Metalama.Framework` 2027.0.10-preview, as 2.4.0-preview.3 does, so this version is a preview too.
+- Value objects guide: how to store a value object over `Decimal32`, `Decimal64`, `Decimal128` or `BFloat16` on EF Core 11, which maps none of them: a value converter of your own for the value object, to text or to `decimal`, and what each column then compares and holds ([Numbers](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/value-objects.md#numbers), [#388](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/388)).
 
 ## 2.4.0-preview.3 — 2026-12-03
 
