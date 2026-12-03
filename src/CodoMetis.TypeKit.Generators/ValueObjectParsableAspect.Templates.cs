@@ -39,7 +39,10 @@ internal sealed partial class ValueObjectParsableAspect
         // below wrote an unreachable tail into every other TryParse (WovenReachabilityTests).
         if (meta.CompileTime(tag.InnerTryParse() is not null))
         {
-            return (bool)ExpressionFactory.Parse(tag.InnerTryParse()!, TypeFactory.GetType(SpecialType.Boolean), false).Value!;
+            // A null string is no text, whatever the wrapped type makes of it: over a span-parsable type the
+            // string is read as characters, a null string as none of them, and a span parser that accepts
+            // empty input answered true for null, which [NotNullWhen(true)] promises it never is (#359).
+            return (bool)ExpressionFactory.Parse($"(s is not null && {tag.InnerTryParse()})", TypeFactory.GetType(SpecialType.Boolean), false).Value!;
         }
         else if (meta.CompileTime(tag.Strategy == ValueParseStrategy.String))
         {

@@ -91,7 +91,8 @@ no call has to list the members at all.
 **Good to know**
 
 - **Keyword names are escaped.** When a member's lower-cased name is a C# keyword, the parameter is
-  escaped: a member `New` is written `@new:`.
+  escaped: a member `New` is written `@new:`. A member you declare with an escaped keyword,
+  `@default`, works too: its name is `default`, and you write `@default:` at a `Match` call.
 - **Null delegates are rejected.** `Match` throws for a null delegate before it picks a branch.
 
 ## Send it as JSON

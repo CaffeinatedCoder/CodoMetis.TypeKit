@@ -778,6 +778,16 @@ public sealed class PostgreSqlIntegerKeysDb(DbContextOptions<PostgreSqlIntegerKe
     }
 }
 
+/// <summary>An owned collection keyed by a value object over an integer, beside one keyed by the integer (issue 348).</summary>
+public sealed class OwnedCollectionKeysDb(DbContextOptions<OwnedCollectionKeysDb> options) : DbContext(options)
+{
+    protected override void OnModelCreating(ModelBuilder modelBuilder)
+    {
+        modelBuilder.Entity<Variants.Basket<ShipmentNo>>().OwnsMany(basket => basket.Items);
+        modelBuilder.Entity<Variants.Basket<int>>().OwnsMany(basket => basket.Items);
+    }
+}
+
 /// <summary>Keys over a Guid and a string configured generated on add, each beside the plain type's.</summary>
 public sealed class PostgreSqlGeneratedKeysDb(DbContextOptions<PostgreSqlGeneratedKeysDb> options) : DbContext(options)
 {

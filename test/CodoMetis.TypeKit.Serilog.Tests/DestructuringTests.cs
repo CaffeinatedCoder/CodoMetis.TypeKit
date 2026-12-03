@@ -102,6 +102,50 @@ public sealed class DestructuringTests
     public void Without_it_a_destructured_closed_set_shows_its_data() =>
         Render(configure: null, "{@Tier}", ProbeTier.Premium).ShouldContain("Priority support.");
 
+    /// <summary>
+    /// The policy is asked about every type Serilog destructures and remembers its answer. Held in a static
+    /// dictionary, each type lived as long as the process: a type of a collectible assembly, a plugin's, was never
+    /// unloaded once it had been logged (issue 364). The control beside it shows the type is collected where
+    /// Serilog alone destructures it, so the policy is what the first row judges.
+    /// </summary>
+    [Theory]
+    [InlineData(true)]
+    [InlineData(false)]
+    public void A_type_of_a_collectible_assembly_is_unloaded_after_it_was_destructured(bool withTypeKit)
+    {
+        var type = LogACollectibleType(withTypeKit);
+
+        for (var attempt = 0; attempt < 20 && type.IsAlive; attempt++)
+        {
+            GC.Collect();
+            GC.WaitForPendingFinalizers();
+        }
+
+        type.IsAlive.ShouldBeFalse(withTypeKit ? "the policy keeps the type it was asked about" : "Serilog alone keeps the type");
+    }
+
+    /// <summary>In a method of its own, never inlined, so no local of the test keeps the type or its instance.</summary>
+    [System.Runtime.CompilerServices.MethodImpl(System.Runtime.CompilerServices.MethodImplOptions.NoInlining)]
+    private static WeakReference LogACollectibleType(bool withTypeKit)
+    {
+        var assembly = System.Reflection.Emit.AssemblyBuilder.DefineDynamicAssembly(new System.Reflection.AssemblyName($"Collectible{Guid.NewGuid():N}"), System.Reflection.Emit.AssemblyBuilderAccess.RunAndCollect);
+        var builder = assembly.DefineDynamicModule("main").DefineType("Plugin.Dto", System.Reflection.TypeAttributes.Public | System.Reflection.TypeAttributes.Class);
+        builder.DefineField("Name", typeof(string), System.Reflection.FieldAttributes.Public);
+        var type = builder.CreateType();
+
+        var events = new List<LogEvent>();
+        var configuration = new LoggerConfiguration().WriteTo.Sink(new ListSink(events));
+        if (withTypeKit) configuration = configuration.Destructure.WithTypeKit();
+
+        using (var logger = configuration.CreateLogger())
+            logger.Information("{@Dto}", Activator.CreateInstance(type));
+
+        events.ShouldHaveSingleItem();
+        events.Clear();
+
+        return new WeakReference(type);
+    }
+
     private static string Render(string template, object? value) =>
         Render(configure: destructure => destructure.WithTypeKit(), template, value);
 

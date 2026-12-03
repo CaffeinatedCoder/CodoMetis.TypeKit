@@ -40,6 +40,14 @@ internal sealed class ClosedSetSchemaTransformer : IOpenApiSchemaTransformer
             // Written by a converter the options put in charge, not the generated one: not its names.
             if (DescribedSchemaTransformer.Replaced(info.Type, info.Options)) return;
 
+            // Nor where the property names a converter of its own, which the serializer runs before the type's (#369).
+            // Written at that position, not as the component the set's other positions share.
+            if (context.JsonPropertyInfo is { CustomConverter: not null } own && DescribedSchemaTransformer.Replaced(info.Type, info.Options, own))
+            {
+                ValueObjectSchemaTransformer.Inline(schema);
+                return;
+            }
+
             // Where the set is a component, ASP.NET puts the null of a nullable property around the reference.
             // Inlined, the schema is this property's own, and the null goes in it (decision 36), as ASP.NET
             // puts it in an inlined nullable string's type and an inlined nullable enum's values.

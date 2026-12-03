@@ -288,6 +288,58 @@ public sealed class ClosedSetTests
     }
 
     /// <summary>
+    /// A member declared with an escaped keyword is named without the <c>@</c>, which the generated code
+    /// has to write back wherever it names the member as code (#361): it wrote <c>ProbeEscaped.default</c>,
+    /// and the build failed inside the template.
+    /// </summary>
+    [Fact]
+    public void Members_declared_with_an_escaped_keyword_are_generated()
+    {
+        ProbeEscaped.All.ShouldBe([ProbeEscaped.@default, ProbeEscaped.@class, ProbeEscaped.@new, ProbeEscaped.Plain]);
+        ProbeEscaped.All.Select(member => member.Name).ShouldBe(["default", "class", "new", "Plain"]);
+        ProbeEscaped.@default.ToString().ShouldBe("default");
+
+        ProbeEscaped.TryParse("default", out var parsed).ShouldBeTrue();
+        ReferenceEquals(parsed, ProbeEscaped.@default).ShouldBeTrue();
+        ReferenceEquals(ProbeEscaped.Parse("class"), ProbeEscaped.@class).ShouldBeTrue();
+
+        ProbeEscaped.@new.Match(@default: () => "default", @class: () => "class", @new: () => "new", plain: () => "plain").ShouldBe("new");
+        typeof(ProbeEscaped).GetMethod("Match")!.GetParameters().Select(parameter => parameter.Name).ShouldBe(["default", "class", "new", "plain"]);
+
+        JsonSerializer.Serialize(ProbeEscaped.@class).ShouldBe("\"class\"");
+        ReferenceEquals(JsonSerializer.Deserialize<ProbeEscaped>("\"new\""), ProbeEscaped.@new).ShouldBeTrue();
+    }
+
+    /// <summary>
+    /// One <c>new</c> given a literal that holds a closing bracket is one <c>new</c>, whatever kind of
+    /// literal it is (#362): a raw string was read as an empty string and an ordinary one, its <c>)</c>
+    /// ended the argument list, and the member was refused with CMTK1019. Each label is what C# reads.
+    /// </summary>
+    [Fact]
+    public void Members_created_with_a_literal_of_any_kind_are_generated()
+    {
+        ProbeLiteral.All.ToDictionary(member => member.Name, member => member.Label).ShouldBe(new Dictionary<string, string>
+        {
+            ["Ordinary"]             = "a \") b",
+            ["Raw"]                  = "name\")suffix",
+            ["RawOfFourQuotes"]      = "a \"\"\") b",
+            ["RawOfLines"]           = "a ) b",
+            ["RawInterpolated"]      = "x)",
+            ["RawOfTwoDollars"]      = "{)}x))",
+            ["Verbatim"]             = "a \")\" b",
+            ["VerbatimInterpolated"] = "x \")\"",
+            ["Interpolated"]         = "x){)",
+            ["Utf8"]                 = ")",
+            ["RawUtf8"]              = "a\")",
+            ["Character"]            = ")",
+            ["Empty"]                = "",
+        });
+
+        ProbeLiteral.Character.Note.ShouldBe("}\")");
+        ProbeLiteral.Empty.Note.ShouldBe(")");
+    }
+
+    /// <summary>
     /// A set is a class, so a JSON null is the serializer's to read, as for any class: null, unless
     /// <c>RespectNullableAnnotations</c> refuses it for a property that is not nullable. The converter
     /// cannot refuse it itself without refusing it for an <c>OrderStatus?</c> property too.

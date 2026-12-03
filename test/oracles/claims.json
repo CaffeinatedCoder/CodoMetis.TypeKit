@@ -254,6 +254,21 @@
     ]
   },
   {
+    "id": "C04-an-alias-names-the-member-it-shares-a-value-with",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-status-per-endpoint",
+    "quote": "An enum member that is an alias of another, `Gone = Missing`, names the member it shares its value with, so a status for either is a status for both.",
+    "claim": "A FaultStatus attribute, WithFaultStatus and WithoutFaults naming an enum alias act on the member whose value it has, alone and beside its target; the host maps and documents that member once, and a name no member has still stops the host.",
+    "oracle": "claim",
+    "surfaces": [
+      "FaultStatusAttribute.*",
+      "WithoutFaultsAttribute.*",
+      "TypeKitFaultStatusEndpointConventionBuilderExtensions.*"
+    ],
+    "heldBy": [
+      "FaultAliasTests"
+    ]
+  },
+  {
     "id": "C04-doc-omits-left-out",
     "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#leaving-out-what-a-route-cannot-answer",
     "quote": "The operation then lists no status and no problem type for a member left out.",
@@ -946,8 +961,8 @@
   {
     "id": "C17-default-and-zero",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0014",
-    "quote": "`default(FaultKind)`, a zero",
-    "claim": "`default(FaultKind)`, a zero",
+    "quote": "`default(FaultKind)`, `new FaultKind()`, a zero",
+    "claim": "`default(FaultKind)`, `new FaultKind()`, a zero",
     "oracle": "exception",
     "surfaces": [
       "FaultKind.*",
@@ -1998,6 +2013,19 @@
     ]
   },
   {
+    "id": "C31-a-json-read-rejects-a-union-without-a-case",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#unions-and-closed-classes",
+    "quote": "A JSON read rejects one too, when a converter you register for the union hands it back.",
+    "claim": "A plain value object over a C# 15 union refuses, with a JsonException naming the two types and not the input, a union that holds no case handed back by a registered converter: read as itself, a property, a collection element, a dictionary value and a dictionary key, over a struct and a record class. A validated one asks its Create, as TryFrom does.",
+    "oracle": "exception",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "UnionWrappingTests"
+    ]
+  },
+  {
     "id": "C31-a-union-in-a-context-is-listed-too",
     "source": "src/CodoMetis.TypeKit.Generators/README.md#json",
     "quote": "A union or a closed class needs listing too.",
@@ -2511,6 +2539,19 @@
     ]
   },
   {
+    "id": "C35-a-null-string-is-false",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#when-text-is-rejected",
+    "quote": "A null string is `false` as well, whatever the underlying type's parser makes of one.",
+    "claim": "Every generated TryParse(string?) answers false for a null string, also over a wrapped type whose span parser reads empty input or whose own TryParse reads null, and Parse throws ArgumentNullException for it.",
+    "oracle": "claim",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "NullFromTheWrappedParserTests"
+    ]
+  },
+  {
     "id": "C35-ignore-default-modifier",
     "source": "docs/json.md#leaving-out-a-default",
     "quote": "Add `ValueObjectJsonModifiers.WhenWritingDefault` to your resolver, and it compares the value inside",
@@ -2521,6 +2562,19 @@
     ],
     "heldBy": [
       "ValueObjectJsonModifierTests"
+    ]
+  },
+  {
+    "id": "C36-a-null-from-the-wrapped-parser-is-a-refusal",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#when-text-is-rejected",
+    "quote": "Text the underlying type's own parser answers with `null` is text it can't read: `Parse` throws that `FormatException` and `TryParse` answers `false`.",
+    "claim": "Where the wrapped type's static Parse returns null, or its string, span or UTF-8 TryParse returns true with a null result, the generated Parse and the type converter throw the FormatException that names the two types and not the input, and each TryParse answers false; no value object holds a null.",
+    "oracle": "exception",
+    "surfaces": [
+      "IPlainValueObject.*"
+    ],
+    "heldBy": [
+      "NullFromTheWrappedParserTests"
     ]
   },
   {
@@ -2751,6 +2805,21 @@
       "ValueObjectConverter.*"
     ],
     "heldBy": [
+      "PostgreSqlRoundTripTests"
+    ]
+  },
+  {
+    "id": "E04-an-owned-collection-s-key-is-generated",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#keys",
+    "quote": "So is the key of an element of an owned collection (`OwnsMany`), which EF keys by the owner and the element's own `Id`.",
+    "claim": "The one property of an owned collection element's key that is no foreign key is declared generated on add where it is a value object over an integer EF generates, as the same key over the integer is, on SQLite, Npgsql and SQL Server; PostgreSQL and SQL Server number two elements added without an id as they number the plain key's.",
+    "oracle": "claim",
+    "surfaces": [
+      "WrappedTypeValueGeneratorFactory.*"
+    ],
+    "heldBy": [
+      "KeyGenerationVariantTests",
+      "SqlServerKeyVariantTests",
       "PostgreSqlRoundTripTests"
     ]
   },
@@ -3475,6 +3544,59 @@
     ]
   },
   {
+    "id": "G02-a-member-declared-with-a-keyword",
+    "source": "docs/closed-sets.md#handle-every-member",
+    "quote": "A member you declare with an escaped keyword, `@default`, works too: its name is `default`, and you write `@default:` at a `Match` call.",
+    "claim": "A closed set whose members are declared @default, @class and @new is generated: All lists them, Name, ToString, Parse, TryParse and JSON use the name without the @, and Match's parameters carry those names.",
+    "oracle": "claim",
+    "surfaces": [
+      "IClosedSet.*"
+    ],
+    "heldBy": [
+      "ClosedSetTests"
+    ]
+  },
+  {
+    "id": "G02-an-overload-of-create-it-cannot-mean",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#write-your-own-members",
+    "quote": "An overload the generated call can't mean, such as `Create(int)` on a value object over a `string`, is yours to add.",
+    "claim": "Beside a Create inherited from a base record of another project, a Create overload that Create(value) of the wrapped type cannot bind to (another parameter type, two required parameters, none, a generic one it cannot infer) builds.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.Create"
+    ],
+    "heldBy": [
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G02-an-overload-of-create-it-would-mean",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#write-your-own-members",
+    "quote": "One it would mean instead of the base's fails the build the same way: `Create(object)`, a generic `Create<T>(T)`, or a `Create(string, int count = 0)`.",
+    "claim": "Beside a Create inherited from a base record of another project, a Create overload the generated call would bind to before the base's (a parameter the wrapped type converts to, an inferred type parameter, optional or params further parameters) is refused with CMTK1011.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValidatedValue.Create"
+    ],
+    "heldBy": [
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G02-the-extension-class-where-it-can-reach",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#what-is-generated",
+    "quote": "every value object an extension class can reach: `internal` for an internal or `protected internal` one, and none for a `private`, `protected` or `private protected` nested one",
+    "claim": "A nested value object gets its {TSelf}Extensions class where a namespace-level class can reach it: public for a public one, internal for an internal or protected internal one, at any depth, and none for a private, protected or private protected one.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "FabricTests"
+    ]
+  },
+  {
     "id": "H01-any-closed-set",
     "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-closed-set-as-the-fault-type",
     "quote": "**Any closed set can be an error type**, with a mapping of its own: `AddFaultResponses<TSet>(fault => ...)`. `ToHttpResult()` takes a result over either.",
@@ -3604,6 +3726,20 @@
     ]
   },
   {
+    "id": "K06-a-constructor-assigns-what-it-runs",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
+    "quote": "A constructor assigns what it runs itself: an assignment inside a lambda or a local function counts only for a local function the constructor calls by name.",
+    "claim": "CMTK0006 does not count an assignment inside a lambda, an anonymous method or a local function as the constructor's, except in a local function the constructor calls by name, directly or through another.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObject.*",
+      "IValidatedValue.*"
+    ],
+    "heldBy": [
+      "UnassignedNoDefaultMemberAnalyzerTests"
+    ]
+  },
+  {
     "id": "K06-an-explicit-implementation-through-a-cast",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0006",
     "quote": "An explicit interface implementation is assigned the only way a class can reach it, through a cast: `((IHasId)this).Id = id` in every constructor keeps it quiet.",
@@ -3644,6 +3780,19 @@
     ],
     "heldBy": [
       "OuterJoinDefaultTests"
+    ]
+  },
+  {
+    "id": "K11-the-fix-chains-to-an-all-optional-constructor",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0011",
+    "quote": "**A constructor whose parameters are all optional** is what `new Plugin()` calls until the class has a parameterless one.",
+    "claim": "CMTK0011's fix adds a constructor that chains to the type's one constructor whose parameters are all optional, with each default written out by name, so new T() builds what it did; with a params array or two such constructors it offers no fix.",
+    "oracle": "claim",
+    "surfaces": [
+      "RequireParameterlessConstructorAttribute.*"
+    ],
+    "heldBy": [
+      "RequiredParameterlessConstructorAnalyzerTests"
     ]
   },
   {
@@ -4952,6 +5101,20 @@
     ]
   },
   {
+    "id": "P06-readme-recursive-patch",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "claim": "A type that holds a patch of itself, like a `NodePatch` with a `Patch<NodePatch> Child`, is described once below the patch. Where it repeats below itself, the patch's value is `{}`, which accepts any value, as ASP.NET writes a recursive type it inlines. That holds through a list, a dictionary or another type too.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.AddTypeKit"
+    ],
+    "heldBy": [
+      "RecursivePatchSchemaTests",
+      "RecursivePatchThroughUnionTests"
+    ]
+  },
+  {
     "id": "P06-through-the-underlying-type",
     "source": "docs/merge-patches.md#use-it-in-an-endpoint-and-in-the-document",
     "quote": "A value object inside a patch is described through its underlying type, so `email` is a `string`.",
@@ -4963,6 +5126,19 @@
     "heldBy": [
       "PatchSchemaTests",
       "MergePatchesTests"
+    ]
+  },
+  {
+    "id": "P07-a-property-converter-is-not-the-wrapped-type",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#what-the-document-says",
+    "quote": "A converter on one property counts the same way for that property, and the other properties of that type keep their schema.",
+    "claim": "A property that names an undescribed converter of its own for a value object or a closed set accepts what that converter writes and is not described as the wrapped type or the set's names, with value objects as components, inlined, and with everything inlined; its neighbours of the same type are described as before.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitOpenApiOptionsExtensions.*"
+    ],
+    "heldBy": [
+      "PropertyConverterSchemaTests"
     ]
   },
   {
@@ -6163,6 +6339,19 @@
     "heldBy": [
       "DroppedTaskVariantTests",
       "IgnoredOutcomeAnalyzerTests"
+    ]
+  },
+  {
+    "id": "T02-a-generic-materialize-is-reported",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#configuration",
+    "quote": "2.4.0 closes one more gap of that kind: CMTK0004 now also reports `Materialize` called on a generic value object you wrote by hand, such as `Code<int>.Materialize(text)`.",
+    "claim": "CMTK0004 reports a hand-written generic value object's own Materialize called closed, with the caller's type argument, nested in a generic type and as a method group, as it reports a non-generic one's.",
+    "oracle": "claim",
+    "surfaces": [
+      "IValueObjectMaterializer.*"
+    ],
+    "heldBy": [
+      "MaterializeOutsidePersistenceAnalyzerTests"
     ]
   },
   {

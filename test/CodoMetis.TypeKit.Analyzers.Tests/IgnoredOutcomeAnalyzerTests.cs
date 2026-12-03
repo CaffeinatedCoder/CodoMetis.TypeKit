@@ -439,6 +439,49 @@ public sealed class IgnoredOutcomeAnalyzerTests
             .RunAsync(TestContext.Current.CancellationToken);
 
     /// <summary>
+    /// The task continuation <c>TapAsync</c> returns what the task completes with, for an
+    /// <c>Option</c> as for a <c>Result</c>: on a task the caller holds it loses nothing, and the rule
+    /// read only <c>Result</c>'s as that (#349). Each line has its <c>Result</c> twin beside it, and the
+    /// calls on a task nobody holds still report.
+    /// </summary>
+    [Fact]
+    public Task TapAsync_on_a_held_task_is_silent_for_an_option_as_for_a_result() =>
+        Test(
+            """
+            public static class Caller
+            {
+                public static async Task Run(Service service, Task<Option<int>> found, Task<Result<int, Fault>> loaded, Option<int> option)
+                {
+                    await found.TapAsync(_ => { });
+                    await loaded.TapAsync(_ => { });
+                    await found.TapAsync(_ => Task.CompletedTask);
+                    await loaded.TapAsync(_ => Task.CompletedTask);
+                    await Option.TapAsync(found, _ => { });
+                    await Result.TapAsync(loaded, _ => { });
+                    await found.WaitAsync(TimeSpan.FromSeconds(1)).TapAsync(_ => { });
+                    await loaded.WaitAsync(TimeSpan.FromSeconds(1)).TapAsync(_ => { });
+                    await found.TapAsync(_ => { }).TapAsync(_ => Task.CompletedTask).ConfigureAwait(false);
+                    (await found.TapAsync(_ => { })).Tap(_ => { });
+                    await option.TapAsync(_ => Task.CompletedTask);
+
+                    {|#0:await service.FindAsync().TapAsync(_ => { })|};
+                    {|#1:await service.LoadAsync().TapAsync(_ => { })|};
+                    {|#2:await Option.TapAsync(service.FindAsync(), _ => { })|};
+                    {|#3:await service.Find().TapAsync(_ => Task.CompletedTask)|};
+                }
+
+                public static Task Returned(Task<Option<int>> found) => found.TapAsync(_ => { });
+                public static Task Made(Service service) => {|#4:service.FindAsync().TapAsync(_ => { })|};
+            }
+            """,
+            Cmtk0003(0, "Option", "TapAsync"),
+            Cmtk0003(1, "Result", "TapAsync"),
+            Cmtk0003(2, "Option", "TapAsync"),
+            Cmtk0003(3, "Option", "TapAsync"),
+            Cmtk0003(4, "Option", "TapAsync"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
     /// <c>Tap</c>, <c>TapAsync</c>, <c>TapError</c> and <c>TapErrorAsync</c> return their receiver:
     /// dropping it loses nothing only when the receiver is still held.
     /// </summary>

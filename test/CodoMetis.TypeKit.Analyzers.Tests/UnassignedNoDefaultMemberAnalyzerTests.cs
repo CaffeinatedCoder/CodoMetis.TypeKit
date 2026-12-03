@@ -420,6 +420,75 @@ public sealed class UnassignedNoDefaultMemberAnalyzerTests
             Cmtk0006(1, "Id", "Plain", "the constructor 'Copied()'"))
             .RunAsync(TestContext.Current.CancellationToken);
 
+    /// <summary>
+    /// A lambda, an anonymous method or a local function written in a constructor runs when it is called,
+    /// which may be after the constructor returned, so what it assigns the constructor has not (#352). A
+    /// local function the constructor calls by name has run by then, through another one too; one called
+    /// only from a lambda has not.
+    /// </summary>
+    [Fact]
+    public Task An_assignment_the_constructor_only_writes_down_assigns_nothing() =>
+        Test(
+            """
+            public sealed class InLambda
+            {
+                public InLambda() => Complete = () => Id = Plain.Make();
+                public System.Action Complete { get; }
+                public Plain {|#0:Id|} { get; private set; }
+            }
+
+            public sealed class InAnonymousMethod
+            {
+                public InAnonymousMethod() { Complete = delegate { Id = Plain.Make(); }; }
+                public System.Action Complete { get; }
+                public Plain {|#1:Id|} { get; private set; }
+            }
+
+            public sealed class InLocalFunctionNeverCalled
+            {
+                public InLocalFunctionNeverCalled() { Complete = Set; void Set() { Id = Plain.Make(); } }
+                public System.Action Complete { get; }
+                public Plain {|#2:Id|} { get; private set; }
+            }
+
+            public sealed class InLocalFunctionCalledFromALambda
+            {
+                public InLocalFunctionCalledFromALambda() { Complete = () => Set(); void Set() { Id = Plain.Make(); } }
+                public System.Action Complete { get; }
+                public Plain {|#3:Id|} { get; private set; }
+            }
+
+            public sealed class InLocalFunctionCalled
+            {
+                public InLocalFunctionCalled() { Set(); void Set() { Id = Plain.Make(); } }
+                public Plain Id { get; private set; }
+            }
+
+            public sealed class InLocalFunctionCalledThroughAnother
+            {
+                public InLocalFunctionCalledThroughAnother()
+                {
+                    Outer();
+
+                    void Outer() => Inner();
+                    void Inner() { Id = Plain.Make(); }
+                }
+
+                public Plain Id { get; private set; }
+            }
+
+            public sealed class InLocalFunctionThatCallsItself
+            {
+                public InLocalFunctionThatCallsItself() { Set(3); void Set(int depth) { if (depth > 0) Set(depth - 1); else Id = Plain.Make(); } }
+                public Plain Id { get; private set; }
+            }
+            """,
+            Cmtk0006(0, "Id", "Plain", "the constructor 'InLambda()'", AssignAdvice),
+            Cmtk0006(1, "Id", "Plain", "the constructor 'InAnonymousMethod()'", AssignAdvice),
+            Cmtk0006(2, "Id", "Plain", "the constructor 'InLocalFunctionNeverCalled()'", AssignAdvice),
+            Cmtk0006(3, "Id", "Plain", "the constructor 'InLocalFunctionCalledFromALambda()'", AssignAdvice))
+            .RunAsync(TestContext.Current.CancellationToken);
+
     [Fact]
     public Task A_compilation_without_TypeKit_is_left_alone() =>
         new AnalyzerTest<UnassignedNoDefaultMemberAnalyzer>("public sealed class S { public int N { get; set; } }", referenceTypeKit: false)

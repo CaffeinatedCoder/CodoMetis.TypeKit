@@ -61,6 +61,45 @@ public sealed partial class UnionSuit : SuitBase, IClosedSet<UnionSuit>
     public static readonly UnionSuit Spades = new();
 }
 
+/// <summary>
+/// A converter an application registers for the union, which reads the text <c>none</c> as the union's
+/// <c>default</c>, the one that holds no case, as a value and as a dictionary key (#357).
+/// </summary>
+public sealed class NoneAsNoCaseConverter : JsonConverter<NumberOrText>
+{
+    public override NumberOrText Read(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) =>
+        reader.TokenType == JsonTokenType.Number ? new NumberOrText(reader.GetInt32()) : FromText(reader.GetString()!);
+
+    public override void Write(Utf8JsonWriter writer, NumberOrText value, JsonSerializerOptions options)
+    {
+        if (value.Value is int number) writer.WriteNumberValue(number);
+        else writer.WriteStringValue((string?)value.Value ?? "none");
+    }
+
+    public override NumberOrText ReadAsPropertyName(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options) => FromText(reader.GetString()!);
+
+    public override void WriteAsPropertyName(Utf8JsonWriter writer, NumberOrText value, JsonSerializerOptions options) => writer.WritePropertyName(value.Value?.ToString() ?? "none");
+
+    private static NumberOrText FromText(string text) => text == "none" ? default : new NumberOrText(text);
+}
+
+/// <summary>A record class over the union of a number and a text.</summary>
+public sealed partial record NumberOrTextLabel : IValue<NumberOrText>;
+
+public sealed record NumberOrTextHolder(NumberOrTextId Id);
+
+/// <summary>A validated value object over the union, whose <c>Create</c> takes the union that holds no case.</summary>
+public readonly partial record struct LenientNumberOrText : IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>
+{
+    public static Result<LenientNumberOrText, PetFault> Create(NumberOrText value) => new LenientNumberOrText(value);
+}
+
+/// <summary>One whose <c>Create</c> refuses it.</summary>
+public readonly partial record struct StrictNumberOrText : IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>
+{
+    public static Result<StrictNumberOrText, PetFault> Create(NumberOrText value) => value.Value is null ? Result.Error(PetFault.NoCase) : new StrictNumberOrText(value);
+}
+
 /// <summary>A context that lists the value objects and what they wrap: a union and a closed hierarchy have no converter of their own.</summary>
 [JsonSerializable(typeof(NumberOrTextId))]
 [JsonSerializable(typeof(NumberOrText))]
@@ -112,6 +151,55 @@ public sealed class UnionWrappingTests
         Should.Throw<ArgumentNullException>(() => PetId.From(default)).Message.ShouldStartWith("PetId wraps no null.");
         Should.Throw<ArgumentNullException>(() => PetLabel.From(default)).Message.ShouldStartWith("PetLabel wraps no null.");
         Should.Throw<ArgumentNullException>(() => NumberOrTextId.From(default)).Message.ShouldStartWith("NumberOrTextId wraps no null.");
+    }
+
+    /// <summary>
+    /// What <c>From</c> refuses, a JSON read refuses: a converter the application registers for the union may hand
+    /// back the union that holds no case, and it was wrapped, a value object that writes <c>null</c> and then
+    /// refuses to read it (#357). Refused wherever the value object is read: itself, a property, an element, a
+    /// dictionary's value and its key, over a struct and a record class. The refusal names the two types and
+    /// never the text.
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(NumberOrTextId), "\"none\"")]
+    [InlineData(typeof(NumberOrTextLabel), "\"none\"")]
+    [InlineData(typeof(NumberOrTextHolder), """{"Id":"none"}""")]
+    [InlineData(typeof(List<NumberOrTextId>), """["a","none"]""")]
+    [InlineData(typeof(NumberOrTextId[]), """["none"]""")]
+    [InlineData(typeof(Dictionary<string, NumberOrTextId>), """{"k":"none"}""")]
+    [InlineData(typeof(Dictionary<NumberOrTextId, int>), """{"none":1}""")]
+    [InlineData(typeof(Dictionary<NumberOrTextLabel, int>), """{"none":1}""")]
+    public void A_JSON_read_refuses_a_union_that_holds_no_case(Type type, string json)
+    {
+        var options = new JsonSerializerOptions { Converters = { new NoneAsNoCaseConverter() } };
+
+        var refusal = Should.Throw<JsonException>(() => JsonSerializer.Deserialize(json, type, options));
+
+        refusal.Message.ShouldContain(" could not read the JSON value as NumberOrText.");
+        refusal.Message.ShouldNotContain("none");
+    }
+
+    /// <summary>A validated value object leaves it to its <c>Create</c> on a JSON read too, as <c>TryFrom</c> does: one rule set.</summary>
+    [Fact]
+    public void A_validated_value_object_s_JSON_read_asks_Create_about_a_union_that_holds_no_case()
+    {
+        var options = new JsonSerializerOptions { Converters = { new NoneAsNoCaseConverter() } };
+
+        JsonSerializer.Deserialize<LenientNumberOrText>("\"none\"", options).Value.Value.ShouldBeNull();
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<StrictNumberOrText>("\"none\"", options)).Message.ShouldContain(nameof(PetFault.NoCase));
+        JsonSerializer.Deserialize<StrictNumberOrText>("\"a\"", options).Value.Value.ShouldBe("a");
+    }
+
+    /// <summary>The same converter's other tokens are read as before, as a value and as a key.</summary>
+    [Fact]
+    public void A_registered_converter_s_cases_are_still_read()
+    {
+        var options = new JsonSerializerOptions { Converters = { new NoneAsNoCaseConverter() } };
+
+        JsonSerializer.Deserialize<NumberOrTextId>("\"a\"", options).Value.Value.ShouldBe("a");
+        JsonSerializer.Deserialize<NumberOrTextLabel>("5", options)!.Value.Value.ShouldBe(5);
+        JsonSerializer.Deserialize<Dictionary<NumberOrTextId, int>>("""{"a":1}""", options)!.Keys.Single().Value.Value.ShouldBe("a");
+        JsonSerializer.Serialize(NumberOrTextId.From(new NumberOrText("a")), options).ShouldBe("\"a\"");
     }
 
     /// <summary>A validated value object leaves a union without a case to its <c>Create</c>, as it leaves every value.</summary>

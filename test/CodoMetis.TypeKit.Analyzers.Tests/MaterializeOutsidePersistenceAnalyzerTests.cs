@@ -156,6 +156,56 @@ public sealed class MaterializeOutsidePersistenceAnalyzerTests
             .RunAsync(TestContext.Current.CancellationToken);
 
     /// <summary>
+    /// The same implementation on a generic value object, where the call names a constructed method and
+    /// the rule compared it with the declared one (#353): called closed, with the caller's own type
+    /// argument, nested in a generic type, and as a method group.
+    /// </summary>
+    [Fact]
+    public Task A_generic_hand_written_value_objects_own_implementation_reports_outside_the_type() =>
+        Test(
+            """
+            public sealed class Scoped<TScope> : IValueObject<Scoped<TScope>, string>, IValueObjectMaterializer<Scoped<TScope>, string>
+            {
+                private Scoped(string value) => Value = value;
+                public string Value { get; }
+                public static Scoped<TScope> Materialize(string value) => new(value);
+                public static Result<Scoped<TScope>, string> Create(string value) => Result<Scoped<TScope>, string>.Success(Materialize(value));
+                public static bool operator ==(Scoped<TScope>? left, Scoped<TScope>? right) => Equals(left, right);
+                public static bool operator !=(Scoped<TScope>? left, Scoped<TScope>? right) => !Equals(left, right);
+                public override bool Equals(object? obj) => obj is Scoped<TScope> other && other.Value == Value;
+                public override int GetHashCode() => Value.GetHashCode();
+            }
+
+            public static class Outer<TScope>
+            {
+                public sealed class Inner : IValueObject<Inner, string>, IValueObjectMaterializer<Inner, string>
+                {
+                    private Inner(string value) => Value = value;
+                    public string Value { get; }
+                    public static Inner Materialize(string value) => new(value);
+                    public static Result<Inner, string> Create(string value) => Result<Inner, string>.Success(Materialize(value));
+                    public static bool operator ==(Inner? left, Inner? right) => Equals(left, right);
+                    public static bool operator !=(Inner? left, Inner? right) => !Equals(left, right);
+                    public override bool Equals(object? obj) => obj is Inner other && other.Value == Value;
+                    public override int GetHashCode() => Value.GetHashCode();
+                }
+            }
+
+            public static class Loader
+            {
+                public static Scoped<int> Closed(string value) => {|#0:Scoped<int>.Materialize(value)|};
+                public static Scoped<T> Open<T>(string value) => {|#1:Scoped<T>.Materialize(value)|};
+                public static Outer<int>.Inner Nested(string value) => {|#2:Outer<int>.Inner.Materialize(value)|};
+                public static Func<string, Scoped<int>> Group() => {|#3:Scoped<int>.Materialize|};
+            }
+            """,
+            Cmtk0004("Scoped<int>"),
+            new DiagnosticResult("CMTK0004", DiagnosticSeverity.Error).WithLocation(1).WithArguments("Scoped<T>"),
+            new DiagnosticResult("CMTK0004", DiagnosticSeverity.Error).WithLocation(2).WithArguments("Inner"),
+            new DiagnosticResult("CMTK0004", DiagnosticSeverity.Error).WithLocation(3).WithArguments("Scoped<int>"))
+            .RunAsync(TestContext.Current.CancellationToken);
+
+    /// <summary>
     /// EF's compiled model calls the converter from code it generates in the application, headed
     /// <c>// &lt;auto-generated /&gt;</c> like every generated file.
     /// </summary>

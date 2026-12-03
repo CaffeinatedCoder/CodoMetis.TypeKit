@@ -174,6 +174,40 @@ public sealed class PostgreSqlRoundTripTests(PostgreSqlRoundTripTests.Database d
     }
 
     /// <summary>
+    /// The elements of an owned collection are numbered by the database where their own key is a value object over
+    /// an integer, as where it is the integer: an identity column beside the owner's key. Not generated, two lines
+    /// added without an id had the one key <c>(BasketId, 0)</c>, and the second could not be tracked (issue 348).
+    /// </summary>
+    [Fact]
+    public async Task An_owned_collection_s_integer_key_is_numbered_by_the_database_as_the_plain_key_is()
+    {
+        var cancellation = TestContext.Current.CancellationToken;
+
+        await using (var db = new OwnedCollectionKeysDb(database.Options<OwnedCollectionKeysDb>("typekit_owned_keys")))
+        {
+            await db.Database.EnsureCreatedAsync(cancellation);
+
+            var byValueObject = new Variants.Basket<ShipmentNo>();
+            byValueObject.Items.Add(new() { Note = "a" });
+            byValueObject.Items.Add(new() { Note = "b" });
+            var byInteger = new Variants.Basket<int>();
+            byInteger.Items.Add(new() { Note = "a" });
+            byInteger.Items.Add(new() { Note = "b" });
+
+            db.AddRange(byValueObject, byInteger);
+            await db.SaveChangesAsync(cancellation);
+
+            byValueObject.Items.Select(item => item.Id.Value).ShouldBe(byInteger.Items.Select(item => item.Id));
+        }
+
+        await using var read = new OwnedCollectionKeysDb(database.Options<OwnedCollectionKeysDb>("typekit_owned_keys"));
+        var stored = await read.Set<Variants.Basket<ShipmentNo>>().SingleAsync(cancellation);
+
+        stored.Items.Select(item => item.Id.Value).Order().ShouldBe([1, 2]);
+        stored.Items.Select(item => item.Note).Order().ShouldBe(["a", "b"]);
+    }
+
+    /// <summary>
     /// A key over a Guid or a string configured <c>ValueGeneratedOnAdd()</c> gets a version 7 Guid from Npgsql, as
     /// the plain key does, and is stored and read back as generated. Npgsql chooses the generator by the
     /// property's CLR type, which gave the value object EF's random version 4 Guid.

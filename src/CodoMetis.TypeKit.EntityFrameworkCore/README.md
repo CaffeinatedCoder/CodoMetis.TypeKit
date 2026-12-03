@@ -85,7 +85,9 @@ modelBuilder.Entity<Order>().Property(o => o.Code).HasConversion<ValueObjectConv
 ### Keys
 
 A single-column key over an integer is generated on add, like a key of that integer type. That's EF's
-own list: `int`, `long`, `short`, `sbyte`, `uint`, `ulong` and `ushort`, and not `byte`.
+own list: `int`, `long`, `short`, `sbyte`, `uint`, `ulong` and `ushort`, and not `byte`. So is the key
+of an element of an owned collection (`OwnsMany`), which EF keys by the owner and the element's own
+`Id`.
 
 Whether a value then gets generated is up to the provider, as for a plain key. On PostgreSQL and SQL
 Server it's an identity column, so switching an `int` key to a value object changes no schema there.

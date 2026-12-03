@@ -346,7 +346,30 @@ internal static class ValueObjectDeclaration
     internal static bool ImplementsExplicitly(INamedType target, INamedType @interface) =>
         SelfAndBases(target).Concat(target.AllImplementedInterfaces)
                             .Any(type => type.Methods.Any(method => method is { IsImplicitlyDeclared: false, IsExplicitInterfaceImplementation: true }
-                                                                 && method.ExplicitInterfaceImplementations.Any(implemented => implemented.DeclaringType.Equals(@interface))));
+                                                                 && method.ExplicitInterfaceImplementations.Any(implemented => implemented.DeclaringType.Equals(@interface))))
+     || MappedExplicitly(target, @interface).Any();
+
+    /// <summary>
+    /// The hand-written explicit implementations of <paramref name="interface"/>'s methods that
+    /// <paramref name="type"/> reaches, found through the interface map.
+    /// </summary>
+    /// <remarks>
+    /// A type of another assembly lists no private member in <c>Methods</c>, and an explicit implementation
+    /// is one. Enumerating a base's methods therefore found a base's explicit <c>IEquatable&lt;TBase&gt;</c>
+    /// or operator in this project and missed the same base in a referenced one, without a word: a
+    /// <c>HashSet</c> of the base held two equal value objects, and a generated <c>+</c> answered 3 where
+    /// generic addition, through the base's, answered 1 (#356). The map resolves both.
+    /// </remarks>
+    internal static IEnumerable<IMethod> MappedExplicitly(INamedType type, INamedType @interface)
+    {
+        foreach (var member in @interface.Methods)
+        {
+            if (type.TryFindImplementationForInterfaceMember(member, out var implementation)
+             && implementation is IMethod { IsExplicitInterfaceImplementation: true } method
+             && IsHandWritten(method))
+                yield return method;
+        }
+    }
 
     /// <summary>
     /// Where <paramref name="implementation"/> is declared, as an error names it, when it is not
@@ -447,7 +470,7 @@ internal static class ValueObjectDeclaration
             }
             else if (method.Name == nameof(IValidatedValue<,,>.Create))
             {
-                callable = true;
+                callable |= TakesOne(method, marker.TypeArguments[1]);
             }
         }
 
@@ -463,6 +486,31 @@ internal static class ValueObjectDeclaration
         }
 
         return (explicitly, callable);
+    }
+
+    /// <summary>
+    /// Whether <c>{TSelf}.Create(value)</c>, with one argument of the wrapped type, can mean
+    /// <paramref name="create"/>: it takes one argument, any further parameter being optional or a
+    /// <c>params</c> array, and the wrapped type converts to its first parameter's, or that parameter is of
+    /// a type parameter, which the call would infer.
+    /// </summary>
+    /// <remarks>
+    /// Wider than "one parameter of the wrapped type" on purpose. C# looks at the value object's own
+    /// methods before a base's, so its <c>Create(object)</c>, <c>Create&lt;T&gt;(T)</c> or
+    /// <c>Create(string, int = 0)</c> takes the generated call away from an inherited <c>Create(string)</c>,
+    /// which is the second rule set the check exists for. A <c>Create(int)</c> over a <c>string</c> cannot,
+    /// and was refused as if it did (#363).
+    /// </remarks>
+    private static bool TakesOne(IMethod create, IType valueType)
+    {
+        var parameters = create.Parameters;
+
+        if (parameters.Count == 0 || parameters.Skip(1).Any(parameter => !parameter.IsParams && parameter.DefaultValue is null)) return false;
+
+        var first = parameters[0].Type;
+        if (parameters[0].IsParams && first is Metalama.Framework.Code.Types.IArrayType array) first = array.ElementType;
+
+        return first.TypeKind == TypeKind.TypeParameter || valueType.IsConvertibleTo(first, ConversionKind.Implicit);
     }
 
     /// <summary>
@@ -534,8 +582,13 @@ internal static class ValueObjectDeclaration
     {
         var equatable = TypeFactory.GetNamedType(typeof(IEquatable<>));
 
-        return
+        // The explicit ones of a base in another assembly are in no Methods, and are found through the map (#356);
+        // one found both ways is named once.
+        string[] found =
         [
+            .. SelfAndBases(target).Skip(1).SelectMany(type => MappedExplicitly(target, equatable.MakeGenericInstance(type))
+                                                                   .Where(method => !method.DeclaringType.Equals(target))
+                                                                   .Select(method => $"{Describe(method)} in its base type {method.DeclaringType.ToDisplayString()}")),
             .. SelfAndBases(target).Skip(1).SelectMany(type => type.Methods
                                                                    .Where(method => method is { IsStatic: false } && IsByValueAndNotGeneric(method) && IsHandWritten(method)
                                                                                  && (method.IsExplicitInterfaceImplementation
@@ -544,6 +597,8 @@ internal static class ValueObjectDeclaration
                                                                                         || method is { Name: nameof(GetHashCode), Parameters.Count: 0 }))
                                                                    .Select(method => $"{Describe(method)} in its base type {type.ToDisplayString()}"))
         ];
+
+        return [.. found.Distinct()];
     }
 
     /// <summary>

@@ -86,7 +86,9 @@ namespace CodoMetis.TypeKit.AspNetCore
 
         Type IFaultDeclaration.FaultType => typeof(TFault);
 
-        bool IFaultExclusion<TFault>.Matches(TFault fault, FaultType<TFault> type) => Faults.Contains(type.NameOf(fault), StringComparer.Ordinal);
+        // By the member each name finds, not by the name the member prints: an enum's alias prints another.
+        bool IFaultExclusion<TFault>.Matches(TFault fault, FaultType<TFault> type) =>
+            Faults.Any(name => type.TryFind(name, out var named) && EqualityComparer<TFault>.Default.Equals(named, fault));
 
         string? IFaultExclusion<TFault>.Problem(FaultType<TFault> type) =>
             Faults.Where(name => !type.TryFind(name, out _)).ToList() is { Count: > 0 } unknown

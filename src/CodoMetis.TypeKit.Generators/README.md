@@ -180,7 +180,8 @@ On .NET 11 you can wrap a C# 15 union, such as `union Pet(Cat, Dog)`, or a `clos
   The value object compares and prints as the union does.
 - **A union has no `Parse`.** C# doesn't say how text becomes one case or another, so the value object
   gets no parsing, even when one of the cases is a `string`.
-- **`From` rejects a union that holds no case**, its `default`, as it rejects a null. Declare the
+- **`From` rejects a union that holds no case**, its `default`, as it rejects a null. A JSON read
+  rejects one too, when a converter you register for the union hands it back. Declare the
   property as `PetId?` where the value can be absent.
 - **A closed class is an abstract class to the serializer.** With
   `[JsonPolymorphic(InferClosedTypePolymorphism = true)]` on it, the value object writes the subtype with its
@@ -208,7 +209,7 @@ build (CMTK1005), and so does a `closed` class (CMTK1022). Wrap it in a value ob
 | `+`, `-`, `*`, `/`, `%`, unary `-` and `+`, and their `checked` forms | `IValue<T>` that declares `IAdditionOperators`, `ISubtractionOperators`, `IMultiplyOperators`, `IDivisionOperators`, `IModulusOperators`, `IUnaryNegationOperators` or `IUnaryPlusOperators`, where `T` implements the same interface with `T` in place of the value object | Only what you declare, and never for a validated value object. Each operator calls `T`'s, so the result, the overflow and the checked context are `T`'s. A `null` operand of a record class throws `ArgumentNullException`. An operator you write is kept (see "Write your own members" below). |
 | `[TypeConverter]` with a nested converter | when parsing is generated | MVC model binding and the reflection-based configuration binder use it. The configuration binding source generator, which `PublishAot` and `PublishTrimmed` turn on, doesn't bind value objects and leaves them `default`. Bind the underlying type there. |
 | `IConvertible` | when the underlying type is convertible | Explicit, so `Convert.ToInt64(quantity)` and `Convert.ChangeType(quantity, typeof(Quantity))` work. |
-| `{TSelf}Extensions.GetValue()` and `ValueOrNull()` | every value object an extension class can reach (not a `private` or `protected` nested one) | For EF Core queries, where they translate to the column. |
+| `{TSelf}Extensions.GetValue()` and `ValueOrNull()` | every value object an extension class can reach: `internal` for an internal or `protected internal` one, and none for a `private`, `protected` or `private protected` nested one | For EF Core queries, where they translate to the column. |
 | `IValueObjectMaterializer<TSelf, T>` | every value object | Explicit, so it's invisible on the type. Rebuilds an instance without validation, for the EF Core package. |
 
 Every generated way of creating a validated value object goes through `Create`. Two paths skip it,
@@ -293,6 +294,10 @@ The same goes for a `Create` your value object inherits from a base record in an
 the value object only gets the marker through that base, generic code calling `T.Create` reaches the
 base's `Create`, while everything generated calls yours, and the build fails (CMTK1011). Declare the
 marker on the value object too, and your `Create` is the one both reach.
+
+An overload the generated call can't mean, such as `Create(int)` on a value object over a `string`, is
+yours to add. One it would mean instead of the base's fails the build the same way: `Create(object)`, a
+generic `Create<T>(T)`, or a `Create(string, int count = 0)`.
 
 To change what a value object prints, declare `ToString()`. A record's
 `PrintMembers(StringBuilder)` without it fails the build (CMTK1011), since the generated `ToString()`
@@ -647,6 +652,10 @@ The one place the input still appears is System.Text.Json's own: a rejected dict
 
 `TryParse` answers `false` for both. It lets anything else through, as `Parse` does: an exception
 `Create` throws is a bug you should see, not text to reject.
+
+A null string is `false` as well, whatever the underlying type's parser makes of one. Text the
+underlying type's own parser answers with `null` is text it can't read: `Parse` throws that
+`FormatException` and `TryParse` answers `false`.
 
 ## Comparison
 

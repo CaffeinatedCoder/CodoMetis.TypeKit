@@ -38,6 +38,9 @@ public sealed partial class CommitTrailerTests
         // fix: a value object is left out where WhenWritingDefault leaves its wrapped default out (PR #337): a blank
         // line stood between its trailers and Co-Authored-By, so the trailer block held only the latter.
         ["fa451765f8e454373e5d9ce00124a969a53c4b00"] = ("FCI", "SF"),
+        // fix: a merge-patch type that holds a patch of itself no longer overflows the stack (PR #372): a blank line
+        // stood between its trailers and Co-Authored-By, so the trailer block held only the latter.
+        ["bde735158823364dfa05f41eec40f7ecf97385d8"] = ("CRP", "OR"),
     };
 
     [Fact]

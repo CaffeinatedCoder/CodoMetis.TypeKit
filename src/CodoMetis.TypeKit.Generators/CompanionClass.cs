@@ -39,9 +39,11 @@ internal static class CompanionClass
 
     /// <summary>
     /// Public when the value object and every type it is nested in are public, internal when any of
-    /// them is internal, and <see langword="null"/> when one is private or protected: the class sits
-    /// at namespace level, so it can neither be more visible than the value object (CS0051) nor refer
-    /// to one nested as private or protected (CS0122).
+    /// them is internal or protected internal, and <see langword="null"/> when one is private,
+    /// protected or private protected: the class sits at namespace level, so it can neither be more
+    /// visible than the value object (CS0051) nor refer to one it cannot reach (CS0122). A
+    /// <c>protected internal</c> type is reached from anywhere in its assembly, as an internal one is; a
+    /// <c>private protected</c> one only from a derived type, which a static class never is.
     /// </summary>
     public static Accessibility? NamespaceLevelAccessibility(INamedType type)
     {
@@ -53,7 +55,7 @@ internal static class CompanionClass
             {
                 case Accessibility.Public:
                     break;
-                case Accessibility.Internal:
+                case Accessibility.Internal or Accessibility.ProtectedInternal:
                     result = Accessibility.Internal;
                     break;
                 default:

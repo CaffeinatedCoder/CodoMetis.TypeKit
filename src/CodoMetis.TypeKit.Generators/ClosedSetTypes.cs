@@ -27,8 +27,37 @@ internal static class ClosedSetTypes
         set.DeclaringType is { } declaring ? NestingChain(declaring) + "." + set.Name : set.Name;
 
     /// <summary>The expression that makes <c>All</c>: the members in declaration order, wrapped read-only.</summary>
+    /// <remarks>
+    /// A symbol's name has no <c>@</c>, so a member declared <c>@default</c> was written
+    /// <c>KeywordMode.default</c>, which does not parse, and the template failed with LAMA0041 naming none of
+    /// the user's code (#361). <see cref="Identifier"/> writes it back.
+    /// </remarks>
     public static string AllExpression(INamedType set, IReadOnlyList<IField> members) =>
-        $"global::System.Array.AsReadOnly(new {ValueObjectTypes.SourceName(set)}[] {{ {string.Join(", ", members.Select(member => $"{ValueObjectTypes.SourceName(set)}.{member.Name}"))} }})";
+        $"global::System.Array.AsReadOnly(new {ValueObjectTypes.SourceName(set)}[] {{ {string.Join(", ", members.Select(member => $"{ValueObjectTypes.SourceName(set)}.{Identifier(member.Name)}"))} }})";
+
+    /// <summary>
+    /// <paramref name="name"/> as C# writes it as an identifier: with <c>@</c> where it is a reserved
+    /// keyword, and as it is anywhere else, so the code the README shows for a set stays the code a person
+    /// would write. A contextual keyword (<c>record</c>, <c>var</c>, <c>async</c>) is an identifier after a
+    /// dot and needs none.
+    /// </summary>
+    /// <remarks>
+    /// The reserved keywords of C#. Every keyword the language added after 1.0 is contextual, so that
+    /// existing identifiers keep compiling, and this list has not grown. A pattern, not a set held in a
+    /// static field, which compile-time code may not keep (CompileTimeStaticStateTests).
+    /// </remarks>
+    public static string Identifier(string name) =>
+        name is "abstract" or "as" or "base" or "bool" or "break" or "byte" or "case" or "catch" or "char" or "checked"
+             or "class" or "const" or "continue" or "decimal" or "default" or "delegate" or "do" or "double" or "else"
+             or "enum" or "event" or "explicit" or "extern" or "false" or "finally" or "fixed" or "float" or "for"
+             or "foreach" or "goto" or "if" or "implicit" or "in" or "int" or "interface" or "internal" or "is" or "lock"
+             or "long" or "namespace" or "new" or "null" or "object" or "operator" or "out" or "override" or "params"
+             or "private" or "protected" or "public" or "readonly" or "ref" or "return" or "sbyte" or "sealed" or "short"
+             or "sizeof" or "stackalloc" or "static" or "string" or "struct" or "switch" or "this" or "throw" or "true"
+             or "try" or "typeof" or "uint" or "ulong" or "unchecked" or "unsafe" or "ushort" or "using" or "virtual"
+             or "void" or "volatile" or "while"
+            ? "@" + name
+            : name;
 
     /// <summary>
     /// The names of what the generators introduce into the set itself, read from what they introduce
@@ -146,16 +175,106 @@ internal static class ClosedSetTypes
         return text.Length;
     }
 
-    /// <summary>The index of the quote that ends the string or character literal starting at <paramref name="quote"/>; a verbatim string doubles its quotes.</summary>
+    /// <summary>
+    /// The index of the quote that ends the string or character literal starting at <paramref name="quote"/>,
+    /// in each form C# writes one: ordinary, verbatim (<c>@"a ""b"""</c>), raw (<c>"""a "b" c"""</c>, with as
+    /// many quotes as it opened with), and each of them interpolated, whose holes are code and may hold
+    /// literals and brackets of their own. A <c>u8</c> suffix follows the closing quote and is no part of it.
+    /// </summary>
+    /// <remarks>
+    /// A raw string read as an empty string followed by an ordinary one let a <c>)</c> inside it end the
+    /// argument list, and the member was refused as not created with <c>new</c> (#362).
+    /// </remarks>
     private static int AfterLiteral(string text, int quote)
     {
-        var verbatim = text[quote] == '"' && quote > 0 && (text[quote - 1] == '@' || (quote > 1 && text[quote - 2] == '@'));
-        for (var at = quote + 1; at < text.Length; at++)
+        if (text[quote] == '\'')
         {
-            if (!verbatim && text[at] == '\\') { at++; continue; }
-            if (text[at] != text[quote]) continue;
-            if (verbatim && at + 1 < text.Length && text[at + 1] == '"') { at++; continue; }
-            return at;
+            for (var at = quote + 1; at < text.Length; at++)
+            {
+                if (text[at] == '\\') { at++; continue; }
+                if (text[at] == '\'') return at;
+            }
+
+            return text.Length;
+        }
+
+        var dollars  = 0;
+        var verbatim = false;
+        for (var before = quote - 1; before >= 0 && text[before] is '$' or '@'; before--)
+        {
+            if (text[before] == '$') dollars++;
+            else verbatim = true;
+        }
+
+        var opening = Run(text, quote, '"');
+        var raw     = !verbatim && opening >= 3;
+
+        // "" is an empty string, and so is @"": the second quote ends it.
+        if (!raw && !verbatim && opening == 2) return quote + 1;
+
+        // The braces that open a hole: one in $"…" and $@"…", as many as the dollars in a raw string.
+        var hole = dollars == 0 ? 0 : raw ? dollars : 1;
+
+        for (var at = raw ? quote + opening : quote + 1; at < text.Length;)
+        {
+            var c = text[at];
+
+            if (c == '"')
+            {
+                if (raw)
+                {
+                    var closing = Run(text, at, '"');
+                    if (closing >= opening) return at + closing - 1;
+                    at += closing;
+                }
+                else if (verbatim && at + 1 < text.Length && text[at + 1] == '"') at += 2;
+                else return at;
+            }
+            else if (c == '\\' && !verbatim && !raw) at += 2;
+            else if (hole > 0 && c == '{')
+            {
+                var braces = Run(text, at, '{');
+
+                if (raw && braces < hole) at += braces;        // fewer than the dollars: content
+                else if (!raw && braces >= 2) at += 2;         // {{ is a brace written out
+                else at = AfterHole(text, at + (raw ? braces : 1), hole);
+            }
+            else at++;
+        }
+
+        return text.Length;
+    }
+
+    /// <summary>How many times <paramref name="c"/> is repeated from <paramref name="at"/>.</summary>
+    private static int Run(string text, int at, char c)
+    {
+        var end = at;
+        while (end < text.Length && text[end] == c) end++;
+        return end - at;
+    }
+
+    /// <summary>The index after the braces that close the interpolation hole whose code starts at <paramref name="at"/>, past its own brackets and literals.</summary>
+    private static int AfterHole(string text, int at, int closing)
+    {
+        var depth = 0;
+        for (; at < text.Length; at++)
+        {
+            switch (text[at])
+            {
+                case '(' or '{' or '[':
+                    depth++;
+                    break;
+                case ')' or ']':
+                    depth--;
+                    break;
+                case '}':
+                    if (depth == 0) return at + closing;
+                    depth--;
+                    break;
+                case '"' or '\'':
+                    at = AfterLiteral(text, at);
+                    break;
+            }
         }
 
         return text.Length;

@@ -682,6 +682,31 @@ KeySku
   static op_LessThanOrEqual(KeySku, KeySku) : Boolean [IComparisonOperators<KeySku, KeySku, Boolean>.op_LessThanOrEqual]
   extension static KeySkuExtensions.GetValue(KeySku) : String [IValueObject<KeySku, String>.Value]
   extension static KeySkuExtensions.ValueOrNull(KeySku?) : String [IValueObject<KeySku, String>.Value]
+LenientNumberOrText
+  Equals(LenientNumberOrText) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<LenientNumberOrText, PetFault> [IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NumberOrText [IValueObject<LenientNumberOrText, NumberOrText>.Value]
+  attribute GeneratedValueObjectAttribute<LenientNumberOrText, NumberOrText>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<LenientNumberOrText, LenientNumberOrText, Boolean>
+  implements IEquatable<LenientNumberOrText>
+  implements IFormattable
+  implements IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>
+  implements IValueObject<LenientNumberOrText, NumberOrText>
+  implements IValueObjectMaterializer<LenientNumberOrText, NumberOrText>
+  nested LenientNumberOrTextJsonConverter : JsonConverter<LenientNumberOrText>, IStoredJsonConverterSource [IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>.LenientNumberOrTextJsonConverter]
+  new()
+  static Create(NumberOrText) : Result<LenientNumberOrText, PetFault>
+  static FromKnownGood(NumberOrText, String) : LenientNumberOrText [IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>.FromKnownGood]
+  static TryFrom(NumberOrText) : Option<LenientNumberOrText> [IValidatedValue<LenientNumberOrText, NumberOrText, PetFault>.TryFrom]
+  static op_Equality(LenientNumberOrText, LenientNumberOrText) : Boolean
+  static op_Inequality(LenientNumberOrText, LenientNumberOrText) : Boolean
+  extension static LenientNumberOrTextExtensions.GetValue(LenientNumberOrText) : NumberOrText [IValueObject<LenientNumberOrText, NumberOrText>.Value]
+  extension static LenientNumberOrTextExtensions.ValueOrNull(LenientNumberOrText?) : NumberOrText? [IValueObject<LenientNumberOrText, NumberOrText>.Value]
 NumberOrTextId
   Equals(NumberOrTextId) : Boolean
   Equals(Object) : Boolean
@@ -705,6 +730,29 @@ NumberOrTextId
   static op_Inequality(NumberOrTextId, NumberOrTextId) : Boolean
   extension static NumberOrTextIdExtensions.GetValue(NumberOrTextId) : NumberOrText [IValueObject<NumberOrTextId, NumberOrText>.Value]
   extension static NumberOrTextIdExtensions.ValueOrNull(NumberOrTextId?) : NumberOrText? [IValueObject<NumberOrTextId, NumberOrText>.Value]
+NumberOrTextLabel
+  <Clone>$() : NumberOrTextLabel
+  Equals(NumberOrTextLabel) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NumberOrText [IValueObject<NumberOrTextLabel, NumberOrText>.Value]
+  attribute GeneratedValueObjectAttribute<NumberOrTextLabel, NumberOrText>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<NumberOrTextLabel, NumberOrTextLabel, Boolean>
+  implements IEquatable<NumberOrTextLabel>
+  implements IFormattable
+  implements IPlainValueObject<NumberOrTextLabel, NumberOrText>
+  implements IValue<NumberOrText>
+  implements IValueObject<NumberOrTextLabel, NumberOrText>
+  implements IValueObjectMaterializer<NumberOrTextLabel, NumberOrText>
+  nested NumberOrTextLabelJsonConverter : JsonConverter<NumberOrTextLabel>, IStoredJsonConverterSource [IValue<NumberOrText>.NumberOrTextLabelJsonConverter]
+  static From(NumberOrText) : NumberOrTextLabel [IPlainValueObject<NumberOrTextLabel, NumberOrText>.From]
+  static op_Equality(NumberOrTextLabel, NumberOrTextLabel) : Boolean
+  static op_Inequality(NumberOrTextLabel, NumberOrTextLabel) : Boolean
+  extension static NumberOrTextLabelExtensions.GetValue(NumberOrTextLabel) : NumberOrText [IValueObject<NumberOrTextLabel, NumberOrText>.Value]
+  extension static NumberOrTextLabelExtensions.ValueOrNull(NumberOrTextLabel) : NumberOrText? [IValueObject<NumberOrTextLabel, NumberOrText>.Value]
 PetId
   Equals(Object) : Boolean
   Equals(PetId) : Boolean
@@ -840,6 +888,31 @@ Slug
   static op_LessThanOrEqual(Slug, Slug) : Boolean [IComparisonOperators<Slug, Slug, Boolean>.op_LessThanOrEqual]
   extension static SlugExtensions.GetValue(Slug) : String [IValueObject<Slug, String>.Value]
   extension static SlugExtensions.ValueOrNull(Slug?) : String [IValueObject<Slug, String>.Value]
+StrictNumberOrText
+  Equals(Object) : Boolean
+  Equals(StrictNumberOrText) : Boolean
+  GetHashCode() : Int32
+  Revalidate() : Result<StrictNumberOrText, PetFault> [IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>.Revalidate]
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : NumberOrText [IValueObject<StrictNumberOrText, NumberOrText>.Value]
+  attribute GeneratedValueObjectAttribute<StrictNumberOrText, NumberOrText>
+  attribute JsonConverterAttribute
+  implements IEqualityOperators<StrictNumberOrText, StrictNumberOrText, Boolean>
+  implements IEquatable<StrictNumberOrText>
+  implements IFormattable
+  implements IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>
+  implements IValueObject<StrictNumberOrText, NumberOrText>
+  implements IValueObjectMaterializer<StrictNumberOrText, NumberOrText>
+  nested StrictNumberOrTextJsonConverter : JsonConverter<StrictNumberOrText>, IStoredJsonConverterSource [IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>.StrictNumberOrTextJsonConverter]
+  new()
+  static Create(NumberOrText) : Result<StrictNumberOrText, PetFault>
+  static FromKnownGood(NumberOrText, String) : StrictNumberOrText [IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>.FromKnownGood]
+  static TryFrom(NumberOrText) : Option<StrictNumberOrText> [IValidatedValue<StrictNumberOrText, NumberOrText, PetFault>.TryFrom]
+  static op_Equality(StrictNumberOrText, StrictNumberOrText) : Boolean
+  static op_Inequality(StrictNumberOrText, StrictNumberOrText) : Boolean
+  extension static StrictNumberOrTextExtensions.GetValue(StrictNumberOrText) : NumberOrText [IValueObject<StrictNumberOrText, NumberOrText>.Value]
+  extension static StrictNumberOrTextExtensions.ValueOrNull(StrictNumberOrText?) : NumberOrText? [IValueObject<StrictNumberOrText, NumberOrText>.Value]
 UnionSuit
   Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<UnionSuit>.Match]
   Name : String [IClosedSet<UnionSuit>.Name]
