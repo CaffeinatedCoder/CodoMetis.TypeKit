@@ -67,6 +67,15 @@ public union NumberOrText(int, string);
 
 public readonly partial record struct Ref : IValue<NumberOrText>;
 
+// A union whose case is a value object or a closed set (issue 322): TypeKit's classifier says which token each takes.
+// One names it, which also answers the source generator's SYSLIB1227; the other is read through the options.
+[System.Text.Json.Serialization.JsonUnion(TypeClassifier = typeof(CodoMetis.TypeKit.ValueObjects.ValueObjectUnionClassifier))]
+public union CodeOrNumber(Code, int);
+
+#pragma warning disable SYSLIB1227
+public union StatusOrNumber(OrderStatus, int);
+#pragma warning restore SYSLIB1227
+
 [System.Text.Json.Serialization.JsonPolymorphic(InferClosedTypePolymorphism = true)]
 public closed record Figure;
 

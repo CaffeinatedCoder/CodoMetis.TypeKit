@@ -34,7 +34,7 @@ public union GuidOrNumber(Guid, int);
 
 public union TextOrCount(string, int);
 
-/// <summary>A string is the order id and a number the number: what TypeKit could say for a value object (issue 322).</summary>
+/// <summary>A string is the order id and a number the number, written by hand: what <c>ValueObjectUnionClassifier</c> says for every union.</summary>
 public sealed class OrderIdOrNumberClassifier : JsonTypeClassifierFactory
 {
     public override bool CanClassify(JsonTypeClassifierContext context) => context.DeclaringType == typeof(ClassifiedOrderIdOrNumber);
@@ -59,8 +59,8 @@ internal sealed partial class UnionCaseContext : JsonSerializerContext;
 /// A union whose cases include value objects, declared in a project the generators weave, is written as the same union
 /// over the wrapped types writes, byte for byte, under reflection and under a source-generated context (issue 272,
 /// check 1). It reads each value object's own token back into that case; a token another case takes too is the
-/// serializer's ambiguity until TypeKit says which token a value object takes (decision 140, issue 322), and a
-/// classifier of the application's own reads every case.
+/// serializer's ambiguity without a classifier (decision 140); a classifier of the application's own reads every case, and
+/// TypeKit's, <c>ValueObjectUnionClassifier</c>, is held over its own catalogue in <c>UnionClassifierTests</c> (issue 322).
 /// </summary>
 public sealed class UnionJsonTests
 {
@@ -112,7 +112,7 @@ public sealed class UnionJsonTests
     /// <summary>
     /// A value object has a converter of its own, so it takes every token (KB-075): the number another case takes is
     /// ambiguous, where the same union over the wrapped types reads it, and a union of two value objects reads no token
-    /// at all. This flips when TypeKit says which token a value object takes (issue 322).
+    /// at all. <c>ValueObjectUnionClassifier</c> in the options reads them (<c>UnionClassifierTests</c>).
     /// </summary>
     [Theory]
     [MemberData(nameof(ResolverNames))]

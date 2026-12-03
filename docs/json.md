@@ -85,12 +85,18 @@ of options.
   `InvalidOperationException`, because the attribute is valid only on a number. Set the number handling
   on the options instead, or in a source-generated context's
   `[JsonSourceGenerationOptions(NumberHandling = ...)]`. Both reach the value object.
-- **A C# 15 union over value objects is written as what they wrap, and reads only their own token.** On .NET 11,
-  `union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `"…"` reads back as the `OrderId`
-  case. Reading `5` throws a `JsonException` that calls the number ambiguous. A value object has a converter of its
-  own, so the serializer expects it to take any token. Give the union a classifier that names the case for each
-  token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back. The build warns about such a union
-  until it has one (SYSLIB1227).
+- **A C# 15 union over value objects is written as what they wrap, and reads that way once you add a classifier.**
+  On .NET 11, `union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `"…"` reads back as the
+  `OrderId` case. Reading `5` throws a `JsonException` that calls the number ambiguous. A value object has a
+  converter of its own, so the serializer expects it to take any token. Add
+  `options.TypeClassifiers.Add(new ValueObjectUnionClassifier())` once, and every such union reads `5` too, as
+  `union(Guid, int)` does. A value object takes the tokens its underlying type writes under your options, and a
+  closed set takes a string. A token two cases share, a string for `union(Sku, OrderId)`, still throws a
+  `JsonException`, as it does for `union(string, Guid)`. ASP.NET Core's JSON options also read a number from a
+  string, so there a string beside a number case is shared, for `union(Guid, int)` too. Add the classifier to them
+  with `ConfigureHttpJsonOptions`. You can name the classifier on one union instead,
+  `[JsonUnion(TypeClassifier = typeof(ValueObjectUnionClassifier))]`, and the build then stops warning about that
+  union (SYSLIB1227).
 - **An array of value objects over `byte` is a JSON array of numbers.** Each element is written as its byte,
   so you get `[7,255]`, not the base64 string `"B/8="` that a `byte[]` becomes. Keep a `byte[]` where a client
   expects base64.
