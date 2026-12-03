@@ -10,6 +10,12 @@ A version's heading reads `## <version> — Unreleased` until the release is pre
 the release date. The release workflow refuses a tag whose section still says `Unreleased`, and the
 section is the GitHub release's notes.
 
+## 2.4.0-preview.4 — Unreleased
+
+### Changed
+
+- Generators: the package still requires `Metalama.Framework` 2027.0.10-preview, as 2.4.0-preview.3 does, so this version is a preview too.
+
 ## 2.4.0-preview.3 — 2026-12-03
 
 ### Added
