@@ -11,6 +11,9 @@ internal static class FaultRefusals
     /// <summary>A fault type with no status, or a mapping that gives one no error status.</summary>
     public const string Mapping = " See " + Readme + "mapping-faults-to-statuses";
 
+    /// <summary>An endpoint with <c>WithValueObjectFaults()</c> in a host without problem details.</summary>
+    public const string RefusedValues = " See " + Readme + "why-a-route-or-query-value-was-refused";
+
     /// <summary>An endpoint that reported a member it leaves out of its document.</summary>
     public const string LeftOut = " See " + Readme + "leaving-out-what-a-route-cannot-answer";
 }

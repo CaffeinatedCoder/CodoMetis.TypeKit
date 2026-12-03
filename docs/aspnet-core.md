@@ -96,6 +96,10 @@ down:
 | `POST /customers` without `email` | 200 with a default `Email`, unless `RespectRequiredConstructorParameters` is set, then 400 |
 | `GET /mvc/customers` without `page` | 400, because the action marks `page` `[BindRequired]`. Without it, the action gets a default `PageSize` |
 
+The two route and query rows answer an empty 400. Add `WithValueObjectFaults()` to the endpoints, and
+each says which parameter was refused and why, `"errors":{"page":["TooLarge"]}`. The package README
+shows how ([Why a route or query value was refused](../src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused)).
+
 The last two rows need something from you. In both, your code receives a `default` value that never
 went through `Create`.
 

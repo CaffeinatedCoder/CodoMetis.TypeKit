@@ -640,6 +640,8 @@ namespace ConsumerSmokeTest
             AssertContains("""openapi-set={"enum":["Open","Shipped"],"type":"string"}""", $"{consumer}.out", "a closed set is a string enum of its members' names");
             AssertContains("bound=200", $"{consumer}.out", "a route parameter binds through the generated TryParse");
             AssertContains("result-success=\"ABC\"", $"{consumer}.out", "ToHttpResult answers a success with its value");
+            AssertContains("""refused-value=400 {"code":["NotUpperCase"],"limit":["Unreadable"]}""", $"{consumer}.out", "WithValueObjectFaults() names the refused route value's fault and the unreadable query value, from the handler's parameters and the generated attribute, under the Request Delegate Generator");
+            AssertContains("refused-value-bound=ABC", $"{consumer}.out", "and a request that binds reaches its handler");
             AssertContains("result-fault=422 application/problem+json NotUpperCase", $"{consumer}.out", "and a fault as problem details with its mapped status");
             AssertContains("result-responses=200,400,422", $"{consumer}.out", "the document lists the value and each mapped status");
             AssertContains("fault-kind=404 NotFound The account does not exist. ACC-NotFound", $"{consumer}.out", "a fault set is answered by its kind, its description the detail, the host's extension from the fault feature");

@@ -50,8 +50,21 @@ public static class GeneratedFactories
     {
         if (result.TryGetValue(out var value, out var fault)) return value;
 
-        throw new FormatException($"{typeof(TValueObject).Name} refused the input ({FaultText.Of(fault)}).{Refusals.RefusedValue}");
+        var text = FaultText.Of(fault);
+
+        // The fault travels with the refusal, for GeneratedParsableAttribute.Reads: the message names it for a
+        // reader, and no code should take it from a message.
+        throw new FormatException($"{typeof(TValueObject).Name} refused the input ({text}).{Refusals.RefusedValue}") { Data = { [RefusedFault] = new Refused(fault, text) } };
     }
+
+    /// <summary>The key under which <see cref="OrFormatException{TValueObject, TFault}"/> leaves the fault in the exception's data.</summary>
+    private static readonly object RefusedFault = new();
+
+    private sealed record Refused(object Fault, string? Text);
+
+    /// <summary>The fault <see cref="OrFormatException{TValueObject, TFault}"/> threw <paramref name="refusal"/> for, and what it prints.</summary>
+    internal static (object Fault, string? Text)? RefusedWith(FormatException refusal) =>
+        refusal.Data[RefusedFault] is Refused refused ? (refused.Fault, refused.Text) : null;
 
     /// <summary>
     /// Unwraps a result whose input the call site has declared it owns, and throws if the value

@@ -1,7 +1,7 @@
 # 0039. A value object's fault does not become a validation error
 
 Date: 2026-10-11
-Status: accepted
+Status: superseded by 0152
 
 Context: 2026-10-11, phase 12,
 spikes/ValidationFaults.

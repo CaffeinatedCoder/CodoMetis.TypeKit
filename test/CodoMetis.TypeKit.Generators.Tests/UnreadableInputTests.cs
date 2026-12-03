@@ -131,6 +131,30 @@ public sealed class UnreadableInputTests
         ProbeInstant.TryParse(Secret, null, out _).ShouldBeFalse();
     }
 
+    /// <summary>
+    /// The attribute run-time code asks why a text was refused (<see cref="CodoMetis.TypeKit.CompilerServices.GeneratedParsableAttribute"/>)
+    /// answers <see langword="false"/> with no fault, and throws nothing: where the strategy's inner parse throws,
+    /// that exception, which names no input, stops inside it.
+    /// </summary>
+    [Theory]
+    [InlineData(typeof(ProbeCount))]
+    [InlineData(typeof(ProbePercentage))]
+    [InlineData(typeof(ProbeTimestamp))]
+    [InlineData(typeof(ProbeId))]
+    [InlineData(typeof(ProbeWeekday))]
+    [InlineData(typeof(ProbeSku))]
+    [InlineData(typeof(ProbeIsbn))]
+    [InlineData(typeof(ProbeInstant))]
+    [InlineData(typeof(ProbeLocalDate))]
+    public void The_parsable_attribute_answers_false_without_a_fault_and_throws_nothing(Type type)
+    {
+        var entry = (CodoMetis.TypeKit.CompilerServices.GeneratedParsableAttribute)Attribute.GetCustomAttribute(type, typeof(CodoMetis.TypeKit.CompilerServices.GeneratedParsableAttribute), inherit: false)!;
+
+        entry.Reads(Secret, null, out var fault, out var faultText).ShouldBeFalse();
+        fault.ShouldBeNull();
+        faultText.ShouldBeNull();
+    }
+
     /// <summary>The strategies without a <c>TryParse</c> still parse what their type reads.</summary>
     [Fact]
     public void A_static_Parse_and_a_string_constructor_still_parse()
