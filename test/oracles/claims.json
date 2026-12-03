@@ -2263,6 +2263,60 @@
     ]
   },
   {
+    "id": "C32-union-classifier-shared-token-still-throws",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "A token two cases share, a string for `union(Sku, OrderId)`, still throws a `JsonException`, as it does for `union(string, Guid)`.",
+    "claim": "A token two cases share, a string for `union(Sku, OrderId)`, still throws a `JsonException`, as it does for `union(string, Guid)`.",
+    "oracle": "claim",
+    "surfaces": [
+      "ValueObjectUnionClassifier.*"
+    ],
+    "heldBy": [
+      "UnionClassifierTests",
+      "UnionCaseTests"
+    ]
+  },
+  {
+    "id": "C32-union-classifier-takes-the-wrapped-types-tokens",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "A value object takes the tokens its underlying type writes under your options, and a closed set takes a string.",
+    "claim": "A value object takes the tokens its underlying type writes under your options, and a closed set takes a string.",
+    "oracle": "claim",
+    "surfaces": [
+      "ValueObjectUnionClassifier.*"
+    ],
+    "heldBy": [
+      "UnionClassifierTests"
+    ]
+  },
+  {
+    "id": "C32-union-classifier-under-asp-net-core-options",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "ASP.NET Core's JSON options also read a number from a string, so there a string beside a number case is shared, for `union(Guid, int)` too.",
+    "claim": "ASP.NET Core's JSON options also read a number from a string, so there a string beside a number case is shared, for `union(Guid, int)` too.",
+    "oracle": "claim",
+    "surfaces": [
+      "ValueObjectUnionClassifier.*"
+    ],
+    "heldBy": [
+      "UnionRequestTests"
+    ]
+  },
+  {
+    "id": "C32-union-names-the-classifier",
+    "source": "docs/json.md#the-wrapped-types-json",
+    "quote": "You can name the classifier on one union instead, `[JsonUnion(TypeClassifier = typeof(ValueObjectUnionClassifier))]`, and the build then stops warning about that union (SYSLIB1227).",
+    "claim": "You can name the classifier on one union instead, `[JsonUnion(TypeClassifier = typeof(ValueObjectUnionClassifier))]`, and the build then stops warning about that union (SYSLIB1227).",
+    "oracle": "claim",
+    "surfaces": [
+      "ValueObjectUnionClassifier.*"
+    ],
+    "heldBy": [
+      "UnionClassifierTests",
+      "KB079"
+    ]
+  },
+  {
     "id": "C32-union-over-value-objects-is-written-as-what-they-wrap",
     "source": "docs/json.md#the-wrapped-types-json",
     "quote": "`union(OrderId, int)` is written as `union(Guid, int)` is, byte for byte, and `\"…\"` reads back as the `OrderId` case.",
@@ -2291,17 +2345,17 @@
     ]
   },
   {
-    "id": "C32-union-with-a-classifier-reads-both-cases",
+    "id": "C32-union-with-the-classifier-reads-the-other-case",
     "source": "docs/json.md#the-wrapped-types-json",
-    "quote": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
-    "claim": "Give the union a classifier that names the case for each token, `[JsonUnion(TypeClassifier = typeof(...))]`, and both cases read back.",
+    "quote": "Add `options.TypeClassifiers.Add(new ValueObjectUnionClassifier())` once, and every such union reads `5` too, as `union(Guid, int)` does.",
+    "claim": "Add `options.TypeClassifiers.Add(new ValueObjectUnionClassifier())` once, and every such union reads `5` too, as `union(Guid, int)` does.",
     "oracle": "claim",
     "surfaces": [
-      "IPlainValueObject.*"
+      "ValueObjectUnionClassifier.*"
     ],
     "heldBy": [
-      "UnionJsonTests",
-      "KB079"
+      "UnionClassifierTests",
+      "UnionCaseTests"
     ]
   },
   {

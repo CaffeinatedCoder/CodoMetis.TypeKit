@@ -661,6 +661,7 @@ namespace ConsumerSmokeTest
             {
                 AssertContains("union-json=5 \"a\" a 5", $"{consumer}.out", "a value object over a C# 15 union writes and reads each case as the union does, through a context that lists the union");
                 AssertContains("union-no-case=THREW ArgumentNullException: Ref wraps no null.", $"{consumer}.out", "From rejects a union that holds no case");
+                AssertContains("union-classified=5 ABC 5 Open", $"{consumer}.out", "ValueObjectUnionClassifier reads a union over a value object and one over a closed set by token under Native AOT, named on the union and from the options");
                 AssertContains("""closed-json={"$type":"Disc","Radius":2} Disc { Radius = 2 }""", $"{consumer}.out", "a value object over a closed hierarchy writes and reads its discriminator");
                 AssertContains("""net11-numbers={"Price":3.75,"Signal":0.5,"Counts":{"3.75":1}} "3.75" 3.750 3.750 -2""", $"{consumer}.out", "a value object over Decimal128 or BFloat16 writes, reads, parses, formats and adds as the wrapped type, through a context that lists neither");
             }

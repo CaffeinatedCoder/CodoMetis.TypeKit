@@ -32,5 +32,8 @@ So for TypeKit: a classifier is the way to read a union over value objects as th
 reads. The application can write one per union today; TypeKit knows what each value object wraps and could provide it
 (issue 322).
 
-Not measured: `TypeClassifiers` on the options, a factory that answers several unions, a classifier that reads ahead
-(the reader is passed by reference), and the ASP.NET Core options.
+Not measured here: a classifier that reads ahead (the reader is passed by reference). `TypeClassifiers` on the
+options and a factory that answers several unions are
+[KB-091](KB-091-a-classifier-in-the-options-is-asked-for-every-union-and-a-case-s-schema-names-its-tokens.md), and the
+ASP.NET Core options carry one through `ConfigureHttpJsonOptions` (`UnionRequestTests`). TypeKit provides the
+classifier since issue 322 (decision 151).

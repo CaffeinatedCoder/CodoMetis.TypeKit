@@ -86,6 +86,17 @@ await Check("union-json", async () =>
     $"{JsonSerializer.Serialize(Ref.From(5), ShopJson.Default.Ref)} {JsonSerializer.Serialize(Ref.From("a"), ShopJson.Default.Ref)} " +
     $"{JsonSerializer.Deserialize("\"a\"", ShopJson.Default.Ref).Value.Value} {JsonSerializer.Deserialize("5", ShopJson.Default.Ref).Value.Value}");
 await Check("union-no-case", async () => Ref.From(default).ToString());
+// A union over a value object and one over a closed set, read by TypeKit's classifier: named on the first union, and
+// in the options for the second, through a context that lists neither wrapped type for them.
+await Check("union-classified", async () =>
+{
+    var options = new JsonSerializerOptions { TypeInfoResolver = ShopJson.Default };
+    options.TypeClassifiers.Add(new CodoMetis.TypeKit.ValueObjects.ValueObjectUnionClassifier());
+    var codes = (System.Text.Json.Serialization.Metadata.JsonTypeInfo<CodeOrNumber>)options.GetTypeInfo(typeof(CodeOrNumber));
+    var statuses = (System.Text.Json.Serialization.Metadata.JsonTypeInfo<StatusOrNumber>)options.GetTypeInfo(typeof(StatusOrNumber));
+    return $"{JsonSerializer.Deserialize("5", ShopJson.Default.CodeOrNumber).Value} {JsonSerializer.Deserialize("\"ABC\"", codes).Value} " +
+           $"{JsonSerializer.Deserialize("5", statuses).Value} {JsonSerializer.Deserialize("\"Open\"", statuses).Value}";
+});
 await Check("closed-json", async () =>
 {
     var figure = JsonSerializer.Serialize(FigureId.From(new Disc(2)), ShopJson.Default.FigureId);
@@ -262,6 +273,8 @@ public sealed class StringsFactory : JsonConverterFactory
 // A union and a closed hierarchy have no converter of their own to build a contract from, so the context lists them.
 [JsonSerializable(typeof(Ref))]
 [JsonSerializable(typeof(NumberOrText))]
+[JsonSerializable(typeof(CodeOrNumber))]
+[JsonSerializable(typeof(StatusOrNumber))]
 [JsonSerializable(typeof(FigureId))]
 [JsonSerializable(typeof(Figure))]
 [JsonSerializable(typeof(Prices))]

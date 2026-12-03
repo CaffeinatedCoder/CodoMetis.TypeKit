@@ -349,6 +349,13 @@ still written, because a class's default is `null`. Add it with `WithAddedModifi
 [JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#leaving-out-a-default)
 page shows how.
 
+`ValueObjectUnionClassifier`, on .NET 11, reads a C# 15 union whose cases include a value object or a closed
+set as the same union over the underlying types reads. Without it the serializer can't tell which JSON token
+such a case takes, so `union(OrderId, int)` reads no number. Add it once with
+`options.TypeClassifiers.Add(new ValueObjectUnionClassifier())`. The
+[JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/json.md#the-wrapped-types-json)
+page says what each case takes.
+
 ## Not wire types
 
 `Option` and `Result` never go over the wire. The one wire type in this package is `Patch<T>`, a

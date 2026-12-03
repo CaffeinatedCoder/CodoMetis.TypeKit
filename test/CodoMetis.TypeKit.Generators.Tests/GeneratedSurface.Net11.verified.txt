@@ -139,6 +139,394 @@ BFloat16AmountClass
   static op_UnaryPlus(BFloat16AmountClass) : BFloat16AmountClass [IUnaryPlusOperators<BFloat16AmountClass, BFloat16AmountClass>.op_UnaryPlus]
   extension static BFloat16AmountClassExtensions.GetValue(BFloat16AmountClass) : BFloat16 [IValueObject<BFloat16AmountClass, BFloat16>.Value]
   extension static BFloat16AmountClassExtensions.ValueOrNull(BFloat16AmountClass) : BFloat16? [IValueObject<BFloat16AmountClass, BFloat16>.Value]
+CaseAmount
+  CompareTo(CaseAmount) : Int32 [IComparable<CaseAmount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseAmount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Decimal [IValueObject<CaseAmount, Decimal>.Value]
+  attribute GeneratedValueObjectAttribute<CaseAmount, Decimal>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseAmount>
+  implements IComparisonOperators<CaseAmount, CaseAmount, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseAmount, CaseAmount, Boolean>
+  implements IEquatable<CaseAmount>
+  implements IFormattable
+  implements IMinMaxValue<CaseAmount>
+  implements IParsable<CaseAmount>
+  implements IPlainValueObject<CaseAmount, Decimal>
+  implements ISpanFormattable
+  implements ISpanParsable<CaseAmount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<CaseAmount>
+  implements IValue<Decimal>
+  implements IValueObject<CaseAmount, Decimal>
+  implements IValueObjectMaterializer<CaseAmount, Decimal>
+  nested CaseAmountJsonConverter : JsonConverter<CaseAmount>, IStoredJsonConverterSource [IValue<Decimal>.CaseAmountJsonConverter]
+  nested CaseAmountTypeConverter : TypeConverter [IValue<Decimal>.CaseAmountTypeConverter]
+  new()
+  static From(Decimal) : CaseAmount [IPlainValueObject<CaseAmount, Decimal>.From]
+  static MaxValue : CaseAmount [IMinMaxValue<CaseAmount>.MaxValue]
+  static MinValue : CaseAmount [IMinMaxValue<CaseAmount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : CaseAmount [IUtf8SpanParsable<CaseAmount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseAmount [ISpanParsable<CaseAmount>.Parse]
+  static Parse(String, IFormatProvider) : CaseAmount [IParsable<CaseAmount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out CaseAmount) : Boolean [IUtf8SpanParsable<CaseAmount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseAmount) : Boolean [ISpanParsable<CaseAmount>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseAmount) : Boolean [IParsable<CaseAmount>.TryParse]
+  static op_Equality(CaseAmount, CaseAmount) : Boolean
+  static op_GreaterThan(CaseAmount, CaseAmount) : Boolean [IComparisonOperators<CaseAmount, CaseAmount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseAmount, CaseAmount) : Boolean [IComparisonOperators<CaseAmount, CaseAmount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseAmount, CaseAmount) : Boolean
+  static op_LessThan(CaseAmount, CaseAmount) : Boolean [IComparisonOperators<CaseAmount, CaseAmount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseAmount, CaseAmount) : Boolean [IComparisonOperators<CaseAmount, CaseAmount, Boolean>.op_LessThanOrEqual]
+  extension static CaseAmountExtensions.GetValue(CaseAmount) : Decimal [IValueObject<CaseAmount, Decimal>.Value]
+  extension static CaseAmountExtensions.ValueOrNull(CaseAmount?) : Decimal? [IValueObject<CaseAmount, Decimal>.Value]
+CaseCount
+  CompareTo(CaseCount) : Int32 [IComparable<CaseCount>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseCount) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Int32 [IValueObject<CaseCount, Int32>.Value]
+  attribute GeneratedValueObjectAttribute<CaseCount, Int32>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseCount>
+  implements IComparisonOperators<CaseCount, CaseCount, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseCount, CaseCount, Boolean>
+  implements IEquatable<CaseCount>
+  implements IFormattable
+  implements IMinMaxValue<CaseCount>
+  implements IParsable<CaseCount>
+  implements IPlainValueObject<CaseCount, Int32>
+  implements ISpanFormattable
+  implements ISpanParsable<CaseCount>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<CaseCount>
+  implements IValue<Int32>
+  implements IValueObject<CaseCount, Int32>
+  implements IValueObjectMaterializer<CaseCount, Int32>
+  nested CaseCountJsonConverter : JsonConverter<CaseCount>, IStoredJsonConverterSource [IValue<Int32>.CaseCountJsonConverter]
+  nested CaseCountTypeConverter : TypeConverter [IValue<Int32>.CaseCountTypeConverter]
+  new()
+  static From(Int32) : CaseCount [IPlainValueObject<CaseCount, Int32>.From]
+  static MaxValue : CaseCount [IMinMaxValue<CaseCount>.MaxValue]
+  static MinValue : CaseCount [IMinMaxValue<CaseCount>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : CaseCount [IUtf8SpanParsable<CaseCount>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseCount [ISpanParsable<CaseCount>.Parse]
+  static Parse(String, IFormatProvider) : CaseCount [IParsable<CaseCount>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out CaseCount) : Boolean [IUtf8SpanParsable<CaseCount>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseCount) : Boolean [ISpanParsable<CaseCount>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseCount) : Boolean [IParsable<CaseCount>.TryParse]
+  static op_Equality(CaseCount, CaseCount) : Boolean
+  static op_GreaterThan(CaseCount, CaseCount) : Boolean [IComparisonOperators<CaseCount, CaseCount, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseCount, CaseCount) : Boolean [IComparisonOperators<CaseCount, CaseCount, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseCount, CaseCount) : Boolean
+  static op_LessThan(CaseCount, CaseCount) : Boolean [IComparisonOperators<CaseCount, CaseCount, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseCount, CaseCount) : Boolean [IComparisonOperators<CaseCount, CaseCount, Boolean>.op_LessThanOrEqual]
+  extension static CaseCountExtensions.GetValue(CaseCount) : Int32 [IValueObject<CaseCount, Int32>.Value]
+  extension static CaseCountExtensions.ValueOrNull(CaseCount?) : Int32? [IValueObject<CaseCount, Int32>.Value]
+CaseFlag
+  CompareTo(CaseFlag) : Int32 [IComparable<CaseFlag>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseFlag) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : Boolean [IValueObject<CaseFlag, Boolean>.Value]
+  attribute GeneratedValueObjectAttribute<CaseFlag, Boolean>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseFlag>
+  implements IComparisonOperators<CaseFlag, CaseFlag, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseFlag, CaseFlag, Boolean>
+  implements IEquatable<CaseFlag>
+  implements IFormattable
+  implements IParsable<CaseFlag>
+  implements IPlainValueObject<CaseFlag, Boolean>
+  implements ISpanParsable<CaseFlag>
+  implements IValue<Boolean>
+  implements IValueObject<CaseFlag, Boolean>
+  implements IValueObjectMaterializer<CaseFlag, Boolean>
+  nested CaseFlagJsonConverter : JsonConverter<CaseFlag>, IStoredJsonConverterSource [IValue<Boolean>.CaseFlagJsonConverter]
+  nested CaseFlagTypeConverter : TypeConverter [IValue<Boolean>.CaseFlagTypeConverter]
+  new()
+  static From(Boolean) : CaseFlag [IPlainValueObject<CaseFlag, Boolean>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseFlag [ISpanParsable<CaseFlag>.Parse]
+  static Parse(String, IFormatProvider) : CaseFlag [IParsable<CaseFlag>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseFlag) : Boolean [ISpanParsable<CaseFlag>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseFlag) : Boolean [IParsable<CaseFlag>.TryParse]
+  static op_Equality(CaseFlag, CaseFlag) : Boolean
+  static op_GreaterThan(CaseFlag, CaseFlag) : Boolean [IComparisonOperators<CaseFlag, CaseFlag, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseFlag, CaseFlag) : Boolean [IComparisonOperators<CaseFlag, CaseFlag, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseFlag, CaseFlag) : Boolean
+  static op_LessThan(CaseFlag, CaseFlag) : Boolean [IComparisonOperators<CaseFlag, CaseFlag, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseFlag, CaseFlag) : Boolean [IComparisonOperators<CaseFlag, CaseFlag, Boolean>.op_LessThanOrEqual]
+  extension static CaseFlagExtensions.GetValue(CaseFlag) : Boolean [IValueObject<CaseFlag, Boolean>.Value]
+  extension static CaseFlagExtensions.ValueOrNull(CaseFlag?) : Boolean? [IValueObject<CaseFlag, Boolean>.Value]
+CaseId
+  CompareTo(CaseId) : Int32 [IComparable<CaseId>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseId) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Guid [IValueObject<CaseId, Guid>.Value]
+  attribute GeneratedValueObjectAttribute<CaseId, Guid>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseId>
+  implements IComparisonOperators<CaseId, CaseId, Boolean>
+  implements IEqualityOperators<CaseId, CaseId, Boolean>
+  implements IEquatable<CaseId>
+  implements IFormattable
+  implements IParsable<CaseId>
+  implements IPlainValueObject<CaseId, Guid>
+  implements ISpanFormattable
+  implements ISpanParsable<CaseId>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<CaseId>
+  implements IValue<Guid>
+  implements IValueObject<CaseId, Guid>
+  implements IValueObjectMaterializer<CaseId, Guid>
+  nested CaseIdJsonConverter : JsonConverter<CaseId>, IStoredJsonConverterSource [IValue<Guid>.CaseIdJsonConverter]
+  nested CaseIdTypeConverter : TypeConverter [IValue<Guid>.CaseIdTypeConverter]
+  new()
+  static From(Guid) : CaseId [IPlainValueObject<CaseId, Guid>.From]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : CaseId [IUtf8SpanParsable<CaseId>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseId [ISpanParsable<CaseId>.Parse]
+  static Parse(String, IFormatProvider) : CaseId [IParsable<CaseId>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out CaseId) : Boolean [IUtf8SpanParsable<CaseId>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseId) : Boolean [ISpanParsable<CaseId>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseId) : Boolean [IParsable<CaseId>.TryParse]
+  static op_Equality(CaseId, CaseId) : Boolean
+  static op_GreaterThan(CaseId, CaseId) : Boolean [IComparisonOperators<CaseId, CaseId, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseId, CaseId) : Boolean [IComparisonOperators<CaseId, CaseId, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseId, CaseId) : Boolean
+  static op_LessThan(CaseId, CaseId) : Boolean [IComparisonOperators<CaseId, CaseId, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseId, CaseId) : Boolean [IComparisonOperators<CaseId, CaseId, Boolean>.op_LessThanOrEqual]
+  extension static CaseIdExtensions.GetValue(CaseId) : Guid [IValueObject<CaseId, Guid>.Value]
+  extension static CaseIdExtensions.ValueOrNull(CaseId?) : Guid? [IValueObject<CaseId, Guid>.Value]
+CaseLabel
+  <Clone>$() : CaseLabel
+  CompareTo(CaseLabel) : Int32 [IComparable<CaseLabel>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseLabel) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : String [IValueObject<CaseLabel, String>.Value]
+  attribute GeneratedValueObjectAttribute<CaseLabel, String>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseLabel>
+  implements IComparisonOperators<CaseLabel, CaseLabel, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseLabel, CaseLabel, Boolean>
+  implements IEquatable<CaseLabel>
+  implements IFormattable
+  implements IParsable<CaseLabel>
+  implements IPlainValueObject<CaseLabel, String>
+  implements ISpanParsable<CaseLabel>
+  implements IValue<String>
+  implements IValueObject<CaseLabel, String>
+  implements IValueObjectMaterializer<CaseLabel, String>
+  nested CaseLabelJsonConverter : JsonConverter<CaseLabel>, IStoredJsonConverterSource [IValue<String>.CaseLabelJsonConverter]
+  nested CaseLabelTypeConverter : TypeConverter [IValue<String>.CaseLabelTypeConverter]
+  static From(String) : CaseLabel [IPlainValueObject<CaseLabel, String>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseLabel [ISpanParsable<CaseLabel>.Parse]
+  static Parse(String, IFormatProvider) : CaseLabel [IParsable<CaseLabel>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseLabel) : Boolean [ISpanParsable<CaseLabel>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseLabel) : Boolean [IParsable<CaseLabel>.TryParse]
+  static op_Equality(CaseLabel, CaseLabel) : Boolean
+  static op_GreaterThan(CaseLabel, CaseLabel) : Boolean [IComparisonOperators<CaseLabel, CaseLabel, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseLabel, CaseLabel) : Boolean [IComparisonOperators<CaseLabel, CaseLabel, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseLabel, CaseLabel) : Boolean
+  static op_LessThan(CaseLabel, CaseLabel) : Boolean [IComparisonOperators<CaseLabel, CaseLabel, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseLabel, CaseLabel) : Boolean [IComparisonOperators<CaseLabel, CaseLabel, Boolean>.op_LessThanOrEqual]
+  extension static CaseLabelExtensions.GetValue(CaseLabel) : String [IValueObject<CaseLabel, String>.Value]
+  extension static CaseLabelExtensions.ValueOrNull(CaseLabel) : String [IValueObject<CaseLabel, String>.Value]
+CaseMoment
+  CompareTo(CaseMoment) : Int32 [IComparable<CaseMoment>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseMoment) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : DateTime [IValueObject<CaseMoment, DateTime>.Value]
+  attribute GeneratedValueObjectAttribute<CaseMoment, DateTime>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseMoment>
+  implements IComparisonOperators<CaseMoment, CaseMoment, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseMoment, CaseMoment, Boolean>
+  implements IEquatable<CaseMoment>
+  implements IFormattable
+  implements IMinMaxValue<CaseMoment>
+  implements IParsable<CaseMoment>
+  implements IPlainValueObject<CaseMoment, DateTime>
+  implements ISpanFormattable
+  implements ISpanParsable<CaseMoment>
+  implements IUtf8SpanFormattable
+  implements IValue<DateTime>
+  implements IValueObject<CaseMoment, DateTime>
+  implements IValueObjectMaterializer<CaseMoment, DateTime>
+  nested CaseMomentJsonConverter : JsonConverter<CaseMoment>, IStoredJsonConverterSource [IValue<DateTime>.CaseMomentJsonConverter]
+  nested CaseMomentTypeConverter : TypeConverter [IValue<DateTime>.CaseMomentTypeConverter]
+  new()
+  static From(DateTime) : CaseMoment [IPlainValueObject<CaseMoment, DateTime>.From]
+  static MaxValue : CaseMoment [IMinMaxValue<CaseMoment>.MaxValue]
+  static MinValue : CaseMoment [IMinMaxValue<CaseMoment>.MinValue]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseMoment [ISpanParsable<CaseMoment>.Parse]
+  static Parse(String, IFormatProvider) : CaseMoment [IParsable<CaseMoment>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseMoment) : Boolean [ISpanParsable<CaseMoment>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseMoment) : Boolean [IParsable<CaseMoment>.TryParse]
+  static op_Equality(CaseMoment, CaseMoment) : Boolean
+  static op_GreaterThan(CaseMoment, CaseMoment) : Boolean [IComparisonOperators<CaseMoment, CaseMoment, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseMoment, CaseMoment) : Boolean [IComparisonOperators<CaseMoment, CaseMoment, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseMoment, CaseMoment) : Boolean
+  static op_LessThan(CaseMoment, CaseMoment) : Boolean [IComparisonOperators<CaseMoment, CaseMoment, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseMoment, CaseMoment) : Boolean [IComparisonOperators<CaseMoment, CaseMoment, Boolean>.op_LessThanOrEqual]
+  extension static CaseMomentExtensions.GetValue(CaseMoment) : DateTime [IValueObject<CaseMoment, DateTime>.Value]
+  extension static CaseMomentExtensions.ValueOrNull(CaseMoment?) : DateTime? [IValueObject<CaseMoment, DateTime>.Value]
+CaseRatio
+  CompareTo(CaseRatio) : Int32 [IComparable<CaseRatio>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseRatio) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
+  TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
+  Value : Double [IValueObject<CaseRatio, Double>.Value]
+  attribute GeneratedValueObjectAttribute<CaseRatio, Double>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseRatio>
+  implements IComparisonOperators<CaseRatio, CaseRatio, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseRatio, CaseRatio, Boolean>
+  implements IEquatable<CaseRatio>
+  implements IFormattable
+  implements IMinMaxValue<CaseRatio>
+  implements IParsable<CaseRatio>
+  implements IPlainValueObject<CaseRatio, Double>
+  implements ISpanFormattable
+  implements ISpanParsable<CaseRatio>
+  implements IUtf8SpanFormattable
+  implements IUtf8SpanParsable<CaseRatio>
+  implements IValue<Double>
+  implements IValueObject<CaseRatio, Double>
+  implements IValueObjectMaterializer<CaseRatio, Double>
+  nested CaseRatioJsonConverter : JsonConverter<CaseRatio>, IStoredJsonConverterSource [IValue<Double>.CaseRatioJsonConverter]
+  nested CaseRatioTypeConverter : TypeConverter [IValue<Double>.CaseRatioTypeConverter]
+  new()
+  static From(Double) : CaseRatio [IPlainValueObject<CaseRatio, Double>.From]
+  static MaxValue : CaseRatio [IMinMaxValue<CaseRatio>.MaxValue]
+  static MinValue : CaseRatio [IMinMaxValue<CaseRatio>.MinValue]
+  static Parse(ReadOnlySpan<Byte>, IFormatProvider) : CaseRatio [IUtf8SpanParsable<CaseRatio>.Parse]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseRatio [ISpanParsable<CaseRatio>.Parse]
+  static Parse(String, IFormatProvider) : CaseRatio [IParsable<CaseRatio>.Parse]
+  static TryParse(ReadOnlySpan<Byte>, IFormatProvider, out CaseRatio) : Boolean [IUtf8SpanParsable<CaseRatio>.TryParse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseRatio) : Boolean [ISpanParsable<CaseRatio>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseRatio) : Boolean [IParsable<CaseRatio>.TryParse]
+  static op_Equality(CaseRatio, CaseRatio) : Boolean
+  static op_GreaterThan(CaseRatio, CaseRatio) : Boolean [IComparisonOperators<CaseRatio, CaseRatio, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseRatio, CaseRatio) : Boolean [IComparisonOperators<CaseRatio, CaseRatio, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseRatio, CaseRatio) : Boolean
+  static op_LessThan(CaseRatio, CaseRatio) : Boolean [IComparisonOperators<CaseRatio, CaseRatio, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseRatio, CaseRatio) : Boolean [IComparisonOperators<CaseRatio, CaseRatio, Boolean>.op_LessThanOrEqual]
+  extension static CaseRatioExtensions.GetValue(CaseRatio) : Double [IValueObject<CaseRatio, Double>.Value]
+  extension static CaseRatioExtensions.ValueOrNull(CaseRatio?) : Double? [IValueObject<CaseRatio, Double>.Value]
+CaseSku
+  CompareTo(CaseSku) : Int32 [IComparable<CaseSku>.CompareTo]
+  CompareTo(Object) : Int32 [IComparable.CompareTo]
+  Equals(CaseSku) : Boolean
+  Equals(Object) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : String [IValueObject<CaseSku, String>.Value]
+  attribute GeneratedValueObjectAttribute<CaseSku, String>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IComparable
+  implements IComparable<CaseSku>
+  implements IComparisonOperators<CaseSku, CaseSku, Boolean>
+  implements IConvertible
+  implements IEqualityOperators<CaseSku, CaseSku, Boolean>
+  implements IEquatable<CaseSku>
+  implements IFormattable
+  implements IParsable<CaseSku>
+  implements IPlainValueObject<CaseSku, String>
+  implements ISpanParsable<CaseSku>
+  implements IValue<String>
+  implements IValueObject<CaseSku, String>
+  implements IValueObjectMaterializer<CaseSku, String>
+  nested CaseSkuJsonConverter : JsonConverter<CaseSku>, IStoredJsonConverterSource [IValue<String>.CaseSkuJsonConverter]
+  nested CaseSkuTypeConverter : TypeConverter [IValue<String>.CaseSkuTypeConverter]
+  new()
+  static From(String) : CaseSku [IPlainValueObject<CaseSku, String>.From]
+  static Parse(ReadOnlySpan<Char>, IFormatProvider) : CaseSku [ISpanParsable<CaseSku>.Parse]
+  static Parse(String, IFormatProvider) : CaseSku [IParsable<CaseSku>.Parse]
+  static TryParse(ReadOnlySpan<Char>, IFormatProvider, out CaseSku) : Boolean [ISpanParsable<CaseSku>.TryParse]
+  static TryParse(String, IFormatProvider, out CaseSku) : Boolean [IParsable<CaseSku>.TryParse]
+  static op_Equality(CaseSku, CaseSku) : Boolean
+  static op_GreaterThan(CaseSku, CaseSku) : Boolean [IComparisonOperators<CaseSku, CaseSku, Boolean>.op_GreaterThan]
+  static op_GreaterThanOrEqual(CaseSku, CaseSku) : Boolean [IComparisonOperators<CaseSku, CaseSku, Boolean>.op_GreaterThanOrEqual]
+  static op_Inequality(CaseSku, CaseSku) : Boolean
+  static op_LessThan(CaseSku, CaseSku) : Boolean [IComparisonOperators<CaseSku, CaseSku, Boolean>.op_LessThan]
+  static op_LessThanOrEqual(CaseSku, CaseSku) : Boolean [IComparisonOperators<CaseSku, CaseSku, Boolean>.op_LessThanOrEqual]
+  extension static CaseSkuExtensions.GetValue(CaseSku) : String [IValueObject<CaseSku, String>.Value]
+  extension static CaseSkuExtensions.ValueOrNull(CaseSku?) : String [IValueObject<CaseSku, String>.Value]
+CaseStatus
+  Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<CaseStatus>.Match]
+  Name : String [IClosedSet<CaseStatus>.Name]
+  QualifiedName : String [IClosedSet<CaseStatus>.QualifiedName]
+  ToString() : String [IClosedSet<CaseStatus>.ToString]
+  attribute GeneratedClosedSetAttribute<CaseStatus>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<CaseStatus>
+  implements IParsable<CaseStatus>
+  nested CaseStatusJsonConverter : JsonConverter<CaseStatus> [IClosedSet<CaseStatus>.CaseStatusJsonConverter]
+  nested CaseStatusTypeConverter : TypeConverter [IClosedSet<CaseStatus>.CaseStatusTypeConverter]
+  static All : IReadOnlyList<CaseStatus> [IClosedSet<CaseStatus>.All]
+  static Parse(String) : CaseStatus [IClosedSet<CaseStatus>.Parse]
+  static Parse(String, Boolean) : CaseStatus [IClosedSet<CaseStatus>.Parse]
+  static TryParse(String, Boolean, out CaseStatus) : Boolean [IClosedSet<CaseStatus>.TryParse]
+  static TryParse(String, out CaseStatus) : Boolean [IClosedSet<CaseStatus>.TryParse]
 CheckedPet
   Equals(CheckedPet) : Boolean
   Equals(Object) : Boolean

@@ -2,6 +2,7 @@ using System.Runtime.CompilerServices;
 using System.Text.Json;
 using System.Text.Json.Serialization.Metadata;
 using CodoMetis.TypeKit.Generators.Probes;
+using CodoMetis.TypeKit.ValueObjects;
 
 namespace CodoMetis.TypeKit.Unions.Tests;
 
@@ -91,7 +92,58 @@ public sealed class UnionCaseTests
         row.ReadBack(json, options).ShouldBe(row.Original, $"{shape} under {resolver}");
     }
 
+    /// <summary>
+    /// With <see cref="ValueObjectUnionClassifier"/> in the options every shape reads the other case's token too, as the
+    /// union over the wrapped type does, in a project that has no generators (issue 322). Without it that token is
+    /// ambiguous (KB-075), which the first lines hold as the control.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(Cells))]
+    public void With_the_classifier_the_other_case_s_token_is_read_too(string shape, string resolver)
+    {
+        var row = Shapes[shape];
+        var plain = Resolvers[resolver]();
+        var options = Resolvers[resolver]();
+        options.TypeClassifiers.Add(new ValueObjectUnionClassifier());
+
+        JsonSerializer.Deserialize<TextOrFlag>("true", plain).Value.ShouldBe(true, "the control");
+        Should.Throw<JsonException>(() => row.ReadBack("true", plain)).Message.ShouldContain("is ambiguous for union type");
+
+        row.ReadBack("true", options).ShouldBe(true, $"{shape} under {resolver}");
+        row.ReadBack(row.Write(options), options).ShouldBe(row.Original, $"{shape} under {resolver}");
+    }
+
     public static TheoryData<string> ResolverNames => [.. Resolvers.Keys];
+
+    /// <summary>
+    /// The classifier picks the case and nothing more: a validated value object is still read by its own converter,
+    /// so its <c>Create</c> refuses what it refuses anywhere, without the text, and normalises what it accepts.
+    /// </summary>
+    [Theory]
+    [MemberData(nameof(ResolverNames))]
+    public void With_the_classifier_a_validated_case_is_still_validated(string resolver)
+    {
+        var options = Resolvers[resolver]();
+        options.TypeClassifiers.Add(new ValueObjectUnionClassifier());
+
+        JsonSerializer.Deserialize<CodeOrFlag>("\" ABC \"", options).Value.ShouldBe(ProbeCode.FromKnownGood("ABC"));
+
+        var refusal = Should.Throw<JsonException>(() => JsonSerializer.Deserialize<CodeOrFlag>("\"s3cr3t\"", options));
+        refusal.Message.ShouldContain(nameof(ProbeCode));
+        refusal.Message.ShouldNotContain("s3cr3t");
+    }
+
+    /// <summary>Two generated cases that both write a string share the token, and no document is given to either by a guess.</summary>
+    [Theory]
+    [MemberData(nameof(ResolverNames))]
+    public void With_the_classifier_two_cases_of_one_token_are_still_refused(string resolver)
+    {
+        var options = Resolvers[resolver]();
+        options.TypeClassifiers.Add(new ValueObjectUnionClassifier());
+
+        Should.Throw<JsonException>(() => JsonSerializer.Deserialize<NameOrStatus>("\"Open\"", options))
+              .Message.ShouldStartWith($"The custom type classifier for union type '{typeof(NameOrStatus)}' returned null for JSON token type 'String'");
+    }
 
     /// <summary>With neither case a case, the serializer had no union at all, and said so for every document.</summary>
     [Theory]
