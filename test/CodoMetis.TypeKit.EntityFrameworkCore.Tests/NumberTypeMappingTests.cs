@@ -12,7 +12,7 @@ public readonly partial record struct StoredBFloat16 : IValue<BFloat16>;
 
 /// <summary>
 /// EF Core 11 maps none of the number types .NET 11 adds, on any provider here, and a value object over one is
-/// refused as loudly as the type itself (issue 212, KB-083): the model cannot be built, and the message names the
+/// refused as loudly as the type itself (issue 212, KB-090): the model cannot be built, and the message names the
 /// property. Nothing is written in a column of another type. When a provider maps one, this fails, and the value
 /// object is then to map as the wrapped type does, as every other.
 /// </summary>
