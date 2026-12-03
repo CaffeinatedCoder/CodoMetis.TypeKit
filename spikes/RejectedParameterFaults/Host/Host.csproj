@@ -1,0 +1,19 @@
+<Project Sdk="Microsoft.NET.Sdk.Web">
+  <PropertyGroup>
+    <OutputType>Exe</OutputType>
+    <TargetFrameworks>net10.0;net11.0</TargetFrameworks>
+    <Nullable>enable</Nullable>
+    <ImplicitUsings>enable</ImplicitUsings>
+    <RootNamespace>RejectedParameterFaults</RootNamespace>
+    <!-- -p:Rdg=true compiles the endpoints with the Request Delegate Generator, as a Native AOT host does. -->
+    <EnableRequestDelegateGenerator Condition="'$(Rdg)' == 'true'">true</EnableRequestDelegateGenerator>
+    <DefineConstants Condition="'$(Rdg)' == 'true'">$(DefineConstants);RDG</DefineConstants>
+    <!-- -p:Aot=true publishes with Native AOT, which turns the generator on by itself. -->
+    <PublishAot Condition="'$(Aot)' == 'true'">true</PublishAot>
+    <DefineConstants Condition="'$(Aot)' == 'true'">$(DefineConstants);RDG;AOT</DefineConstants>
+    <InvariantGlobalization>true</InvariantGlobalization>
+  </PropertyGroup>
+  <ItemGroup>
+    <ProjectReference Include="../Domain/Domain.csproj" />
+  </ItemGroup>
+</Project>

@@ -10,6 +10,7 @@ BFloat16Amount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : BFloat16 [IValueObject<BFloat16Amount, BFloat16>.Value]
+  attribute GeneratedParsableAttribute<BFloat16Amount>
   attribute GeneratedValueObjectAttribute<BFloat16Amount, BFloat16>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -81,6 +82,7 @@ BFloat16AmountClass
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : BFloat16 [IValueObject<BFloat16AmountClass, BFloat16>.Value]
+  attribute GeneratedParsableAttribute<BFloat16AmountClass>
   attribute GeneratedValueObjectAttribute<BFloat16AmountClass, BFloat16>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -150,6 +152,7 @@ CaseAmount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal [IValueObject<CaseAmount, Decimal>.Value]
+  attribute GeneratedParsableAttribute<CaseAmount>
   attribute GeneratedValueObjectAttribute<CaseAmount, Decimal>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -201,6 +204,7 @@ CaseCount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Int32 [IValueObject<CaseCount, Int32>.Value]
+  attribute GeneratedParsableAttribute<CaseCount>
   attribute GeneratedValueObjectAttribute<CaseCount, Int32>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -250,6 +254,7 @@ CaseFlag
   ToString() : String
   ToString(String, IFormatProvider) : String [IFormattable.ToString]
   Value : Boolean [IValueObject<CaseFlag, Boolean>.Value]
+  attribute GeneratedParsableAttribute<CaseFlag>
   attribute GeneratedValueObjectAttribute<CaseFlag, Boolean>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -293,6 +298,7 @@ CaseId
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Guid [IValueObject<CaseId, Guid>.Value]
+  attribute GeneratedParsableAttribute<CaseId>
   attribute GeneratedValueObjectAttribute<CaseId, Guid>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -339,6 +345,7 @@ CaseLabel
   ToString() : String
   ToString(String, IFormatProvider) : String [IFormattable.ToString]
   Value : String [IValueObject<CaseLabel, String>.Value]
+  attribute GeneratedParsableAttribute<CaseLabel>
   attribute GeneratedValueObjectAttribute<CaseLabel, String>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -381,6 +388,7 @@ CaseMoment
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : DateTime [IValueObject<CaseMoment, DateTime>.Value]
+  attribute GeneratedParsableAttribute<CaseMoment>
   attribute GeneratedValueObjectAttribute<CaseMoment, DateTime>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -429,6 +437,7 @@ CaseRatio
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Double [IValueObject<CaseRatio, Double>.Value]
+  attribute GeneratedParsableAttribute<CaseRatio>
   attribute GeneratedValueObjectAttribute<CaseRatio, Double>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -478,6 +487,7 @@ CaseSku
   ToString() : String
   ToString(String, IFormatProvider) : String [IFormattable.ToString]
   Value : String [IValueObject<CaseSku, String>.Value]
+  attribute GeneratedParsableAttribute<CaseSku>
   attribute GeneratedValueObjectAttribute<CaseSku, String>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -563,6 +573,7 @@ Decimal128Amount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal128 [IValueObject<Decimal128Amount, Decimal128>.Value]
+  attribute GeneratedParsableAttribute<Decimal128Amount>
   attribute GeneratedValueObjectAttribute<Decimal128Amount, Decimal128>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -633,6 +644,7 @@ Decimal128Price
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal128 [IValueObject<Decimal128Price, Decimal128>.Value]
+  attribute GeneratedParsableAttribute<Decimal128Price>
   attribute GeneratedValueObjectAttribute<Decimal128Price, Decimal128>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -684,6 +696,7 @@ Decimal128Quote
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal128 [IValueObject<Decimal128Quote, Decimal128>.Value]
+  attribute GeneratedParsableAttribute<Decimal128Quote>
   attribute GeneratedValueObjectAttribute<Decimal128Quote, Decimal128>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -732,6 +745,7 @@ Decimal32Amount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal32 [IValueObject<Decimal32Amount, Decimal32>.Value]
+  attribute GeneratedParsableAttribute<Decimal32Amount>
   attribute GeneratedValueObjectAttribute<Decimal32Amount, Decimal32>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -802,6 +816,7 @@ Decimal64Amount
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal64 [IValueObject<Decimal64Amount, Decimal64>.Value]
+  attribute GeneratedParsableAttribute<Decimal64Amount>
   attribute GeneratedValueObjectAttribute<Decimal64Amount, Decimal64>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -873,6 +888,7 @@ Decimal64AmountClass
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Decimal64 [IValueObject<Decimal64AmountClass, Decimal64>.Value]
+  attribute GeneratedParsableAttribute<Decimal64AmountClass>
   attribute GeneratedValueObjectAttribute<Decimal64AmountClass, Decimal64>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -942,6 +958,7 @@ KeyOrderId
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Guid [IValueObject<KeyOrderId, Guid>.Value]
+  attribute GeneratedParsableAttribute<KeyOrderId>
   attribute GeneratedValueObjectAttribute<KeyOrderId, Guid>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -989,6 +1006,7 @@ KeyQuantity
   TryFormat(Span<Byte>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [IUtf8SpanFormattable.TryFormat]
   TryFormat(Span<Char>, out Int32, ReadOnlySpan<Char>, IFormatProvider) : Boolean [ISpanFormattable.TryFormat]
   Value : Int32 [IValueObject<KeyQuantity, Int32>.Value]
+  attribute GeneratedParsableAttribute<KeyQuantity>
   attribute GeneratedValueObjectAttribute<KeyQuantity, Int32>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -1038,6 +1056,7 @@ KeySku
   ToString() : String
   ToString(String, IFormatProvider) : String [IFormattable.ToString]
   Value : String [IValueObject<KeySku, String>.Value]
+  attribute GeneratedParsableAttribute<KeySku>
   attribute GeneratedValueObjectAttribute<KeySku, String>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute
@@ -1243,6 +1262,7 @@ Slug
   ToString() : String
   ToString(String, IFormatProvider) : String [IFormattable.ToString]
   Value : String [IValueObject<Slug, String>.Value]
+  attribute GeneratedParsableAttribute<Slug>
   attribute GeneratedValueObjectAttribute<Slug, String>
   attribute JsonConverterAttribute
   attribute TypeConverterAttribute

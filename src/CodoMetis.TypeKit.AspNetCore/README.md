@@ -781,6 +781,64 @@ builder.Services.ConfigureHttpJsonOptions(o => o.SerializerOptions.TypeInfoResol
 Without such an entry, generating the document fails with an `InvalidOperationException` that names
 the value object and the `[JsonSerializable]` to add.
 
+## Why a route or query value was refused
+
+A minimal API answers a route, query or header value that your value object refuses with an empty
+400. Add `WithValueObjectFaults()`, and the response names the parameter and the rule:
+
+```csharp
+builder.Services.AddProblemDetails();
+
+var api = app.MapGroup("").WithValueObjectFaults();                 // or on one endpoint
+
+api.MapGet("/orders", (PageSize page) => orders.List(page));        // a query parameter, through the generated TryParse
+```
+
+`GET /orders?page=500` now answers with a validation problem, the shape ASP.NET Core uses for its
+own validation:
+
+```json
+{
+  "type": "https://tools.ietf.org/html/rfc9110#section-15.5.1",
+  "title": "One or more validation errors occurred.",
+  "status": 400,
+  "errors": { "page": ["TooLarge"] },
+  "traceId": "…"
+}
+```
+
+**Good to know**
+
+- **Each entry is keyed by the name the client sent.** That's the route or query name, and for a
+  header the header's name, `X-Page`. The entry lists what `Create` answered, as the fault prints.
+  A value the wrapped type can't read, `page=abc`, is `Unreadable`. A list's entry has one fault per
+  refused element.
+- **Nothing the client sent is in the response.** It carries names and faults, never a value.
+- **A request that binds isn't parsed twice.** The filter looks at the status and steps aside.
+  Only a request that already failed is read again.
+- **Call `AddProblemDetails()`.** `AddTypeKitFaultResponses()` calls it for you. Without it, the
+  first request fails with an exception that says so. Under Native AOT a validation problem can't
+  be written any other way.
+- **`Development` throws instead.** There `RouteHandlerOptions.ThrowOnBadRequest` is on by default,
+  ASP.NET throws before any filter runs, and the developer exception page answers. Turn it off to
+  see what production answers:
+
+  ```csharp
+  builder.Services.Configure<RouteHandlerOptions>(options => options.ThrowOnBadRequest = false);
+  ```
+
+- **A body isn't covered, and on ASP.NET Core 11 doesn't need to be.** A body that can't be read
+  never reaches an endpoint filter. ASP.NET Core 11 answers it with a validation problem of its own
+  once you call `AddProblemDetails()` ([Binding](#binding)).
+- **Only value objects are explained.** A required value that is missing, or an `int` that can't be
+  read, stays the empty 400. So does a parameter inside an `[AsParameters]` type, a form field, and
+  an MVC action, which reports binding in its own model state.
+- **The value object needs generators from 2.4.0 on.** They mark every value object that parses,
+  and the filter reads that mark. A domain assembly built with older generators gets the empty 400
+  as before.
+- **The OpenAPI document doesn't list this 400 by itself.** Add `.ProducesValidationProblem()` to
+  the endpoint or the group.
+
 ## Binding
 
 The generated members handle the request itself:
@@ -788,7 +846,8 @@ The generated members handle the request itself:
 - **Route, query and header parameters** bind through the generated `TryParse` in minimal APIs, and
   through the generated `TypeConverter` in MVC, with the invariant culture. A rejected value gets a
   400. The text of that 400 is ASP.NET's own: MVC's "The value '...' is not valid." quotes the input,
-  as it does for a `Guid`.
+  as it does for a `Guid`. A minimal API's 400 is empty, unless you add
+  `WithValueObjectFaults()` ([Why a route or query value was refused](#why-a-route-or-query-value-was-refused)).
 - **Request and response bodies** go through the generated JSON converter. A value that a validated
   value object rejects becomes a `JsonException` naming the type and the rule, never the value, and a
   400. MVC puts that message in its validation problem details. On ASP.NET Core 10, a minimal API

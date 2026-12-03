@@ -1,6 +1,8 @@
 using System.ComponentModel;
+using CodoMetis.TypeKit.CompilerServices;
 using Metalama.Framework.Aspects;
 using Metalama.Framework.Code;
+using Metalama.Framework.Code.DeclarationBuilders;
 
 namespace CodoMetis.TypeKit.Generators;
 
@@ -156,6 +158,12 @@ internal sealed partial class ValueObjectParsableAspect : TypeAspect
         };
 
         builder.ImplementInterface(typeof(IParsable<>).ToNamedType().MakeGenericInstance(builder.Target), OverrideStrategy.Ignore);
+
+        // The Parse below, for run-time code that holds only a Type: the ASP.NET Core satellite asks it why a
+        // route or query value was refused, where binding's TryParse answered only false.
+        builder.IntroduceAttribute(AttributeConstruction.Create(
+            TypeFactory.GetNamedType(typeof(GeneratedParsableAttribute<>)).MakeGenericInstance(builder.Target)));
+
         IntroduceParse(builder, nameof(ParseTemplate), TypeFactory.GetType(SpecialType.String));
         IntroduceTryParse(builder, nameof(TryParseTemplate), TypeFactory.GetType(SpecialType.String));
 

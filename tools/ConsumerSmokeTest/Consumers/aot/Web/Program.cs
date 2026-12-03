@@ -178,6 +178,9 @@ app.MapGet("/ruled/accounts/{id}", (string id) => Result<string, Fault<AccountFa
 // Faults of two types side by side, each answered as it is mapped, and a member the route leaves out.
 app.MapGet("/composed/accounts/{id}", (string id) => Result<Fault<AccountFault, CodeFault>>.Error(id == "code" ? Fault<AccountFault, CodeFault>.Of(CodeFault.NotUpperCase) : Fault<AccountFault, CodeFault>.Of(AccountFault.EmailTaken, "In use since 3 May.")).ToHttpResult())
    .WithoutFaults(AccountFault.NotFound);
+// A refused route value and an unreadable query value, each named with why: the filter finds the parameters
+// from the handler's MethodInfo and asks each value object through the attribute the generators put on it.
+app.MapGet("/coded/{code}", (Code code, Quantity? limit) => code.Value).WithValueObjectFaults();
 await app.StartAsync();
 
 using var http = new HttpClient { BaseAddress = new Uri(app.Urls.First()) };
@@ -196,6 +199,12 @@ Console.WriteLine($"openapi-set={schemas?["OrderStatus"]?.ToJsonString() ?? "mis
 Console.WriteLine($"openapi-decimal={schemas?["Amount"]?["type"]?.ToJsonString() ?? "missing"} {schemas?["Amount"]?["format"]?.ToJsonString() ?? "missing"}");
 await Check("bound", async () => ((int)(await http.GetAsync($"/orders/{Guid.NewGuid()}?limit=3")).StatusCode).ToString());
 await Check("malformed", async () => ((int)(await http.GetAsync("/orders/nope")).StatusCode).ToString());
+await Check("refused-value", async () =>
+{
+    var response = await http.GetAsync("/coded/abc?limit=nope");
+    return $"{(int)response.StatusCode} {JsonNode.Parse(await response.Content.ReadAsStringAsync())?["errors"]?.ToJsonString()}";
+});
+await Check("refused-value-bound", async () => await http.GetStringAsync("/coded/ABC?limit=3"));
 // A merge patch through the context: the patch's converter hides Code and string from the generator,
 // so the value object reads with its own converter and the string with the serializer's built-in one.
 await Check("patch", async () => await (await http.PatchAsync($"/orders/{Guid.NewGuid()}", new StringContent("""{"code":"ABC","note":null}""", System.Text.Encoding.UTF8, "application/json"))).Content.ReadAsStringAsync());

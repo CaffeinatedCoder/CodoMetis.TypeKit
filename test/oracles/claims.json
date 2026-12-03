@@ -2791,6 +2791,110 @@
     ]
   },
   {
+    "id": "C38-refused-value-bound-request-not-parsed-twice",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "**A request that binds isn't parsed twice.**",
+    "claim": "**A request that binds isn't parsed twice.**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-development-throws",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "**`Development` throws instead.**",
+    "claim": "**`Development` throws instead.**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-keyed-by-the-name-the-client-sent",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "**Each entry is keyed by the name the client sent.**",
+    "claim": "**Each entry is keyed by the name the client sent.**",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-names-the-parameter-and-the-rule",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "Add `WithValueObjectFaults()`, and the response names the parameter and the rule:",
+    "claim": "Add `WithValueObjectFaults()`, and the response names the parameter and the rule:",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-nothing-the-client-sent",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "**Nothing the client sent is in the response.**",
+    "claim": "**Nothing the client sent is in the response.**",
+    "oracle": "silent-default",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-only-value-objects",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "A required value that is missing, or an `int` that can't be\n  read, stays the empty 400.",
+    "claim": "A required value that is missing, or an `int` that can't be\n  read, stays the empty 400.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-unreadable",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "A value the wrapped type can't read, `page=abc`, is `Unreadable`.",
+    "claim": "A value the wrapped type can't read, `page=abc`, is `Unreadable`.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
+    "id": "C38-refused-value-without-problem-details",
+    "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#why-a-route-or-query-value-was-refused",
+    "quote": "Without it, the\n  first request fails with an exception that says so.",
+    "claim": "Without it, the\n  first request fails with an exception that says so.",
+    "oracle": "exception",
+    "surfaces": [
+      "TypeKitRefusedValueExtensions.WithValueObjectFaults"
+    ],
+    "heldBy": [
+      "RefusedValueTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",
