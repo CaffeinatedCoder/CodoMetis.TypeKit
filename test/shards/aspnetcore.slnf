@@ -1,0 +1,9 @@
+{
+  "solution": {
+    "path": "../../CodoMetis.TypeKit.slnx",
+    "projects": [
+      "test/CodoMetis.TypeKit.AspNetCore.Tests/CodoMetis.TypeKit.AspNetCore.Tests.csproj",
+      "test/CodoMetis.TypeKit.AspNetCore.Validation.Tests/CodoMetis.TypeKit.AspNetCore.Validation.Tests.csproj"
+    ]
+  }
+}

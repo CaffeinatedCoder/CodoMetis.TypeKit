@@ -3,6 +3,8 @@
 # the change can affect them, and the macOS leg only in a run that selects nothing.
 # tools/CiLanes selects them from the changed paths in the changes job, and the CI job judges the run: every
 # selected job passed and every other was skipped (design/adr/0113-ci-runs-the-lanes-a-change-can-affect.md).
+# A test leg is one job per shard, a solution filter under test/shards/, since a leg's four cores bind the whole
+# suite (design/adr/0150-a-test-leg-runs-as-one-job-per-shard.md).
 # A PR into main, a push to main, a dispatch, the nightly run (nightly.yml) and the release (release.yml calls
 # this workflow) run every lane. Topics merge into release/<version> and the release branch into main
 # (design/adr/0094-topic-branches-into-a-release-branch-and-fix-trailers.md).
@@ -74,6 +76,7 @@ jobs:
     timeout-minutes: 10
     outputs:
       legs: ${{ steps.select.outputs.legs }}
+      matrix: ${{ steps.select.outputs.matrix }}
       pack: ${{ steps.select.outputs.pack }}
       suite: ${{ steps.select.outputs.suite }}
       projects: ${{ steps.select.outputs.projects }}
@@ -103,21 +106,24 @@ jobs:
           --event "$GITHUB_EVENT_NAME" --ref "$GITHUB_REF" --base "$BASE_REF" --before "$BEFORE"
           --output "$GITHUB_OUTPUT" --summary "$GITHUB_STEP_SUMMARY"
 
-  # The legs the changes job selected: Linux in every run, Windows when the change can affect it, macOS only in a
-  # run that selects nothing. A prose-only change builds and runs test/Prose.slnf alone, the test projects that
-  # read prose (ProseReaderTests holds the set). A change to tools, tests, prose or the ignore list builds and runs
-  # the projects it reaches, written as test/Reach.slnf (design/adr/0127, TestReachTests holds what reaches what);
-  # anything else, the whole solution.
+  # The test jobs the changes job selected, one per leg and shard: Linux in every run, Windows when the change can
+  # affect it, macOS only in a run that selects nothing. The whole suite runs as the shards of test/shards/, each a
+  # solution filter and a job with a runner's four cores to itself (design/adr/0150, TestShardTests holds every
+  # project to exactly one). A prose-only change builds and runs test/Prose.slnf alone, the test projects that read
+  # prose (ProseReaderTests holds the set). A change to tools, tests, prose or the ignore list builds and runs the
+  # projects it reaches, each in its shard's job, written as test/Reach.slnf (design/adr/0127, TestReachTests holds
+  # what reaches what). A row that names no solution runs the whole one. No condition: the gate reads the matrix,
+  # so a job left out of it fails the run, and nothing else may skip one.
   test:
-    name: Test (${{ matrix.os }})
+    name: Test (${{ matrix.os }}, ${{ matrix.shard }})
     runs-on: ${{ matrix.os }}
     needs: changes
     env:
-      SOLUTION: ${{ needs.changes.outputs.suite == 'prose' && 'test/Prose.slnf' || needs.changes.outputs.suite == 'reach' && 'test/Reach.slnf' || 'CodoMetis.TypeKit.slnx' }}
+      SOLUTION: ${{ matrix.solution || 'CodoMetis.TypeKit.slnx' }}
     strategy:
       fail-fast: false
       matrix:
-        os: ${{ fromJSON(needs.changes.outputs.legs) }}
+        include: ${{ fromJSON(needs.changes.outputs.matrix) }}
 
     steps:
       # The whole history and its tags: CommitTrailerTests reads the fix commits since v2.1.0, and
@@ -131,12 +137,13 @@ jobs:
         with:
           global-json-file: global.json
 
-      # The projects the change reaches, as a solution filter beside test/Prose.slnf. The gate refuses a reached
-      # suite whose projects are not one or more project files, so a filter of nothing cannot pass.
+      # The projects the change reaches in this job's shard, as a solution filter beside test/Prose.slnf. The gate
+      # refuses a reached suite whose projects are not one or more project files, and a matrix that is not the one
+      # ci-lanes writes from them, so a filter of nothing cannot pass.
       - name: Write the reached suite
         if: needs.changes.outputs.suite == 'reach'
         env:
-          PROJECTS: ${{ needs.changes.outputs.projects }}
+          PROJECTS: ${{ toJSON(matrix.projects) }}
         run: printf '{"solution":{"path":"../CodoMetis.TypeKit.slnx","projects":%s}}\n' "$PROJECTS" > test/Reach.slnf
 
       - name: Restore
@@ -158,7 +165,7 @@ jobs:
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         if: always()
         with:
-          name: test-results-${{ matrix.os }}
+          name: test-results-${{ matrix.os }}-${{ matrix.shard }}
           path: TestResults/**/*.trx
           if-no-files-found: ignore
 

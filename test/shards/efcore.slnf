@@ -1,0 +1,8 @@
+{
+  "solution": {
+    "path": "../../CodoMetis.TypeKit.slnx",
+    "projects": [
+      "test/CodoMetis.TypeKit.EntityFrameworkCore.Tests/CodoMetis.TypeKit.EntityFrameworkCore.Tests.csproj"
+    ]
+  }
+}

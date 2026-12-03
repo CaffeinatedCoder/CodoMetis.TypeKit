@@ -19,6 +19,12 @@ public sealed class SelectionTests : IDisposable
     private const string GuardTests = "test/CodoMetis.TypeKit.BashGuard.Tests/CodoMetis.TypeKit.BashGuard.Tests.csproj";
     private const string WorkflowTests = "test/CodoMetis.TypeKit.Workflow.Tests/CodoMetis.TypeKit.Workflow.Tests.csproj";
     private const string Hygiene = "tools/PrHygiene/PrHygiene.csproj";
+    private const string Guard = "tools/BashGuard/BashGuard.csproj";
+    private const string Lanes = "tools/CiLanes/CiLanes.csproj";
+
+    private const string Linux = "ubuntu-latest";
+    private const string Windows = "windows-latest";
+    private const string MacOs = "macos-latest";
 
     private readonly ToolSandbox _tool = new("CiLanes", "ci-lanes");
 
@@ -363,6 +369,124 @@ public sealed class SelectionTests : IDisposable
         File.ReadAllText(summary).ShouldContain("| `CHANGELOG.md` | changelog | linux, pack |");
     }
 
+    /// <summary>
+    /// The whole suite runs as one job per leg and shard, each a filter of test/shards/ (design/adr/0150): a leg's four
+    /// cores bind the suite, so the shards are what shortens it (#253). The rows are in the legs' order, then the
+    /// shards' by name.
+    /// </summary>
+    [Fact]
+    public void The_whole_suite_runs_every_shard_on_every_selected_leg()
+    {
+        Shards();
+        Commit("src/CodoMetis.TypeKit.Analyzers/CodeFixes/AddCreate.cs", "// changed\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")),
+            (Linux, "heavy", "test/shards/heavy.slnf", []), (Linux, "rest", "test/shards/rest.slnf", []), (Linux, "tools", "test/shards/tools.slnf", []),
+            (Windows, "heavy", "test/shards/heavy.slnf", []), (Windows, "rest", "test/shards/rest.slnf", []), (Windows, "tools", "test/shards/tools.slnf", []));
+    }
+
+    /// <summary>The release's event is its tag's push, and the nightly's a dispatch: every shard on every leg, macOS included (#74).</summary>
+    [Theory]
+    [InlineData("push", "refs/tags/v9.9.0")]
+    [InlineData("push", "refs/heads/main")]
+    [InlineData("workflow_dispatch", "refs/heads/release/9.9.0")]
+    [InlineData("schedule", "refs/heads/main")]
+    public void A_run_that_is_not_selected_runs_every_shard_on_every_leg(string @event, string @ref)
+    {
+        Shards();
+
+        Matrix("--event", @event, "--ref", @ref).Select(row => $"{row.Os} {row.Shard}").ShouldBe(
+        [
+            $"{Linux} heavy", $"{Linux} rest", $"{Linux} tools", $"{Windows} heavy", $"{Windows} rest", $"{Windows} tools", $"{MacOs} heavy", $"{MacOs} rest", $"{MacOs} tools",
+        ]);
+    }
+
+    [Fact]
+    public void The_prose_suite_is_one_job()
+    {
+        Shards();
+        Commit("docs/guide.md", "# A guide, reworded\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")), (Linux, "prose", "test/Prose.slnf", []));
+    }
+
+    /// <summary>A reached suite inside one shard stays one job a leg, as before the shards.</summary>
+    [Fact]
+    public void A_reached_suite_inside_one_shard_is_one_job_a_leg()
+    {
+        Shards();
+        Commit(".gitignore", "bin/\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")), (Linux, "rest", "test/Reach.slnf", [Conventions]));
+    }
+
+    /// <summary>Each reached project runs in its shard's job, so a change that reaches a heavy project does not run it beside the conventions.</summary>
+    [Fact]
+    public void A_reached_suite_runs_each_project_in_its_shards_job()
+    {
+        Shards();
+        Commit("test/CodoMetis.TypeKit.Tests/OptionTests.cs", "// a test, changed\n");
+        Commit("tools/PrHygiene/Program.cs", "// a tool, changed\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")),
+            (Linux, "heavy", "test/Reach.slnf", [CoreTests]), (Linux, "rest", "test/Reach.slnf", [Conventions, Oracles]), (Linux, "tools", "test/Reach.slnf", [HygieneTests, WorkflowTests, Hygiene]),
+            (Windows, "heavy", "test/Reach.slnf", [CoreTests]), (Windows, "rest", "test/Reach.slnf", [Conventions, Oracles]), (Windows, "tools", "test/Reach.slnf", [HygieneTests, WorkflowTests, Hygiene]));
+    }
+
+    /// <summary>
+    /// Shards that cannot be used cost time, never tests: each leg runs the whole solution as one job, as before the
+    /// shards. A project in no shard would otherwise be tested by no job, with every job green.
+    /// </summary>
+    [Theory]
+    [InlineData("none")]
+    [InlineData("a project in no shard")]
+    [InlineData("a project in two shards")]
+    [InlineData("a project the solution does not hold")]
+    [InlineData("a package's project")]
+    [InlineData("a filter that is not JSON")]
+    [InlineData("a filter of nothing")]
+    [InlineData("a name a job cannot carry")]
+    public void Shards_that_do_not_hold_every_project_once_run_the_whole_solution_as_one_job(string defect)
+    {
+        (string, string[]) heavy = ("heavy", [CoreTests]), tools = ("tools", [Hygiene, HygieneTests, WorkflowTests, Guard, GuardTests, Lanes]), rest = ("rest", [Conventions, Oracles, Samples]);
+        switch (defect)
+        {
+            case "none": break;
+            case "a project in no shard": Shards(heavy, tools, ("rest", [Conventions, Oracles])); break;
+            case "a project in two shards": Shards(heavy, tools, ("rest", [Conventions, Oracles, Samples, CoreTests])); break;
+            case "a project the solution does not hold": Shards(heavy, tools, ("rest", [Conventions, Oracles, Samples, "test/CodoMetis.TypeKit.Unlisted.Tests/CodoMetis.TypeKit.Unlisted.Tests.csproj"])); break;
+            case "a package's project": Shards(heavy, tools, ("rest", [Conventions, Oracles, Samples, "src/CodoMetis.TypeKit/CodoMetis.TypeKit.csproj"])); break;
+            case "a filter that is not JSON": Shards(heavy, tools, rest); Commit("test/shards/rest.slnf", "{"); break;
+            case "a filter of nothing": Shards(heavy, tools, rest, ("empty", [])); break;
+            case "a name a job cannot carry": Shards(heavy, tools, ("Rest 2", rest.Item2)); break;
+        }
+        Commit("global.json", "{}\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")), (Linux, "all", "CodoMetis.TypeKit.slnx", []), (Windows, "all", "CodoMetis.TypeKit.slnx", []));
+    }
+
+    /// <summary>A reached suite without usable shards is one job a leg, holding every reached project.</summary>
+    [Fact]
+    public void A_reached_suite_without_shards_is_one_job_a_leg()
+    {
+        Commit("test/CodoMetis.TypeKit.Tests/OptionTests.cs", "// a test, changed\n");
+
+        ShouldBeRows(Matrix(PullRequestInto("release/9.9.0")),
+            (Linux, "reach", "test/Reach.slnf", [Conventions, Oracles, CoreTests]), (Windows, "reach", "test/Reach.slnf", [Conventions, Oracles, CoreTests]));
+    }
+
+    [Fact]
+    public void The_summary_names_the_test_jobs()
+    {
+        Shards();
+        Commit("CHANGELOG.md", "## 9.9.0\n");
+        var summary = Path.Combine(_tool.Work, "summary.md");
+
+        _tool.Run(arguments: ["select", .. PullRequestInto("release/9.9.0"), "--summary", summary]).Code.ShouldBe(0);
+
+        File.ReadAllText(summary).ShouldContain("Test jobs: ubuntu-latest `heavy`, ubuntu-latest `rest`, ubuntu-latest `tools`.");
+    }
+
     [Theory]
     [InlineData]
     [InlineData("select")]
@@ -384,7 +508,27 @@ public sealed class SelectionTests : IDisposable
 
     private static string[] PullRequestInto(string target) => ["--event", "pull_request", "--ref", "refs/pull/1/merge", "--base", target];
 
-    private string[] Answers(params string[] options)
+    // The answers but the matrix, which Matrix reads: the lanes and the suite are one question, the test jobs another.
+    private string[] Answers(params string[] options) => [.. Select(options).Where(line => !line.StartsWith("matrix=", StringComparison.Ordinal))];
+
+    // The matrix answer, as the rows it holds: runner, shard, solution and the projects of a reached suite.
+    private (string Os, string Shard, string Solution, string[] Projects)[] Matrix(params string[] options)
+    {
+        var matrix = Select(options).Single(line => line.StartsWith("matrix=", StringComparison.Ordinal))["matrix=".Length..];
+        using var rows = System.Text.Json.JsonDocument.Parse(matrix);
+
+        return
+        [
+            .. rows.RootElement.EnumerateArray().Select(row =>
+            {
+                row.EnumerateObject().Select(property => property.Name).ShouldBe(["os", "shard", "solution", "projects"], $"a row of {matrix}");
+                return (row.GetProperty("os").GetString()!, row.GetProperty("shard").GetString()!, row.GetProperty("solution").GetString()!,
+                        row.GetProperty("projects").EnumerateArray().Select(project => project.GetString()!).ToArray());
+            })
+        ];
+    }
+
+    private string[] Select(string[] options)
     {
         var output = Path.Combine(_tool.Work, $"{Guid.NewGuid():N}.output");
         var (code, text, _) = _tool.Run(arguments: ["select", .. options, "--output", output]);
@@ -392,6 +536,23 @@ public sealed class SelectionTests : IDisposable
         code.ShouldBe(0, text);
         return File.ReadAllLines(output);
     }
+
+    // Three shards holding every project of the base solution outside src/ once, part of the base both branches start from.
+    private void Shards() => Shards(("heavy", [CoreTests]), ("tools", [Hygiene, HygieneTests, WorkflowTests, Guard, GuardTests, Lanes]), ("rest", [Conventions, Oracles, Samples]));
+
+    private void Shards(params (string Name, string[] Projects)[] shards)
+    {
+        foreach (var (name, projects) in shards)
+            Write($"test/shards/{name}.slnf", System.Text.Json.JsonSerializer.Serialize(new { solution = new { path = "../../CodoMetis.TypeKit.slnx", projects } }));
+        Git("add", "-A");
+        Git("commit", "-q", "-m", "shards");
+        Git("update-ref", "refs/remotes/origin/release/9.9.0", "HEAD");
+        Git("update-ref", "refs/remotes/origin/main", "HEAD");
+    }
+
+    private static void ShouldBeRows((string Os, string Shard, string Solution, string[] Projects)[] matrix, params (string Os, string Shard, string Solution, string[] Projects)[] expected) =>
+        matrix.Select(row => $"{row.Os} {row.Shard} {row.Solution} [{string.Join(", ", row.Projects)}]")
+              .ShouldBe(expected.Select(row => $"{row.Os} {row.Shard} {row.Solution} [{string.Join(", ", row.Projects)}]"));
 
     private void Commit(string path, string content)
     {

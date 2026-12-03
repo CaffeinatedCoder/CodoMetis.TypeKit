@@ -18,7 +18,7 @@
 #   preflight  the tag against the Version property and the changelog's dated heading, in under a minute,
 #              so a mistyped tag or an undated section fails before CI starts (tools/ReleaseCheck);
 #   ci         the build workflow, called with every lane (dotnet.yml under workflow_call; design/adr/0113):
-#              the three test legs and both smoke-test modes. Its Pack job packs the solution, smoke-tests
+#              the three test legs, each as every shard (design/adr/0150), and both smoke-test modes. Its Pack job packs the solution, smoke-tests
 #              that feed and writes the SBOMs, with no cache restored (`publishing: true`), and uploads them
 #              as the run's `nupkg` artifact;
 #   verify     that artifact against the version, this commit and the shipping projects (tools/ReleaseCheck);
