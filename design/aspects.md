@@ -353,7 +353,7 @@
 - **Metalama 2027.0**, a preview until it is stable ([decision 130](adr/0130-2-4-0-is-published-as-previews-on-the-current-metalama-2027-preview.md)).
   Aspect state uses `IDurableRef`. A static member of an aspect is immutable (`ImmutableArray`, never an array):
   the 2027 compiler refuses any other with LAMA0891, since it is shared by every target and compilation. `[Durable]`
-  on the `_value` template placeholder is not asked for by 2027.0.9-preview and stays out.
+  on the `_value` template placeholder is not asked for by 2027.0.10-preview and stays out.
 - **`AspectOrder`** lives in `CodoMetis.TypeKit.Generators`: `ClosedSetAspect` first, then
   `ValueObjectAspect`, which leaves the state the other value-object aspects read
   ([decision 60](adr/0060-value-object-over-closed-set-generated-in-full.md)). The closed-set aspect reads
