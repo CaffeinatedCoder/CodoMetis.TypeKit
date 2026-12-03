@@ -28,3 +28,7 @@ must still be listed in the context, and the serializer's refusal names it.
 
 **What it does not change.** A context compiled against an assembly whose attribute names a factory keeps calling
 that factory, whichever assembly it runs against; the attribute is read when the context is compiled.
+
+**The 10.0.15 pin is this fact's subject, not a stale one.** The fact compares System.Text.Json 10 with 11, so 11.0.0
+is no newer version of the 10 line's pin, and `docs-query due --nuget` lists it for as long as nuget.org has an 11.
+Reviewed 2026-12-03 for 2.4.0-preview.3, and left as measured.
