@@ -69,6 +69,59 @@ Shipping.Parse("Drone");                                           // FormatExce
 - **Two members whose names differ only in case fail the build (CMTK1021).** That way there is only
   ever one member to find.
 
+## Give a member a name of its own
+
+```csharp
+public sealed partial class OrderState : IClosedSet<OrderState>
+{
+    public static readonly OrderState Open = new();
+
+    [MemberName("in-progress")]
+    public static readonly OrderState InProgress = new();
+
+    [MemberName("Shipped")]
+    public static readonly OrderState Dispatched = new();
+}
+```
+
+```csharp
+string named = OrderState.InProgress.Name;                                   // "in-progress"
+string kept = OrderState.Dispatched.Name;                                    // "Shipped"
+string sent = JsonSerializer.Serialize(OrderState.InProgress);               // "in-progress"
+bool read = OrderState.Parse("in-progress") == OrderState.InProgress;        // true
+bool field = OrderState.TryParse("InProgress", out _);                       // false, the field's name is no second name
+string branch = OrderState.Dispatched.Match(open: () => "open", inProgress: () => "busy", dispatched: () => "gone");   // "gone"
+```
+
+Without the attribute, a member's name is its field's name, so renaming the field changes what is
+stored and what clients send. `[MemberName]` gives the member a name you choose, and that name is
+the member's name everywhere: `Name`, `ToString()`, `Parse` and `TryParse`, JSON values and
+dictionary keys, the database column, the OpenAPI enum, configuration, and the name a fault response
+carries. The field is then free to be renamed.
+
+`Dispatched` above shows the common case. The field used to be called `Shipped`, and the attribute
+keeps the name that's already stored.
+
+`Match`'s parameters stay named after the fields. They're C#, not data.
+
+**Good to know**
+
+- **One member has one name.** Once a member declares a name, its field's name no longer parses.
+- **Adding a name changes what is stored**, just as renaming a field does. Rows and clients that hold
+  the old name need to move with it.
+- **The name is always text.** `[MemberName("1")]` is the string `"1"` in JSON and in a text column.
+  For a number column, an enum is still the right choice
+  ([below](#when-an-enum-is-still-the-right-choice)).
+- **Any constant works as the name**: a literal, a `const`, `nameof(...)`, or an expression of them.
+- **A name with a slash can't arrive in a route segment.** ASP.NET Core leaves an encoded slash
+  encoded there, so the name doesn't match and the request gets a 400. The query string, a header and
+  JSON carry it as it is.
+- **What fails the build (CMTK1024):** a name that is null, empty, or starts or ends with white space.
+  Two members with one name, or with names that differ only in case. The attribute on a field of the
+  set that isn't a member.
+- **Outside a closed set the attribute does nothing**, on an enum's member for example, and the
+  analyzer warns (CMTK0015).
+
 ## Handle every member
 
 `Match` takes one delegate per member, each named after it. When someone adds a member later, every
@@ -147,7 +200,9 @@ JSON column. You register nothing per set.
 
 - **Unknown names throw.** A stored name the set no longer has throws when it's read, rather than
   reading as null. An instance that isn't a member throws when it's written.
-- **Renaming a member changes what is stored.** Migrate the column's values along with the rename.
+- **Renaming a member changes what is stored**, unless it declares its name with `[MemberName]`
+  ([above](#give-a-member-a-name-of-its-own)). Otherwise, migrate the column's values along with the
+  rename.
 - **`ClosedSetConverter<TSet>`** is the converter to name in an explicit configuration.
 - **Compiled models and Native AOT** map a set just as they map a value object, with the EF Core
   limitations the
@@ -233,6 +288,7 @@ text of each.
 | has a member not created with `new` where it's declared. `Legacy = Open` would give one instance two names | CMTK1019 |
 | is a record. `with` would copy a member into an instance that is none | CMTK1020 |
 | has a member named like a generated member. Or two members whose names differ only in case (`Open`, `open`), which collide in `Match`'s parameters and in `TryParse(name, ignoreCase: true)`. Or two members whose `Match` parameters would get one name (a Kelvin sign and a `K`). Or the set itself is named like a generated member (`Name`, `Match`), since a member can't have the name of its type | CMTK1021 |
+| gives a member a name with `[MemberName]` that is null, empty, or starts or ends with white space. Or gives two members one name, or names that differ only in case. Or puts the attribute on a field that isn't a member | CMTK1024 |
 | writes a generated member by hand, other than `ToString()` | CMTK1011 |
 | assigns a member outside its declaration, in its static constructor or another field's initializer. `Open = Closed` would leave `Open` holding the instance named `Closed` | CMTK0013 |
 | is compiled without CodoMetis.TypeKit.Generators | CMTK0002 |
@@ -249,7 +305,7 @@ text of each.
 - **Flags.** A combination of members, like `Read | Write`, is an enum's job. An instance of a closed
   set is exactly one member.
 - **A number another system defines**, like a protocol code or a column you don't own. A set stores
-  and sends its names.
+  and sends its names, and a name is text even when `[MemberName]` makes it `"1"`.
 - **Data that varies per occurrence.** A member's data is constant, declared once. An error that
   carries what was rejected (`OutsidePeriod(date)`) is a job for a discriminated union. C# 15 unions
   cover that, and whether TypeKit builds on them is a question for 3.0.0.

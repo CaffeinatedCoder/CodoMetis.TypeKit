@@ -675,6 +675,8 @@ They arrive with this package, so every project that can see the interfaces gets
   another field's initializer, so it holds an instance named and listed as another member.
 - **CMTK0014** (warning): a `FaultKind` or a `ConstructorAccessibility` that names no member, such as
   a cast or `default`.
+- **CMTK0015** (warning): `[MemberName]` on a field of a type that isn't a closed set, where nothing
+  reads the name.
 
 The rules also run in Razor components (`.razor`, `.cshtml`).
 
@@ -827,7 +829,8 @@ JSON then reads a `null` as `null`, and the value object is never asked to hold 
 converter. JSON throws a `JsonException` with the same message, also for a token that isn't a string.
 
 **Why:** a closed set's members are its `public static readonly` fields. A name that matches none of
-them, compared ordinally, is rejected. The message names the set and never the input.
+them, compared ordinally, is rejected. The message names the set and never the input. A member that
+declares its name with `[MemberName]` has that name alone, so its field's name is rejected too.
 
 **Instead:** `TryParse` returns `false`, `Parse(name, ignoreCase: true)` accepts any casing, and
 `All` lists the names there are.

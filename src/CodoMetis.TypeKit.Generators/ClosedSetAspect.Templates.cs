@@ -55,7 +55,7 @@ internal sealed partial class ClosedSetAspect
         var args = (ClosedSetArguments)meta.Tags.Source!;
         foreach (var member in args.Members)
         {
-            member.Value!._name = member.Name;
+            member.Value!._name = ClosedSetTypes.NameOf(member);
         }
 
         meta.ThisType._all = ExpressionFactory.Parse(ClosedSetTypes.AllExpression(args.Set, args.Members)).Value;
@@ -81,7 +81,7 @@ internal sealed partial class ClosedSetAspect
         var args = (ClosedSetArguments)meta.Tags.Source!;
         foreach (var candidate in args.Members)
         {
-            if (name == candidate.Name)
+            if (name == ClosedSetTypes.NameOf(candidate))
             {
                 member = candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
                 return true;
@@ -104,7 +104,7 @@ internal sealed partial class ClosedSetAspect
         var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         foreach (var candidate in args.Members)
         {
-            if (string.Equals(name, candidate.Name, comparison))
+            if (string.Equals(name, ClosedSetTypes.NameOf(candidate), comparison))
             {
                 member = candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
                 return true;
@@ -122,7 +122,7 @@ internal sealed partial class ClosedSetAspect
         var args = (ClosedSetArguments)meta.Tags.Source!;
         foreach (var candidate in args.Members)
         {
-            if (name == candidate.Name) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+            if (name == ClosedSetTypes.NameOf(candidate)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
         }
 
         throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.NoMember(args.Set.Name);
@@ -136,7 +136,7 @@ internal sealed partial class ClosedSetAspect
         var comparison = ignoreCase ? StringComparison.OrdinalIgnoreCase : StringComparison.Ordinal;
         foreach (var candidate in args.Members)
         {
-            if (string.Equals(name, candidate.Name, comparison)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+            if (string.Equals(name, ClosedSetTypes.NameOf(candidate), comparison)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
         }
 
         throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.NoMember(args.Set.Name);
@@ -157,7 +157,7 @@ internal sealed partial class ClosedSetAspect
         var args = (ClosedSetArguments)meta.Tags.Source!;
         foreach (var candidate in args.Members)
         {
-            if (s == candidate.Name)
+            if (s == ClosedSetTypes.NameOf(candidate))
             {
                 result = candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
                 return true;
@@ -240,7 +240,7 @@ internal sealed partial class ClosedSetAspect
         {
             foreach (var candidate in args.Members)
             {
-                if (name == candidate.Name) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+                if (name == ClosedSetTypes.NameOf(candidate)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
             }
         }
 
@@ -265,7 +265,7 @@ internal sealed partial class ClosedSetAspect
         var name = reader.GetString();
         foreach (var candidate in args.Members)
         {
-            if (name == candidate.Name) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+            if (name == ClosedSetTypes.NameOf(candidate)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
         }
 
         throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.NoMemberInJson(args.Set.Name);

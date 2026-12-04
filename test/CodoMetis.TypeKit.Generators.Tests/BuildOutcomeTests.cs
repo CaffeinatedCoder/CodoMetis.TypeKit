@@ -261,6 +261,44 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
                                             && error.Message.Contains("rename the member"), consumer.Output);
     }
 
+    /// <summary>
+    /// A name declared with <c>[MemberName]</c> is checked where the set is compiled (issue 185): null, empty
+    /// or with white space around it is no name, one name is one member, two that differ only in case are one
+    /// to <c>TryParse(name, ignoreCase: true)</c>, and on a field that is no member it would name nothing.
+    /// Each compiled, and was found at run time or never.
+    /// </summary>
+    [Theory]
+    [InlineData("SetNamedEmpty.A", "declares an empty name with the MemberName attribute")]
+    [InlineData("SetNamedNull.A", "declares a null name with the MemberName attribute")]
+    [InlineData("SetNamedPadded.A", "declares a name that starts or ends with white space")]
+    [InlineData("SetNamedPaddedAfter.A", "declares a name that starts or ends with white space")]
+    [InlineData("SetNamedAsAnotherField.B", "has the name 'SetNamedAsAnotherField.A' has, and one name is one member")]
+    [InlineData("SetNamedTwice.B", "has the name 'SetNamedTwice.A' has, and one name is one member")]
+    [InlineData("SetNamedAlike.B", "has a name that differs from the name of 'SetNamedAlike.A' only in case, which TryParse(name, ignoreCase: true) cannot tell apart")]
+    [InlineData("SetNamedAlikeField.B", "has a name that differs from the name of 'SetNamedAlikeField.Done' only in case, which TryParse(name, ignoreCase: true) cannot tell apart")]
+    [InlineData("SetNamedOnConst.Other", "carries the MemberName attribute and is no member of the set")]
+    [InlineData("SetNamedOnInstanceField._count", "carries the MemberName attribute and is no member of the set")]
+    public void A_declared_name_that_cannot_be_a_member_s_is_refused_with_the_reason(string member, string reason) =>
+        consumer.Errors.ShouldContain(error => error.Id == "CMTK1024" && error.Message.StartsWith($"'{member}' {reason}") && error.Message.Contains("is not generated"), consumer.Output);
+
+    /// <summary>
+    /// Declared names keep two fields apart for parsing, and Match's parameters, which are named after the
+    /// fields, still collide: that alone is reported, as it is without the names (CMTK1021).
+    /// </summary>
+    [Fact]
+    public void Fields_that_differ_only_in_case_still_collide_in_Match_under_declared_names()
+    {
+        consumer.Errors.ShouldContain(error => error.Id == "CMTK1021"
+                                            && error.Message.StartsWith("'SetNamedApartButCased.open' gives Match the parameter name 'open' that 'SetNamedApartButCased.Open' gives it too, so "), consumer.Output);
+        consumer.Errors.ShouldNotContain(error => error.Id == "CMTK1024" && error.Message.Contains("'SetNamedApartButCased"), consumer.Output);
+    }
+
+    [Theory]
+    [InlineData("SetNamedSwapped")]
+    [InlineData("SetNamedAsGenerated")]
+    public void A_declared_name_that_is_one_member_s_alone_builds(string type) =>
+        consumer.Errors.ShouldNotContain(error => error.Message.Contains($"'{type}"), consumer.Output);
+
     [Fact]
     public void A_member_is_never_told_to_be_removed_as_a_hand_written_generated_member() =>
         consumer.Errors.ShouldNotContain(error => error.Id == "CMTK1011" && error.Message.Contains("SetWithMemberNamed"), consumer.Output);
@@ -711,7 +749,7 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
     [Fact]
     public void Every_error_is_one_of_the_intended_ones() =>
         consumer.Errors.Select(error => error.Id).Distinct().Order()
-                .ShouldBe(["CMTK0001", "CMTK0003", "CMTK0004", "CMTK0005", "CMTK0006", "CMTK0007", "CMTK0008", "CMTK0009", "CMTK0012", "CMTK0013", "CMTK1000", "CMTK1001", "CMTK1002", "CMTK1003", "CMTK1004", "CMTK1005", "CMTK1006", "CMTK1007", "CMTK1008", "CMTK1009", "CMTK1010", "CMTK1011", "CMTK1012", "CMTK1013", "CMTK1014", "CMTK1015", "CMTK1016", "CMTK1017", "CMTK1018", "CMTK1019", "CMTK1020", "CMTK1021", "CMTK1022", "CMTK1023", "CS0535", "CS0738"], ignoreOrder: false, customMessage: consumer.Output);
+                .ShouldBe(["CMTK0001", "CMTK0003", "CMTK0004", "CMTK0005", "CMTK0006", "CMTK0007", "CMTK0008", "CMTK0009", "CMTK0012", "CMTK0013", "CMTK1000", "CMTK1001", "CMTK1002", "CMTK1003", "CMTK1004", "CMTK1005", "CMTK1006", "CMTK1007", "CMTK1008", "CMTK1009", "CMTK1010", "CMTK1011", "CMTK1012", "CMTK1013", "CMTK1014", "CMTK1015", "CMTK1016", "CMTK1017", "CMTK1018", "CMTK1019", "CMTK1020", "CMTK1021", "CMTK1022", "CMTK1023", "CMTK1024", "CS0535", "CS0738"], ignoreOrder: false, customMessage: consumer.Output);
 
     /// <summary>
     /// CS0535 is allowed above only for a refused closed set, whose interface members the generators
@@ -748,7 +786,7 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
 
         var errors = consumer.Errors.Where(error => error.Id.StartsWith("CMTK1", StringComparison.Ordinal)).ToList();
 
-        errors.Select(error => error.Id).Distinct().Count().ShouldBe(24, $"Not every CMTK1000-CMTK1023 diagnostic was observed, so the check below is incomplete:{Environment.NewLine}{consumer.Output}");
+        errors.Select(error => error.Id).Distinct().Count().ShouldBe(25, $"Not every CMTK1000-CMTK1024 diagnostic was observed, so the check below is incomplete:{Environment.NewLine}{consumer.Output}");
         errors.Where(error => !error.Message.EndsWith($". See {link}", StringComparison.Ordinal))
               .Select(error => $"{error.Id}: {error.Message}")
               .ShouldBeEmpty("These errors do not end with the link to the Build errors table.");
@@ -2324,6 +2362,24 @@ public sealed partial class BuildOutcomeTests(BuildOutcomeTests.Consumer consume
             public sealed partial class SetWithInternalMember : IClosedSet<SetWithInternalMember> { public static readonly SetWithInternalMember A = new(); internal static readonly SetWithInternalMember Draft = new(); }
 
             public sealed partial class SetWithCaseVariants : IClosedSet<SetWithCaseVariants> { public static readonly SetWithCaseVariants Express = new(); public static readonly SetWithCaseVariants EXPRESS = new(); }
+
+            // A name declared with [MemberName] (issue 185): what it must not be, what it must not share, and
+            // where it must not sit. The last three build: names swapped between two members are still one
+            // member each, a declared name may be a generated member's, since it is no identifier, and a
+            // plain set beside them is untouched.
+            public sealed partial class SetNamedEmpty : IClosedSet<SetNamedEmpty> { [MemberName("")] public static readonly SetNamedEmpty A = new(); }
+            public sealed partial class SetNamedNull : IClosedSet<SetNamedNull> { [MemberName(null!)] public static readonly SetNamedNull A = new(); }
+            public sealed partial class SetNamedPadded : IClosedSet<SetNamedPadded> { [MemberName(" a")] public static readonly SetNamedPadded A = new(); }
+            public sealed partial class SetNamedPaddedAfter : IClosedSet<SetNamedPaddedAfter> { [MemberName("a\t")] public static readonly SetNamedPaddedAfter A = new(); }
+            public sealed partial class SetNamedAsAnotherField : IClosedSet<SetNamedAsAnotherField> { public static readonly SetNamedAsAnotherField A = new(); [MemberName("A")] public static readonly SetNamedAsAnotherField B = new(); }
+            public sealed partial class SetNamedTwice : IClosedSet<SetNamedTwice> { [MemberName("x")] public static readonly SetNamedTwice A = new(); [MemberName("x")] public static readonly SetNamedTwice B = new(); }
+            public sealed partial class SetNamedAlike : IClosedSet<SetNamedAlike> { [MemberName("done")] public static readonly SetNamedAlike A = new(); [MemberName("DONE")] public static readonly SetNamedAlike B = new(); }
+            public sealed partial class SetNamedAlikeField : IClosedSet<SetNamedAlikeField> { public static readonly SetNamedAlikeField Done = new(); [MemberName("DONE")] public static readonly SetNamedAlikeField B = new(); }
+            public sealed partial class SetNamedOnConst : IClosedSet<SetNamedOnConst> { public static readonly SetNamedOnConst A = new(); [MemberName("x")] public const string Other = "o"; }
+            public sealed partial class SetNamedOnInstanceField : IClosedSet<SetNamedOnInstanceField> { public static readonly SetNamedOnInstanceField A = new(); [MemberName("x")] private readonly int _count = 0; public int Count => _count; }
+            public sealed partial class SetNamedApartButCased : IClosedSet<SetNamedApartButCased> { [MemberName("first")] public static readonly SetNamedApartButCased Open = new(); [MemberName("second")] public static readonly SetNamedApartButCased open = new(); }
+            public sealed partial class SetNamedSwapped : IClosedSet<SetNamedSwapped> { [MemberName("B")] public static readonly SetNamedSwapped A = new(); [MemberName("A")] public static readonly SetNamedSwapped B = new(); }
+            public sealed partial class SetNamedAsGenerated : IClosedSet<SetNamedAsGenerated> { [MemberName("Parse")] public static readonly SetNamedAsGenerated A = new(); [MemberName("Name")] public static readonly SetNamedAsGenerated B = new(); [MemberName("SetNamedAsGenerated")] public static readonly SetNamedAsGenerated C = new(); }
 
             // The second member's first letter is the Kelvin sign (U+212A), written as an escape: ignoring
             // case ordinally tells it from K, and Match's parameters, lower-cased, do not (LAMA0611, CS0100).

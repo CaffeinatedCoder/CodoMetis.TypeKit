@@ -96,10 +96,11 @@ internal static class RealTypeKit
     public static MetadataReference Reference { get; } = MetadataReference.CreateFromFile(Assembly.Location);
 
     /// <summary>An empty assembly with the given identity, to stand in for a referenced package.</summary>
-    public static MetadataReference EmptyAssemblyNamed(string name)
+    public static MetadataReference EmptyAssemblyNamed(string name, string? version = null)
     {
         var compilation = CSharpCompilation.Create(
             name,
+            syntaxTrees: version is null ? [] : [CSharpSyntaxTree.ParseText($"[assembly: System.Reflection.AssemblyVersion(\"{version}\")]", cancellationToken: TestContext.Current.CancellationToken)],
             references: [MetadataReference.CreateFromFile(typeof(object).Assembly.Location)],
             options: new CSharpCompilationOptions(OutputKind.DynamicallyLinkedLibrary));
 

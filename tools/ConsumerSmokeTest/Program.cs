@@ -637,7 +637,7 @@ namespace ConsumerSmokeTest
             AssertContains("""openapi-component={"type":"string","format":"uuid"}""", $"{consumer}.out", "OrderId is a uuid component");
             AssertContains("""openapi-parameter={"type":"string","format":"uuid"}""", $"{consumer}.out", "the route parameter is a uuid");
             AssertContains("""openapi-items={"$ref":"#/components/schemas/Quantity"}""", $"{consumer}.out", "a list of value objects keeps its items");
-            AssertContains("""openapi-set={"enum":["Open","Shipped"],"type":"string"}""", $"{consumer}.out", "a closed set is a string enum of its members' names");
+            AssertContains("""openapi-set={"enum":["Open","Shipped","sent-back"],"type":"string"}""", $"{consumer}.out", "a closed set is a string enum of its members' names, the declared one of a member that has one");
             AssertContains("bound=200", $"{consumer}.out", "a route parameter binds through the generated TryParse");
             AssertContains("result-success=\"ABC\"", $"{consumer}.out", "ToHttpResult answers a success with its value");
             AssertContains("""refused-value=400 {"code":["NotUpperCase"],"limit":["Unreadable"]}""", $"{consumer}.out", "WithValueObjectFaults() names the refused route value's fault and the unreadable query value, from the handler's parameters and the generated attribute, under the Request Delegate Generator");
@@ -659,6 +659,7 @@ namespace ConsumerSmokeTest
             AssertContains("""ignore-default={} {"Points":7,"Raw":7} {"Points":0}""", $"{consumer}.out", "under WhenWritingDefault the modifier leaves a class value object over 0 out as the int is, and without it the serializer writes it");
             AssertContains("""set-json={"Status":"Shipped","Counts":{"Open":1}}""", $"{consumer}.out", "a closed set writes its name through the context, as a value and as a dictionary key");
             AssertContains("set-json-read=True 2", $"{consumer}.out", "and reads the members themselves back");
+            AssertContains("""set-named={"Status":"sent-back","Counts":{"sent-back":1}} True True False sent-back""", $"{consumer}.out", "a member that declares its name with [MemberName] is written, read and parsed by it, and its field's name is no name");
             if (framework == HighFramework)
             {
                 AssertContains("union-json=5 \"a\" a 5", $"{consumer}.out", "a value object over a C# 15 union writes and reads each case as the union does, through a context that lists the union");

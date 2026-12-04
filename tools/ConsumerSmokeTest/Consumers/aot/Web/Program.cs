@@ -75,6 +75,12 @@ await Check("ignore-default", async () =>
 });
 await Check("option-refused", async () => JsonSerializer.Serialize(new Holder(Option.Some(1)), ShopJson.Default.Holder));
 await Check("set-json", async () => JsonSerializer.Serialize(new Tracking(OrderStatus.Shipped, new() { [OrderStatus.Open] = 1 }), ShopJson.Default.Tracking));
+await Check("set-named", async () =>
+{
+    var json = JsonSerializer.Serialize(new Tracking(OrderStatus.Returned, new() { [OrderStatus.Returned] = 1 }), ShopJson.Default.Tracking);
+    var back = JsonSerializer.Deserialize(json, ShopJson.Default.Tracking)!;
+    return $"{json} {ReferenceEquals(back.Status, OrderStatus.Returned)} {ReferenceEquals(OrderStatus.Parse("sent-back"), OrderStatus.Returned)} {OrderStatus.TryParse("Returned", out _)} {OrderStatus.Returned}";
+});
 await Check("set-json-read", async () =>
 {
     var tracking = JsonSerializer.Deserialize("""{"Status":"Open","Counts":{"Shipped":2}}""", ShopJson.Default.Tracking)!;

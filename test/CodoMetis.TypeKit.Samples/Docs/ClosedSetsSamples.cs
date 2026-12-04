@@ -29,6 +29,19 @@ public sealed partial class Shipping : IClosedSet<Shipping>
 }
 // end sample
 
+// sample: closed-sets/member-name
+public sealed partial class OrderState : IClosedSet<OrderState>
+{
+    public static readonly OrderState Open = new();
+
+    [MemberName("in-progress")]
+    public static readonly OrderState InProgress = new();
+
+    [MemberName("Shipped")]
+    public static readonly OrderState Dispatched = new();
+}
+// end sample
+
 // sample: closed-sets/wire
 public sealed record Quote(Shipping Method, Dictionary<Shipping, decimal> Fees);
 // end sample
@@ -68,6 +81,20 @@ public static class Usage
         // end sample
 
         return (name, qualified, all, same, known, typed);
+    }
+
+    public static (string Named, string Kept, string Sent, bool Read, bool Field, string Branch) Named()
+    {
+        // sample: closed-sets/member-name-use
+        string named = OrderState.InProgress.Name;                                   // "in-progress"
+        string kept = OrderState.Dispatched.Name;                                    // "Shipped"
+        string sent = JsonSerializer.Serialize(OrderState.InProgress);               // "in-progress"
+        bool read = OrderState.Parse("in-progress") == OrderState.InProgress;        // true
+        bool field = OrderState.TryParse("InProgress", out _);                       // false, the field's name is no second name
+        string branch = OrderState.Dispatched.Match(open: () => "open", inProgress: () => "busy", dispatched: () => "gone");   // "gone"
+        // end sample
+
+        return (named, kept, sent, read, field, branch);
     }
 
     /// <summary>The block's last line, which throws: the same region, apart, so the lines above can run.</summary>
@@ -145,6 +172,21 @@ public sealed class ClosedSetsTests
         Should.Throw<FormatException>(Usage.ParseRefused);
 
         Shipping.Express.ArrivesBy(new DateOnly(2026, 10, 13)).ShouldBe(new DateOnly(2026, 10, 14));
+    }
+
+    [Fact]
+    public void A_member_with_a_name_of_its_own_answers_what_the_comments_say()
+    {
+        var (named, kept, sent, read, field, branch) = Usage.Named();
+
+        named.ShouldBeShownIn(Page, Quoted, "OrderState.InProgress.Name");
+        kept.ShouldBeShownIn(Page, Quoted, "OrderState.Dispatched.Name");
+        sent.ShouldBeShownIn(Page, json => json, "JsonSerializer.Serialize(OrderState.InProgress)");
+        read.ShouldBeShownIn(Page, Lower, "OrderState.Parse(\"in-progress\") == OrderState.InProgress");
+        field.ShouldBeShownIn(Page, Lower, "OrderState.TryParse(\"InProgress\", out _)");
+        branch.ShouldBeShownIn(Page, Quoted, "OrderState.Dispatched.Match(open: () => \"open\", inProgress: () => \"busy\", dispatched: () => \"gone\")");
+
+        OrderState.All.Select(state => state.Name).ShouldBe(["Open", "in-progress", "Shipped"]);
     }
 
     [Fact]

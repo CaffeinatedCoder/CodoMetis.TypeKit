@@ -101,6 +101,13 @@ internal static class AspectDiagnostics
         new("CMTK1021", Severity.Error, "'{0}' has the name of a member the generators introduce into it, and a member cannot have the name of its type, so '{0}' is not generated: rename the set." + SeeBuildErrors);
 
     /// <summary>
+    /// What a <c>[MemberName]</c> must not be or sit on: <c>{2}</c> says which, and what to write instead.
+    /// An Error in the minor that adds the attribute, since no code built before could write it (decision 118).
+    /// </summary>
+    public static readonly DiagnosticDefinition<(INamedType Type, string Member, string Reason)> ClosedSetDeclaredName =
+        new("CMTK1024", Severity.Error, "'{0}.{1}' {2}, so '{0}' is not generated." + SeeBuildErrors);
+
+    /// <summary>
     /// <c>{1}</c> is <see cref="AbstractKind"/>, or <see cref="ClosedKind"/> for a class declared with C# 15's
     /// <c>closed</c> modifier, which is abstract without saying so; <c>{2}</c> is what to declare instead.
     /// </summary>

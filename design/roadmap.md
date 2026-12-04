@@ -57,8 +57,6 @@ Small, each closable in a minor version. Found by the reviews named.
 - A NodaTime satellite that registers NodaTime's converters and their descriptions in one call, read
   from the patterns the host configures rather than a fixed set; NodaTime's version floors and its
   converters' trimming warnings decide whether it is a package ([decision 71](adr/0071-converters-say-what-they-write.md)).
-- A stable external name for a closed-set member, apart from its C# identifier: parsing, JSON, EF,
-  OpenAPI and the fault identifiers at once (proposed in the review of 2026-10-13).
 - The Metalama 2027.0 upgrade, in 2.4.0 (#173), which is tagged only once 2027.0 is stable (`2027.0.5-preview` on
   2026-10-31; [decision 4](adr/0004-metalama-2026-1-x-latest-stable.md)), for both targets at once and with 2.3 on
   2026.1 ([decision 129](adr/0129-metalama-2027-0-moves-into-2-4-0.md), which moved it from 2.5.0 because on 2026.1 a

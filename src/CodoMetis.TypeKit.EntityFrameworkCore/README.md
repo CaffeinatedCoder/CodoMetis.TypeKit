@@ -173,6 +173,9 @@ A name the set no longer has throws when it's read, rather than reading as null.
 isn't a member throws when it's written. `ClosedSetConverter<TSet>` names the converter for an
 explicit configuration.
 
+The name is the field's, or the one the member declares with `[MemberName]`. A declared name lets you
+rename the field without touching the rows.
+
 ### `Option` and `Result` are not columns
 
 EF can't map them, and building the model fails with an error that says so. Declare an optional value
