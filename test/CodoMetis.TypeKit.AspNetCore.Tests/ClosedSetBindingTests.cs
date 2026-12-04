@@ -31,6 +31,26 @@ public sealed class ClosedSetBindingTests
         settings.Allowed.ShouldBe([ProbeStatus.Open, ProbeStatus.Cancelled]);
     }
 
+    public sealed class NamedSettings
+    {
+        public ProbeNamed? Status { get; set; }
+
+        public List<ProbeNamed> Allowed { get; set; } = [];
+    }
+
+    /// <summary>A member that declares its name with <c>[MemberName]</c> binds by that name, and its field's is refused as an unknown one (issue 185).</summary>
+    [Fact]
+    public void A_set_binds_by_its_member_s_declared_name()
+    {
+        var settings = Configuration(("Status", "in-progress"), ("Allowed:0", "Open"), ("Allowed:1", "shipped"), ("Allowed:2", "1")).Get<NamedSettings>()!;
+
+        ReferenceEquals(settings.Status, ProbeNamed.InProgress).ShouldBeTrue();
+        settings.Allowed.ShouldBe([ProbeNamed.Open, ProbeNamed.Shipped, ProbeNamed.One]);
+
+        Should.Throw<InvalidOperationException>(() => Configuration(("Status", "InProgress")).Get<NamedSettings>())
+              .InnerException.ShouldBeOfType<FormatException>().Message.ShouldNotContain("InProgress");
+    }
+
     /// <summary>An unknown name fails the binding, as it fails Parse, and the message does not quote the setting.</summary>
     [Fact]
     public void An_unknown_name_fails_the_binding_without_quoting_it()

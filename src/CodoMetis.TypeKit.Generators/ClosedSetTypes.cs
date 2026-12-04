@@ -73,16 +73,52 @@ internal static class ClosedSetTypes
     /// </summary>
     public static string ParameterName(IField member) => char.ToLowerInvariant(member.Name[0]) + member.Name[1..];
 
+    /// <summary>The <c>[MemberName]</c> on <paramref name="field"/>, or null.</summary>
+    public static IAttribute? DeclaredName(IField field) =>
+        field.Attributes.FirstOrDefault(attribute => attribute.Type.Equals(TypeFactory.GetNamedType(typeof(MemberNameAttribute))));
+
+    /// <summary>
+    /// The member's name: what its <c>[MemberName]</c> declares, as the constant the compiler made of the
+    /// argument, or the field's name where it declares none. Every generated entry point reads this and
+    /// nothing else, so a member has one name in parsing, JSON, the column and the document.
+    /// </summary>
+    public static string NameOf(IField member) =>
+        DeclaredName(member) is { } declared ? declared.ConstructorArguments[0].Value as string ?? "" : member.Name;
+
+    /// <summary>
+    /// Why a declared name cannot be a member's, or null: null and empty are no name, and one with white
+    /// space around it never arrives in a header, whose value the server reads without it (KB-093).
+    /// </summary>
+    public static string? DeclaredNameProblem(IField member)
+    {
+        if (DeclaredName(member) is not { } declared) return null;
+
+        return declared.ConstructorArguments[0].Value switch
+        {
+            null => "declares a null name with the MemberName attribute; give it a name, or remove the attribute to keep the field's",
+            "" => "declares an empty name with the MemberName attribute; give it a name, or remove the attribute to keep the field's",
+            string name when char.IsWhiteSpace(name[0]) || char.IsWhiteSpace(name[name.Length - 1]) => "declares a name that starts or ends with white space, which a header never delivers; remove the white space",
+            _ => null,
+        };
+    }
+
     /// <summary>
     /// Each member that collides with one declared before it, with that one and why: by
-    /// <c>TryParse(name, ignoreCase: true)</c>'s comparison (<see cref="StringComparison.OrdinalIgnoreCase"/>),
-    /// by <see cref="ParameterName"/>, the transform that names <c>Match</c>'s parameters, or by both.
+    /// <c>TryParse(name, ignoreCase: true)</c>'s comparison (<see cref="StringComparison.OrdinalIgnoreCase"/>)
+    /// of their names (<see cref="NameOf"/>), by <see cref="ParameterName"/>, the transform that names
+    /// <c>Match</c>'s parameters after the fields, or by both.
     /// The reason holds <c>{0}</c> where the earlier member is named. The two transforms differ: the
     /// Kelvin sign (U+212A) lower-cases to <c>k</c>, so it names the same parameter as <c>K</c>, while
     /// ignoring case ordinally keeps the two apart (it upper-cases, and the sign has no upper case of
     /// its own).
     /// </summary>
-    public static IEnumerable<(IField Member, IField Earlier, string Reason)> CaseCollisions(IReadOnlyList<IField> members)
+    /// <remarks>
+    /// <c>Declared</c> is whether either name was declared with <c>[MemberName]</c>: the collision is then
+    /// of what was declared (CMTK1024), and renaming a field does not end it. Where a declared name keeps two
+    /// fields apart that differ only in case, their <c>Match</c> parameters still collide, and that alone is
+    /// reported.
+    /// </remarks>
+    public static IEnumerable<(IField Member, IField Earlier, string Reason, bool Declared)> NameCollisions(IReadOnlyList<IField> members)
     {
         for (var index = 1; index < members.Count; index++)
         {
@@ -90,15 +126,26 @@ internal static class ClosedSetTypes
 
             foreach (var earlier in members.Take(index))
             {
-                var parse = string.Equals(member.Name, earlier.Name, StringComparison.OrdinalIgnoreCase);
+                var same  = string.Equals(NameOf(member), NameOf(earlier), StringComparison.Ordinal);
+                var parse = same || string.Equals(NameOf(member), NameOf(earlier), StringComparison.OrdinalIgnoreCase);
                 var match = string.Equals(ParameterName(member), ParameterName(earlier), StringComparison.Ordinal);
 
                 if (!parse && !match) continue;
 
+                if (parse && (DeclaredName(member) is not null || DeclaredName(earlier) is not null))
+                {
+                    yield return (member, earlier,
+                        same ? "has the name {0} has, and one name is one member; change the name one of them declares with the MemberName attribute"
+                             : "has a name that differs from the name of {0} only in case, which TryParse(name, ignoreCase: true) cannot tell apart; change the name one of them declares with the MemberName attribute",
+                        true);
+                    break;
+                }
+
                 yield return (member, earlier,
                     parse && match ? "differs from {0} only in case, which Match's parameters and TryParse(name, ignoreCase: true) cannot tell apart"
                     : parse ? "differs from {0} only in case, which TryParse(name, ignoreCase: true) cannot tell apart"
-                    : $"gives Match the parameter name '{ParameterName(member)}' that {{0}} gives it too");
+                    : $"gives Match the parameter name '{ParameterName(member)}' that {{0}} gives it too",
+                    false);
                 break;
             }
         }

@@ -34,6 +34,8 @@ internal static class DiagnosticIds
 
     public const string UndefinedEnumValue = "CMTK0014";
 
+    public const string MisplacedMemberName = "CMTK0015";
+
     /// <summary>
     /// The rule's section of the analyzer README on GitHub, which an IDE opens from the diagnostic.
     /// The README's <c>## CMTK000N</c> headings give the anchors (AnalyzerHelpLinkTests).

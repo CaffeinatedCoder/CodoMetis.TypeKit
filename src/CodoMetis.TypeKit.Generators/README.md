@@ -507,6 +507,13 @@ public sealed partial class OrderStatus : IClosedSet<OrderStatus>, IParsable<Ord
 - **Member names.** A member can't take the name of a generated member, or differ from another only
   in case (`Open` and `open`), since `TryParse(name, ignoreCase: true)` couldn't tell them apart
   (CMTK1021).
+- **A name of its own.** `[MemberName("in-progress")]` on a member's field makes that the member's
+  name in place of the field's: in `Name`, `ToString()`, parsing, JSON, the column and the OpenAPI
+  enum. `Match`'s parameters stay named after the fields. A name that is null, empty or has white
+  space around it, two members with one name or with names that differ only in case, and the
+  attribute on a field that isn't a member all fail the build (CMTK1024). The
+  [closed sets guide](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/main/docs/closed-sets.md#give-a-member-a-name-of-its-own)
+  shows it.
 - **A `ToString()` you write is kept**, and the name is still what JSON, parsing and the column use.
 - **An overload of a generated method with another signature**, such as `Parse(int rank)` or a
   generic `Parse<TFormat>(string name)`, is kept too. Any other generated member written by hand
@@ -704,8 +711,9 @@ error ends with a link to this table. CMTK1023 is the one warning:
 | CMTK1021 | A closed set's member named as a member the generators add (`Name`, `QualifiedName`, `All`, `Match`, `Parse`, `TryParse`, `ToString`, the JSON or type converter), a set itself named as one of them (a member can't have the name of its type), or a member whose name differs from another member's only in case. Those collide in `TryParse(name, ignoreCase: true)`, and in `Match`'s parameters where the first letter is the difference. Also two members whose `Match` parameters would have one name, which lower-casing the first letter gives a member starting with the Kelvin sign (U+212A) and one starting with `K`. |
 | CMTK1022 | An abstract type with a value-object marker. It would get no member, and a value held as it, of a type derived from it, would have no `Value` and be written as `{}`. Declare the marker on the sealed type. An abstract closed set is CMTK1014. A C# 15 `closed` class is abstract too, and the message says so: wrap it in a value object instead. |
 | CMTK1023 | A warning, and the value object is generated. A base record declares `Equals(TBase)`, `GetHashCode()` or `IEquatable<TBase>.Equals`, which the generated equality, the underlying value's, doesn't call. Remove them from the base, or derive from a record without them. |
+| CMTK1024 | A closed set's `[MemberName]` that can't name a member: a name that is null, empty, or starts or ends with white space; a name another member has, or that differs from another member's only in case, since one name is one member; or the attribute on a field of the set that isn't a member, where it would name nothing. |
 
-The analyzers that come with the base package add CMTK0001 to CMTK0014. See
+The analyzers that come with the base package add CMTK0001 to CMTK0015. See
 [CodoMetis.TypeKit.Analyzers](https://www.nuget.org/packages/CodoMetis.TypeKit.Analyzers).
 
 ### LAMA0625 in a web project

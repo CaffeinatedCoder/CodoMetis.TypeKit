@@ -5,11 +5,15 @@ using CodoMetis.TypeKit.ValueObjects;
 namespace Shop;
 
 // A closed set: its name in JSON, as a value and a dictionary key, a string enum in OpenAPI, and a
-// text column in EF Core, a JSON column's included.
+// text column in EF Core, a JSON column's included. The last member declares its name apart from its
+// field, which the generators write out as a constant: nothing looks for the attribute at run time.
 public sealed partial class OrderStatus : IClosedSet<OrderStatus>
 {
     public static readonly OrderStatus Open = new();
     public static readonly OrderStatus Shipped = new();
+
+    [MemberName("sent-back")]
+    public static readonly OrderStatus Returned = new();
 }
 
 // A fault set: each member's kind gives its status, its description the problem's detail.

@@ -77,8 +77,26 @@ internal sealed partial class ClosedSetAspect : TypeAspect
 
         foreach (var member in members.Where(member => generatedNames.Contains(member.Name)))
             problems.Add(ClosedSetMemberNameTaken.WithArguments((target, member.Name, "has the name of a member the generators introduce")));
-        foreach (var (member, earlier, reason) in ClosedSetTypes.CaseCollisions(members))
-            problems.Add(ClosedSetMemberNameTaken.WithArguments((target, member.Name, reason.Replace("{0}", $"'{target.Name}.{earlier.Name}'"))));
+
+        // A name declared with [MemberName] is the member's only name (issue 185). What it must not be is
+        // refused before the collisions, which compare names that are names.
+        var declaredNameProblems = members.Select(member => (member, Problem: ClosedSetTypes.DeclaredNameProblem(member))).Where(found => found.Problem is not null).ToList();
+        foreach (var (member, problem) in declaredNameProblems)
+            problems.Add(ClosedSetDeclaredName.WithArguments((target, member.Name, problem!)));
+
+        // On a field that is no member the name named nothing, without a word: a const, an instance
+        // field, a static one of another type. One of the set's own type is CMTK1017's above.
+        foreach (var field in target.Fields.Where(field => !field.IsImplicitlyDeclared && !members.Contains(field) && ClosedSetTypes.DeclaredName(field) is not null))
+            problems.Add(ClosedSetDeclaredName.WithArguments((target, field.Name, "carries the MemberName attribute and is no member of the set, so the name names nothing; a member is a public static readonly field of the set's own type. Remove the attribute")));
+
+        if (declaredNameProblems.Count == 0)
+        {
+            foreach (var (member, earlier, reason, declared) in ClosedSetTypes.NameCollisions(members))
+            {
+                var because = reason.Replace("{0}", $"'{target.Name}.{earlier.Name}'");
+                problems.Add(declared ? ClosedSetDeclaredName.WithArguments((target, member.Name, because)) : ClosedSetMemberNameTaken.WithArguments((target, member.Name, because)));
+            }
+        }
 
         // A base class's ToString() that is not sealed was replaced by the generated one without a word (#205),
         // as a value object's base record's was. A sealed one is the seam (DeclaresToString).

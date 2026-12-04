@@ -3807,6 +3807,190 @@
     ]
   },
   {
+    "id": "G03-member-name-analyzer-readme",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0015",
+    "quote": "[MemberName(\"in-review\")] InReview, // CMTK0015: Stage is no closed set, so the name is still InReview",
+    "claim": "[MemberName(\"in-review\")] InReview, // CMTK0015: Stage is no closed set, so the name is still InReview",
+    "oracle": "exception",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MisplacedMemberNameAnalyzerTests",
+      "MisplacedMemberNameTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-analyzer-silent-in-a-set",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0015",
+    "quote": "Inside a closed set the rule is silent. The generators check the attribute there themselves and fail the build for what they can't take (CMTK1024).",
+    "claim": "Inside a closed set the rule is silent. The generators check the attribute there themselves and fail the build for what they can't take (CMTK1024).",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MisplacedMemberNameAnalyzerTests",
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-any-constant",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "**Any constant works as the name**: a literal, a `const`, `nameof(...)`, or an expression of them.",
+    "claim": "**Any constant works as the name**: a literal, a `const`, `nameof(...)`, or an expression of them.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-build-failures",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "**What fails the build (CMTK1024):** a name that is null, empty, or starts or ends with white space. Two members with one name, or with names that differ only in case. The attribute on a field of the set that isn't a member.",
+    "claim": "**What fails the build (CMTK1024):** a name that is null, empty, or starts or ends with white space. Two members with one name, or with names that differ only in case. The attribute on a field of the set that isn't a member.",
+    "oracle": "exception",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "BuildOutcomeTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-changelog",
+    "source": "CHANGELOG.md",
+    "quote": "A set that declares no name is generated as before",
+    "claim": "A set that declares no name is generated as before",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests",
+      "ClosedSetTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-ef-readme",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets",
+    "quote": "The name is the field's, or the one the member declares with `[MemberName]`. A declared name lets you rename the field without touching the rows.",
+    "claim": "The name is the field's, or the one the member declares with `[MemberName]`. A declared name lets you rename the field without touching the rows.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "ClosedSetMemberNameMappingTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-everywhere",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "`[MemberName]` gives the member a name you choose, and that name is the member's name everywhere: `Name`, `ToString()`, `Parse` and `TryParse`, JSON values and dictionary keys, the database column, the OpenAPI enum, configuration, and the name a fault response carries.",
+    "claim": "`[MemberName]` gives the member a name you choose, and that name is the member's name everywhere: `Name`, `ToString()`, `Parse` and `TryParse`, JSON values and dictionary keys, the database column, the OpenAPI enum, configuration, and the name a fault response carries.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*",
+      "IClosedSet.*"
+    ],
+    "heldBy": [
+      "MemberNameTests",
+      "ClosedSetMemberNameMappingTests",
+      "ClosedSetMemberNameHttpTests",
+      "ClosedSetBindingTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-generators-readme",
+    "source": "src/CodoMetis.TypeKit.Generators/README.md#rules-for-a-closed-set",
+    "quote": "`[MemberName(\"in-progress\")]` on a member's field makes that the member's name in place of the field's: in `Name`, `ToString()`, parsing, JSON, the column and the OpenAPI enum.",
+    "claim": "`[MemberName(\"in-progress\")]` on a member's field makes that the member's name in place of the field's: in `Name`, `ToString()`, parsing, JSON, the column and the OpenAPI enum.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests",
+      "ClosedSetMemberNameMappingTests",
+      "ClosedSetMemberNameHttpTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-is-always-text",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "`[MemberName(\"1\")]` is the string `\"1\"` in JSON and in a text column.",
+    "claim": "`[MemberName(\"1\")]` is the string `\"1\"` in JSON and in a text column.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests",
+      "ClosedSetMemberNameMappingTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-match-parameters",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "`Match`'s parameters stay named after the fields.",
+    "claim": "`Match`'s parameters stay named after the fields.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-one-name",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "Once a member declares a name, its field's name no longer parses.",
+    "claim": "Once a member declares a name, its field's name no longer parses.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MemberNameTests",
+      "ClosedSetMemberNameMappingTests",
+      "ClosedSetMemberNameHttpTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-outside-a-closed-set",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "**Outside a closed set the attribute does nothing**, on an enum's member for example, and the analyzer warns (CMTK0015).",
+    "claim": "**Outside a closed set the attribute does nothing**, on an enum's member for example, and the analyzer warns (CMTK0015).",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "MisplacedMemberNameAnalyzerTests",
+      "MisplacedMemberNameTests"
+    ]
+  },
+  {
+    "id": "G03-member-name-slash-in-a-route",
+    "source": "docs/closed-sets.md#give-a-member-a-name-of-its-own",
+    "quote": "ASP.NET Core leaves an encoded slash encoded there, so the name doesn't match and the request gets a 400. The query string, a header and JSON carry it as it is.",
+    "claim": "ASP.NET Core leaves an encoded slash encoded there, so the name doesn't match and the request gets a 400. The query string, a header and JSON carry it as it is.",
+    "oracle": "claim",
+    "surfaces": [
+      "MemberNameAttribute.*"
+    ],
+    "heldBy": [
+      "ClosedSetMemberNameHttpTests",
+      "KB093",
+      "MemberNameTests"
+    ]
+  },
+  {
     "id": "H01-any-closed-set",
     "source": "src/CodoMetis.TypeKit.AspNetCore/README.md#a-closed-set-as-the-fault-type",
     "quote": "**Any closed set can be an error type**, with a mapping of its own: `AddFaultResponses<TSet>(fault => ...)`. `ToHttpResult()` takes a result over either.",

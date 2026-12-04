@@ -40,10 +40,11 @@ project. The two packages share a version and move together.
 | CMTK0012 | Error | A closed set's `Match` given an argument by position. It binds to whichever member is declared at that place, so reordering the members swaps the branches. The code fix names every argument. |
 | CMTK0013 | Error | A closed set's member written outside its declaration: in the static constructor, after the generators named the instance it held, or in another static field's initializer, before. |
 | CMTK0014 | Warning | A `FaultKind` or a `ConstructorAccessibility` that names no member: a cast, `default(FaultKind)`, `new FaultKind()`, a zero, or a folded constant such as `~FaultKind.NotFound`. A value that is only compared (`kind == default`, a pattern, a `case`) is a guard and isn't reported. |
+| CMTK0015 | Warning | `[MemberName]` on a field of a type that isn't a closed set, such as an enum's member. The attribute names a closed set's member, and nothing reads it anywhere else. |
 
 The ids are public contract and never change meaning. The generators' own build errors, CMTK1000 to
-CMTK1022, and the warning CMTK1023 come from `CodoMetis.TypeKit.Generators`, and its README lists
-them.
+CMTK1024, of which CMTK1023 is a warning, come from `CodoMetis.TypeKit.Generators`, and its README
+lists them.
 
 Every rule also runs in `.razor` and `.cshtml` files (see [Generated code](#generated-code-and-razor)).
 
@@ -814,6 +815,31 @@ compared, `kind == default`, a pattern or a `case`, is a guard and isn't reporte
 The members are read from the enum itself, so a member that a newer base package adds is a member
 here too. An enum of your application's own isn't this rule's job. A fault that no member names is
 rejected where `ToHttpResult()` turns it into a response, and `WithRule` throws for one.
+
+## CMTK0015
+
+`[MemberName]` gives a closed set's member a name apart from its field. The generators read it where
+they generate the set, and nothing else does. On an enum's member, or on a field of any other type,
+the code compiles and the name changes nothing:
+
+```csharp
+public enum Stage
+{
+    Draft,
+    [MemberName("in-review")] InReview,   // CMTK0015: Stage is no closed set, so the name is still InReview
+}
+```
+
+Remove the attribute, or make the type a closed set, a `sealed partial class` that implements
+`IClosedSet<TSelf>`. For an enum's name in JSON, System.Text.Json has its own
+`[JsonStringEnumMemberName]`.
+
+Inside a closed set the rule is silent. The generators check the attribute there themselves and fail
+the build for what they can't take (CMTK1024).
+
+One case inside a set is reported: the project references a CodoMetis.TypeKit.Generators older than
+2.4.0. Those generators don't know the attribute and would name the member after its field. Update
+the Generators package to the base package's version.
 
 ## Add Create
 

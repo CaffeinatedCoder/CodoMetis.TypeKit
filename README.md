@@ -258,7 +258,7 @@ shows which package brings it.
 | Package | What it does | Metalama |
 |---|---|---|
 | [CodoMetis.TypeKit](src/CodoMetis.TypeKit/README.md) | `Option<T>`, `Result<T, TError>` and `Result<TError>`, the interfaces value objects are built on, `Patch<T>`, and the text guards `AsText()` and `AsIdentifier()`. Brings the analyzers that check them | no |
-| [CodoMetis.TypeKit.Analyzers](src/CodoMetis.TypeKit.Analyzers/README.md) | Build-time checks, CMTK0001 to CMTK0014. They arrive with the base package and run in Razor components too. They flag:<br>- a `default` value object, `Option` or `Result`, written in your code or handed out by `FirstOrDefault` and its kind<br>- a value object nothing generates<br>- an ignored result<br>- skipped validation<br>- a comparison of two value objects' values<br>- a type argument that breaks `[Abstract]`, `[Sealed]`, `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]` or `[ReadOnlyStruct]` on its parameter, or two that `[Distinct]` or `[Unrelated]` keep apart<br>- a type without the constructor its host will look for<br>- a closed-set `Match` bound by position, and a closed-set member written after it was named<br>- a `FaultKind` or `ConstructorAccessibility` that names no member | no |
+| [CodoMetis.TypeKit.Analyzers](src/CodoMetis.TypeKit.Analyzers/README.md) | Build-time checks, CMTK0001 to CMTK0015. They arrive with the base package and run in Razor components too. They flag:<br>- a `default` value object, `Option` or `Result`, written in your code or handed out by `FirstOrDefault` and its kind<br>- a value object nothing generates<br>- an ignored result<br>- skipped validation<br>- a comparison of two value objects' values<br>- a type argument that breaks `[Abstract]`, `[Sealed]`, `[Record]`, `[Concrete]`, `[Interface]`, `[Unsealed]`, `[ValueObject]`, `[ClosedSet]`, `[FlagsEnum]` or `[ReadOnlyStruct]` on its parameter, or two that `[Distinct]` or `[Unrelated]` keep apart<br>- a type without the constructor its host will look for<br>- a closed-set `Match` bound by position, and a closed-set member written after it was named<br>- a `FaultKind` or `ConstructorAccessibility` that names no member<br>- a `[MemberName]` on a field that isn't a closed set's | no |
 | [CodoMetis.TypeKit.Generators](src/CodoMetis.TypeKit.Generators/README.md) | Generates your value objects at compile time. Add it to the project that declares them | yes |
 | [CodoMetis.TypeKit.EntityFrameworkCore](src/CodoMetis.TypeKit.EntityFrameworkCore/README.md) | Maps value objects to columns with nothing to register per type, and makes `.Value` work in LINQ | no |
 | [CodoMetis.TypeKit.AspNetCore](src/CodoMetis.TypeKit.AspNetCore/README.md) | Shows value objects in the OpenAPI document with the schema of their underlying type. Returns a `Result` as the response, and a fault as problem details | no |
@@ -314,7 +314,7 @@ value objects from a referenced domain assembly needs no generator itself.
   object included. And under a source-generated context, a value object over an enum needs its enum
   listed ([JSON](src/CodoMetis.TypeKit.Generators/README.md#json)).
 - **Failures are loud.** A declaration that can't be generated fails the build and names the
-  declaration (CMTK1000 to CMTK1022). It never compiles into a type with nothing in it. The analyzers
+  declaration (CMTK1000 to CMTK1024). It never compiles into a type with nothing in it. The analyzers
   make a `default` value object, `Option` or `Result` an error.
 - **Discovery by interface.** The EF Core package and the ASP.NET Core package's OpenAPI support
   recognise a value object by the attribute the generators put beside `IValueObject<,>`. The attribute's type arguments are
@@ -364,7 +364,7 @@ TypeKit's value-object generation exists in this form because of
   can write that code out for you
   ([Reading the generated code](src/CodoMetis.TypeKit.Generators/README.md#reading-the-generated-code)).
 - **Loud failures.** A declaration that can't be generated fails the build with its name on it
-  (CMTK1000 to CMTK1022). It never compiles to less than it appears to.
+  (CMTK1000 to CMTK1024). It never compiles to less than it appears to.
 - **Analyzers in Razor.** Metalama runs the analyzers on the code it transformed, which is how they
   reach Razor components.
 

@@ -1049,6 +1049,73 @@ ProbeName
   static op_LessThanOrEqual(ProbeName, ProbeName) : Boolean [IComparisonOperators<ProbeName, ProbeName, Boolean>.op_LessThanOrEqual]
   extension static ProbeNameExtensions.GetValue(ProbeName) : String [IValueObject<ProbeName, String>.Value]
   extension static ProbeNameExtensions.ValueOrNull(ProbeName?) : String [IValueObject<ProbeName, String>.Value]
+ProbeNamed
+  Match<TResult>(Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeNamed>.Match]
+  Name : String [IClosedSet<ProbeNamed>.Name]
+  QualifiedName : String [IClosedSet<ProbeNamed>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeNamed>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeNamed>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeNamed>
+  implements IParsable<ProbeNamed>
+  nested ProbeNamedJsonConverter : JsonConverter<ProbeNamed> [IClosedSet<ProbeNamed>.ProbeNamedJsonConverter]
+  nested ProbeNamedTypeConverter : TypeConverter [IClosedSet<ProbeNamed>.ProbeNamedTypeConverter]
+  static All : IReadOnlyList<ProbeNamed> [IClosedSet<ProbeNamed>.All]
+  static Parse(String) : ProbeNamed [IClosedSet<ProbeNamed>.Parse]
+  static Parse(String, Boolean) : ProbeNamed [IClosedSet<ProbeNamed>.Parse]
+  static TryParse(String, Boolean, out ProbeNamed) : Boolean [IClosedSet<ProbeNamed>.TryParse]
+  static TryParse(String, out ProbeNamed) : Boolean [IClosedSet<ProbeNamed>.TryParse]
+ProbeNamedFault
+  Description : String
+  Kind : FaultKind
+  Match<TResult>(Func<TResult>, Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeNamedFault>.Match]
+  Name : String [IClosedSet<ProbeNamedFault>.Name]
+  QualifiedName : String [IClosedSet<ProbeNamedFault>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeNamedFault>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeNamedFault>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeNamedFault>
+  implements IFault
+  implements IFaultSet<ProbeNamedFault>
+  implements IParsable<ProbeNamedFault>
+  nested ProbeNamedFaultJsonConverter : JsonConverter<ProbeNamedFault> [IClosedSet<ProbeNamedFault>.ProbeNamedFaultJsonConverter]
+  nested ProbeNamedFaultTypeConverter : TypeConverter [IClosedSet<ProbeNamedFault>.ProbeNamedFaultTypeConverter]
+  static All : IReadOnlyList<ProbeNamedFault> [IClosedSet<ProbeNamedFault>.All]
+  static Parse(String) : ProbeNamedFault [IClosedSet<ProbeNamedFault>.Parse]
+  static Parse(String, Boolean) : ProbeNamedFault [IClosedSet<ProbeNamedFault>.Parse]
+  static TryParse(String, Boolean, out ProbeNamedFault) : Boolean [IClosedSet<ProbeNamedFault>.TryParse]
+  static TryParse(String, out ProbeNamedFault) : Boolean [IClosedSet<ProbeNamedFault>.TryParse]
+ProbeNamedHolder
+  Equals(Object) : Boolean
+  Equals(ProbeNamedHolder) : Boolean
+  GetHashCode() : Int32
+  ToString() : String
+  ToString(String, IFormatProvider) : String [IFormattable.ToString]
+  Value : ProbeNamed [IValueObject<ProbeNamedHolder, ProbeNamed>.Value]
+  attribute GeneratedParsableAttribute<ProbeNamedHolder>
+  attribute GeneratedValueObjectAttribute<ProbeNamedHolder, ProbeNamed>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IEqualityOperators<ProbeNamedHolder, ProbeNamedHolder, Boolean>
+  implements IEquatable<ProbeNamedHolder>
+  implements IFormattable
+  implements IParsable<ProbeNamedHolder>
+  implements IPlainValueObject<ProbeNamedHolder, ProbeNamed>
+  implements IValue<ProbeNamed>
+  implements IValueObject<ProbeNamedHolder, ProbeNamed>
+  implements IValueObjectMaterializer<ProbeNamedHolder, ProbeNamed>
+  nested ProbeNamedHolderJsonConverter : JsonConverter<ProbeNamedHolder>, IStoredJsonConverterSource [IValue<ProbeNamed>.ProbeNamedHolderJsonConverter]
+  nested ProbeNamedHolderTypeConverter : TypeConverter [IValue<ProbeNamed>.ProbeNamedHolderTypeConverter]
+  new()
+  static From(ProbeNamed) : ProbeNamedHolder [IPlainValueObject<ProbeNamedHolder, ProbeNamed>.From]
+  static Parse(String, IFormatProvider) : ProbeNamedHolder [IParsable<ProbeNamedHolder>.Parse]
+  static TryParse(String, IFormatProvider, out ProbeNamedHolder) : Boolean [IParsable<ProbeNamedHolder>.TryParse]
+  static op_Equality(ProbeNamedHolder, ProbeNamedHolder) : Boolean
+  static op_Inequality(ProbeNamedHolder, ProbeNamedHolder) : Boolean
+  extension static ProbeNamedHolderExtensions.GetValue(ProbeNamedHolder) : ProbeNamed [IValueObject<ProbeNamedHolder, ProbeNamed>.Value]
+  extension static ProbeNamedHolderExtensions.ValueOrNull(ProbeNamedHolder?) : ProbeNamed [IValueObject<ProbeNamedHolder, ProbeNamed>.Value]
 ProbeNesting.Inner.DeepId (internal)
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ProbeNesting.Inner.DeepId) : Int32 [IComparable<ProbeNesting.Inner.DeepId>.CompareTo]
@@ -1489,6 +1556,23 @@ ProbeOverride
   static op_LessThanOrEqual(ProbeOverride, ProbeOverride) : Boolean [IComparisonOperators<ProbeOverride, ProbeOverride, Boolean>.op_LessThanOrEqual]
   extension static ProbeOverrideExtensions.GetValue(ProbeOverride) : String [IValueObject<ProbeOverride, String>.Value]
   extension static ProbeOverrideExtensions.ValueOrNull(ProbeOverride?) : String [IValueObject<ProbeOverride, String>.Value]
+ProbeParcel.Status
+  Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeParcel.Status>.Match]
+  Name : String [IClosedSet<ProbeParcel.Status>.Name]
+  QualifiedName : String [IClosedSet<ProbeParcel.Status>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeParcel.Status>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeParcel.Status>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeParcel.Status>
+  implements IParsable<ProbeParcel.Status>
+  nested StatusJsonConverter : JsonConverter<ProbeParcel.Status> [IClosedSet<ProbeParcel.Status>.StatusJsonConverter]
+  nested StatusTypeConverter : TypeConverter [IClosedSet<ProbeParcel.Status>.StatusTypeConverter]
+  static All : IReadOnlyList<ProbeParcel.Status> [IClosedSet<ProbeParcel.Status>.All]
+  static Parse(String) : ProbeParcel.Status [IClosedSet<ProbeParcel.Status>.Parse]
+  static Parse(String, Boolean) : ProbeParcel.Status [IClosedSet<ProbeParcel.Status>.Parse]
+  static TryParse(String, Boolean, out ProbeParcel.Status) : Boolean [IClosedSet<ProbeParcel.Status>.TryParse]
+  static TryParse(String, out ProbeParcel.Status) : Boolean [IClosedSet<ProbeParcel.Status>.TryParse]
 ProbePercentage
   CompareTo(Object) : Int32 [IComparable.CompareTo]
   CompareTo(ProbePercentage) : Int32 [IComparable<ProbePercentage>.CompareTo]
