@@ -1,0 +1,13 @@
+<Project Sdk="Microsoft.NET.Sdk">
+    <PropertyGroup>
+        <OutputType>Exe</OutputType>
+        <InvariantGlobalization>true</InvariantGlobalization>
+        <!-- -p:Aot=true publishes with Native AOT. -->
+        <PublishAot Condition="'$(Aot)' == 'true'">true</PublishAot>
+        <!-- -p:Refused=true adds the declarations the aspect must refuse. -->
+        <DefineConstants Condition="'$(Refused)' == 'true'">$(DefineConstants);REFUSED</DefineConstants>
+    </PropertyGroup>
+    <ItemGroup>
+        <ProjectReference Include="..\Spike.Generators\Spike.Generators.csproj" />
+    </ItemGroup>
+</Project>
