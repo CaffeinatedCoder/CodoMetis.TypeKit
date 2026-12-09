@@ -1,13 +1,13 @@
 ---
-verified: 2026-12-03
+verified: 2026-12-09
 pins:
-  - external .NET-runtime 11.0.0
-  - external Microsoft.EntityFrameworkCore.Sqlite 11.0.0
-  - external Microsoft.EntityFrameworkCore.SqlServer 11.0.0
+  - external .NET-runtime 11.0.1
+  - external Microsoft.EntityFrameworkCore.Sqlite 11.0.1
+  - external Microsoft.EntityFrameworkCore.SqlServer 11.0.1
   - external Npgsql.EntityFrameworkCore.PostgreSQL 11.0.0
   - external SQL-Server 2022
   - external PostgreSQL 17
-source: measured 2026-12-03 on macOS arm64 with EF Core 11.0.0 on runtime 11.0.0, a `Decimal128` property and a value object over one, with and without `UseTypeKit()`, on SQLite in memory (test/CodoMetis.TypeKit.Facts/KB090.cs, and NumberTypeConversionTests for the value object), and once by hand on PostgreSQL 17 (the postgres:17-alpine image, Npgsql 11.0.0) and SQL Server 2022 (the mssql/server 2022 image, default collation SQL_Latin1_General_CP1_CI_AS), the same models, values and queries
+source: measured 2026-12-03 on macOS arm64 with EF Core 11.0.0 on runtime 11.0.0, a `Decimal128` property and a value object over one, with and without `UseTypeKit()`, on SQLite in memory (test/CodoMetis.TypeKit.Facts/KB090.cs, and NumberTypeConversionTests for the value object), and once by hand on PostgreSQL 17 (the postgres:17-alpine image, Npgsql 11.0.0) and SQL Server 2022 (the mssql/server 2022 image, default collation SQL_Latin1_General_CP1_CI_AS), the same models, values and queries; re-read 2026-12-09 at the 11.0.1 servicing release on runtime 11.0.1, KB090.cs with EF Core 11.0.1 on SQLite, and by hand with EF Core 11.0.1 on SQL Server 2022 (16.0.4305.5, the same image and collation) for the refusals, the column types and every answer of the table, all unchanged; PostgreSQL (Npgsql 11.0.0, still the newest) and the `.Value` rows were not re-run
 turned-on: issue 388 (which configured conversion stores a value object over a number type EF Core 11 does not map), after issue 212 and decision 144 left EF Core as it is
 test: test/CodoMetis.TypeKit.Facts/KB090.cs
 ---
