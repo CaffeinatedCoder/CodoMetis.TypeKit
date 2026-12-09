@@ -1,9 +1,9 @@
 ---
-verified: 2026-11-29
+verified: 2026-12-09
 pins:
   - sdk 11.0.1xx
-  - external System.Text.Json 11.0.0
-source: dotnet/runtime at v11.0.0, src/libraries/System.Text.Json/src/System/Text/Json/Serialization/Metadata/DefaultJsonTypeInfoResolver.Union.cs, PopulateUnionCases ("paramType.GetCustomAttribute<CompilerGeneratedAttribute>() is not null" skips the constructor); measured on the .NET 11.0.0 runtime with two record structs that differ in the attribute alone, under DefaultJsonTypeInfoResolver and under a JsonSerializerContext
+  - external System.Text.Json 11.0.1
+source: dotnet/runtime at v11.0.0, src/libraries/System.Text.Json/src/System/Text/Json/Serialization/Metadata/DefaultJsonTypeInfoResolver.Union.cs, PopulateUnionCases ("paramType.GetCustomAttribute<CompilerGeneratedAttribute>() is not null" skips the constructor); measured on the .NET 11.0.0 runtime with two record structs that differ in the attribute alone, under DefaultJsonTypeInfoResolver and under a JsonSerializerContext; re-read 2026-12-09 at the 11.0.1 servicing release, on runtime 11.0.1 with SDK 11.0.101, by test/CodoMetis.TypeKit.Facts/KB071.cs, which holds unchanged
 turned-on: issue 296, where the generators marked a value object's own type [CompilerGenerated], so it was no case of a union under reflection (UnionCaseTests, GeneratedMemberAttributeTests)
 test: test/CodoMetis.TypeKit.Facts/KB071.cs
 ---

@@ -6694,6 +6694,32 @@
     ]
   },
   {
+    "id": "S01-null-at-the-maximum-depth",
+    "source": "src/CodoMetis.TypeKit.Serilog/README.md#codometistypekitserilog",
+    "quote": "At `Destructure.ToMaximumDepth`, Serilog logs it as `null`, as it logs every value that deep.",
+    "claim": "At `Destructure.ToMaximumDepth`, Serilog logs it as `null`, as it logs every value that deep.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitSerilogExtensions.WithTypeKit"
+    ],
+    "heldBy": [
+      "DestructuringTests"
+    ]
+  },
+  {
+    "id": "S01-the-loggers-limits-apply",
+    "source": "src/CodoMetis.TypeKit.Serilog/README.md#codometistypekitserilog",
+    "quote": "With `Destructure.ToMaximumStringLength(20)`, a value object or a closed set whose text is longer than 20 characters is cut to 19 and `…`, as Serilog cuts any string.",
+    "claim": "With `Destructure.ToMaximumStringLength(20)`, a value object or a closed set whose text is longer than 20 characters is cut to 19 and `…`, as Serilog cuts any string.",
+    "oracle": "claim",
+    "surfaces": [
+      "TypeKitSerilogExtensions.WithTypeKit"
+    ],
+    "heldBy": [
+      "DestructuringTests"
+    ]
+  },
+  {
     "id": "S01-unmasked-without-it",
     "source": "src/CodoMetis.TypeKit.Serilog/README.md#codometistypekitserilog",
     "quote": "Without this package, a value object that masks itself with a hand-written `ToString()` is logged unmasked there, as `{ Value: \"k-123\" }`.",

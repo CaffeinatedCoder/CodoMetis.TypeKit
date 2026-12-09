@@ -742,7 +742,7 @@ Move to 2.4.0 if you can. To stay on 2.3.x, do one of these:
 - **Reference Metalama 2027 yourself,** in the project that references this package.
 
   ```xml
-  <PackageReference Include="Metalama.Framework" Version="2027.0.10-preview" />
+  <PackageReference Include="Metalama.Framework" Version="2027.0.12-rc" />
   ```
 
 **Good to know**

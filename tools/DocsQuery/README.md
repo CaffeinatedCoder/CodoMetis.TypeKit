@@ -64,7 +64,20 @@ competitor's release among them. `due` lists what to re-read (CONTRIBUTING, "Rel
 | Problem | When |
 |---|---|
 | `fact-old` | The fact has an `external` pin and its `verified:` date is more than `days` before today |
-| `fact-released` | With `--nuget`: nuget.org lists a later release of a pinned package, a stable one for a stable pin and any for a pre-release (SemVer order, `beta.10` after `beta.2`). Read from `v3-flatcontainer/{id}/index.json`, which lists unlisted versions too |
+| `fact-released` | With `--nuget`: nuget.org lists a later release of a pinned package, a stable one for a stable pin and any for a pre-release (SemVer order, `beta.10` after `beta.2`). Only on the pin's own line where it says `within {prefix}`. Read from `v3-flatcontainer/{id}/index.json`, which lists unlisted versions too |
+
+A pin that is a fact's subject rather than its freshness says which line it is compared on, right after its version:
+`within {prefix}`, where the prefix is the version's leading parts. Anything after that is a comment.
+
+| Pin | `--nuget` lists it for |
+|---|---|
+| `external System.Text.Json 10.0.15` | any later stable release: 10.0.16, and 11.0.0 too |
+| `external System.Text.Json 10.0.15 within 10` | a later 10 (10.0.16, 10.1.0), never an 11: the 10 line a fact compares with 11 |
+| `external Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 within 10.0` | a later 10.0 patch only |
+| `external Microsoft.AspNetCore.OpenApi 11.0.0 within 11.0.0, TypeKit's net11.0 floor` | none: a version the fact holds, re-read when it moves |
+
+`check` reports a `within` whose prefix is not the version's own (`10.0.15 within 11`) as `fact-bad-pin`; `due` then
+compares the pin with every release.
 
 A pin whose version is no version (`external NuGet registration data, 2026-10-29`) is never looked up, and one whose
 name nuget.org has no package of (`external PostgreSQL 17.11`) finds nothing to compare: both are due by their date alone.
