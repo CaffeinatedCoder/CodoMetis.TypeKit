@@ -86,6 +86,41 @@ internal static class ClosedSetTypes
         DeclaredName(member) is { } declared ? declared.ConstructorArguments[0].Value as string ?? "" : member.Name;
 
     /// <summary>
+    /// The member's name as the argument a JSON read compares the token with: a UTF-8 literal
+    /// (<c>"Open"u8</c>), which <c>Utf8JsonReader.ValueTextEquals</c> compares as bytes, and which costs
+    /// nothing to make. A name that is not well-formed UTF-16 (a lone surrogate) has no UTF-8 form and no
+    /// such literal compiles, so it is a string literal, which the reader transcodes on each comparison.
+    /// Every character outside printable ASCII is written as its escape, so a name may hold anything.
+    /// </summary>
+    public static string JsonNameLiteral(IField member)
+    {
+        var name = NameOf(member);
+        var literal = new System.Text.StringBuilder(name.Length + 4).Append('"');
+        var wellFormed = true;
+        for (var i = 0; i < name.Length; i++)
+        {
+            var c = name[i];
+            if (char.IsHighSurrogate(c) && i + 1 < name.Length && char.IsLowSurrogate(name[i + 1]))
+            {
+                Escape(literal, c);
+                Escape(literal, name[++i]);
+                continue;
+            }
+
+            if (char.IsSurrogate(c)) wellFormed = false;
+
+            if (c is '"' or '\\') literal.Append('\\').Append(c);
+            else if (c is >= ' ' and <= '~') literal.Append(c);
+            else Escape(literal, c);
+        }
+
+        return literal.Append('"').Append(wellFormed ? "u8" : "").ToString();
+
+        static void Escape(System.Text.StringBuilder literal, char c) =>
+            literal.Append('\\').Append('u').Append(((int)c).ToString("X4", System.Globalization.CultureInfo.InvariantCulture));
+    }
+
+    /// <summary>
     /// Why a declared name cannot be a member's, or null: null and empty are no name, and one with white
     /// space around it never arrives in a header, whose value the server reads without it (KB-093).
     /// </summary>

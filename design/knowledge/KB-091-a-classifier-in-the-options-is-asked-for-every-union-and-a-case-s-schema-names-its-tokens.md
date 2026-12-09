@@ -1,9 +1,9 @@
 ---
-verified: 2026-12-03
+verified: 2026-12-09
 pins:
   - sdk 11.0.1xx
-  - external System.Text.Json 11.0.0
-source: measured 2026-12-03 on the .NET 11.0.0 runtime with SDK 11.0.100, unions declared in C# 15 over a struct with a JsonConverter<T> of its own, under DefaultJsonTypeInfoResolver and a JsonSerializerContext (test/CodoMetis.TypeKit.Facts/KB091.cs); the source of JsonUnionTypeStructuralClassifier at the tag v11.0.0 (https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Text.Json/src/System/Text/Json/Serialization/JsonUnionTypeStructuralClassifier.cs), which reads a case's tokens from the internal JsonConverter.GetSupportedJsonValueTypes; the public surface of System.Text.Json 11.0.0 read by reflection
+  - external System.Text.Json 11.0.1
+source: measured 2026-12-03 on the .NET 11.0.0 runtime with SDK 11.0.100, unions declared in C# 15 over a struct with a JsonConverter<T> of its own, under DefaultJsonTypeInfoResolver and a JsonSerializerContext (test/CodoMetis.TypeKit.Facts/KB091.cs); the source of JsonUnionTypeStructuralClassifier at the tag v11.0.0 (https://github.com/dotnet/runtime/blob/v11.0.0/src/libraries/System.Text.Json/src/System/Text/Json/Serialization/JsonUnionTypeStructuralClassifier.cs), which reads a case's tokens from the internal JsonConverter.GetSupportedJsonValueTypes; the public surface of System.Text.Json 11.0.0 read by reflection; re-read 2026-12-09 at the 11.0.1 servicing release, on runtime 11.0.1 with SDK 11.0.101, by test/CodoMetis.TypeKit.Facts/KB091.cs, which holds unchanged
 turned-on: issue 322 and decision 151 (how ValueObjectUnionClassifier knows which tokens a case takes)
 test: test/CodoMetis.TypeKit.Facts/KB091.cs
 ---

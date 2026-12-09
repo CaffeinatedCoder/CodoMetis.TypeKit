@@ -1,10 +1,10 @@
 ---
-verified: 2026-12-03
+verified: 2026-12-09
 pins:
   - external .NET-SDK 11.0.100
   - external Metalama.Framework 2026.1.34
-  - external Metalama.Framework 2027.0.10-preview
-source: spikes/Sdk11Rc3Metalama, measured 2026-10-31 on macOS arm64 with the published CodoMetis.TypeKit and CodoMetis.TypeKit.Generators 2.3.1, against SDK 11.0.100-rc.3.26522.148 and 11.0.100-rc.1.26425.128, each alone in its .NET installation, and RC3 with SDK 10.0.403 beside it; re-read 2026-11-30 with the same rows on SDK 11.0.100 alone in its installation and beside SDK 10.0.404, with Metalama.Framework 2026.1.30 (from the 2.3.1 packages), 2026.1.33 and 2027.0.9-preview; re-read 2026-12-03 in the same two installations with Metalama.Framework 2026.1.34 and 2027.0.10-preview
+  - external Metalama.Framework 2027.0.12-rc
+source: spikes/Sdk11Rc3Metalama, measured 2026-10-31 on macOS arm64 with the published CodoMetis.TypeKit and CodoMetis.TypeKit.Generators 2.3.1, against SDK 11.0.100-rc.3.26522.148 and 11.0.100-rc.1.26425.128, each alone in its .NET installation, and RC3 with SDK 10.0.403 beside it; re-read 2026-11-30 with the same rows on SDK 11.0.100 alone in its installation and beside SDK 10.0.404, with Metalama.Framework 2026.1.30 (from the 2.3.1 packages), 2026.1.33 and 2027.0.9-preview; re-read 2026-12-03 in the same two installations with Metalama.Framework 2026.1.34 and 2027.0.10-preview; re-read 2026-12-09 with Metalama.Framework 2027.0.12-rc on SDK 11.0.100 alone in its installation and on SDK 11.0.101 beside SDK 10.0.404
 turned-on: decision 120 (a net11.0 target in 2.4.0 on Metalama 2026.1, and Metalama 2027.0 in 2.5.0), and the RC3 part of issue 170
 test: none, a measurement of SDKs and compilers that CI does not install; the spike's run.sh and web-matrix.sh repeat it
 ---
@@ -57,3 +57,10 @@ installation and beside SDK 10.0.404. `Metalama.Framework` 2026.1.34 brings `Met
 multi-targeted project, at 14.0 on `net10.0` and 15.0 on `net11.0`. The web project with 2026.1.34 fails with
 `LAMA0625` for the Razor compiler where SDK 11.0.100 is alone and builds with `LAMA0617` beside SDK 10.0.404; with
 2027.0.10-preview it builds in both with no warning (KB-066).
+
+**Re-read 2026-12-09 for 2.4.0-preview.4, every 2027 row holds at 2027.0.12-rc**, the first release candidate,
+which brings `Metalama.Compiler` 2027.0.8-rc, at language version 15.0. It builds and runs both union rows and the
+multi-targeted project, at 14.0 on `net10.0` and 15.0 on `net11.0`, and the web project builds on `net11.0` and on
+`net10.0` with no warning. That holds on SDK 11.0.100 alone in its installation and on SDK 11.0.101 beside SDK
+10.0.404, since the machine's default installation now has 11.0.101 in place of 11.0.100. The 2026.1 rows are not
+re-run: 2026.1.34 is still the newest 2026.1.

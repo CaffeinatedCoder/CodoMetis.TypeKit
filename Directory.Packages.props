@@ -8,7 +8,7 @@
     -->
   <ItemGroup>
     <!-- 2.4.0 and its previews build on the current Metalama 2027.0 preview, and v2.4.0 is tagged only on a stable 2027.0 (issues 173 and 284). -->
-    <PackageVersion Include="Metalama.Framework" Version="2027.0.10-preview" />
+    <PackageVersion Include="Metalama.Framework" Version="2027.0.12-rc" />
     <PackageVersion Include="Microsoft.EntityFrameworkCore.Relational" Version="10.0.12" />
     <PackageVersion Include="Microsoft.AspNetCore.OpenApi" Version="10.0.12" />
     <!--

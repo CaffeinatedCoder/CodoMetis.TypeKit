@@ -1,9 +1,9 @@
 ---
-verified: 2026-11-29
+verified: 2026-12-09
 pins:
   - sdk 11.0.1xx
-  - external System.Text.Json 11.0.0
-source: measured on the .NET 11.0.0 runtime with unions declared in C# 15 over a plain struct with a JsonConverter<T> of its own, under DefaultJsonTypeInfoResolver; the source generator's SYSLIB1227 for the same union in a JsonSerializerContext, built by SDK 11.0.100; https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types (updated 2026-09-29), which says a case is chosen by JSON token type and that a payload with zero or several candidates throws JsonException
+  - external System.Text.Json 11.0.1
+source: measured on the .NET 11.0.0 runtime with unions declared in C# 15 over a plain struct with a JsonConverter<T> of its own, under DefaultJsonTypeInfoResolver; the source generator's SYSLIB1227 for the same union in a JsonSerializerContext, built by SDK 11.0.100; https://learn.microsoft.com/dotnet/standard/serialization/system-text-json/union-types (updated 2026-09-29), which says a case is chosen by JSON token type and that a payload with zero or several candidates throws JsonException; re-read 2026-12-09 at the 11.0.1 servicing release, on runtime 11.0.1 with SDK 11.0.101, by test/CodoMetis.TypeKit.Facts/KB075.cs, which holds unchanged
 turned-on: issue 213 (Option, Result and a value object as a union case, held by UnionRefusalTests, UnionUnreadableInputTests and UnionCaseTests) and issue 272's question whether the classifier sees a value object's converter as its wrapped type's token
 test: test/CodoMetis.TypeKit.Facts/KB075.cs
 ---

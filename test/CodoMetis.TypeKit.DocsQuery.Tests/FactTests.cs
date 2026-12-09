@@ -154,6 +154,13 @@ public sealed class FactTests : IDisposable
     [InlineData("sdk 11.0.1xx", nameof(Pins.State.Ahead))]
     [InlineData("external Vogen 8.0.7", nameof(Pins.State.External))]
     [InlineData("external Vogen", nameof(Pins.State.Malformed))]
+    [InlineData("external System.Text.Json 10.0.15 within 10", nameof(Pins.State.External))]
+    [InlineData("external System.Text.Json 10.0.15 within 10.0, the 10 line", nameof(Pins.State.External))]
+    [InlineData("external System.Text.Json 10.0.15 within 10.0.15", nameof(Pins.State.External))]
+    [InlineData("external System.Text.Json 10.0.15 within 11", nameof(Pins.State.Malformed))]
+    [InlineData("external System.Text.Json 10.0.15 within 10.0.15.0", nameof(Pins.State.Malformed))]
+    [InlineData("external System.Text.Json 10.0.15 within", nameof(Pins.State.Malformed))]
+    [InlineData("external System.Text.Json 10.0.15 within the 10 line", nameof(Pins.State.Malformed))]
     [InlineData("Absent.Package 1.0.0", nameof(Pins.State.NotInstalled))]
     [InlineData("loose", nameof(Pins.State.Malformed))]
     public void A_pin_is_compared_with_what_is_installed(string pin, string expected) =>
@@ -230,6 +237,57 @@ public sealed class FactTests : IDisposable
             "design/knowledge/KB-001-a-fact.md:6 NuGet's latest stable Vogen is 8.0.8: re-read it there",
             "design/knowledge/KB-002-competitors.md:4 NuGet's latest stable Vogen is 8.0.8: re-read it there",
         ], released.Text());
+    }
+
+    /// <summary>
+    /// A pin that says <c>within {prefix}</c> is compared only with the releases on that line: the 10 line a fact
+    /// compares with 11 is not due for an 11, and is when the 10 line moves; a line of a whole version is due for none.
+    /// A <c>within</c> that names no line of the version scopes nothing, so the pin is compared with every release.
+    /// </summary>
+    [Fact]
+    public void Due_with_a_feed_compares_a_pin_within_its_line_only_on_that_line()
+    {
+        _repo.With("design/knowledge/KB-002-subjects.md", Fact(2,
+            "  - external System.Text.Json 10.0.15 within 10, the line the fact compares with 11\n  - external Npgsql 10.0.4 within 10.0\n  - external Microsoft.AspNetCore.OpenApi 11.0.0 within 11.0.0, TypeKit's floor\n  - external Serilog 4.2.0 within 5",
+            "none, prose"));
+
+        IReadOnlyList<string>? Feed(string id) => id switch
+        {
+            "System.Text.Json"             => ["10.0.15", "11.0.0-rc.1", "11.0.0", "11.0.1"],
+            "Npgsql"                       => ["10.0.4", "10.1.0", "11.0.0"],
+            "Microsoft.AspNetCore.OpenApi" => ["11.0.0-rc.1", "11.0.0", "11.0.1", "12.0.0"],
+            "Serilog"                      => ["4.2.0", "4.3.0"],
+            _                              => null,
+        };
+
+        var due = _repo.Queries().Due(1000, new DateOnly(2026, 10, 29), Feed);
+        due.Rows.Select(row => $"{row.Fields[0].Value} {row.Fields[4].Value}").ShouldBe(
+        [
+            "design/knowledge/KB-002-subjects.md:7 NuGet's latest stable Serilog is 4.3.0: re-read it there",
+        ], due.Text());
+        due.Summary.ShouldEndWith("against which 4 pins compared"); // the four of KB-002: the feed has no Vogen
+
+        var moved = _repo.Queries().Due(1000, new DateOnly(2026, 10, 29), id => id switch
+        {
+            "System.Text.Json" => ["10.0.15", "10.0.16", "11.0.1"],
+            "Npgsql"           => ["10.0.4", "10.0.5", "10.1.0"],
+            _                  => null,
+        });
+        moved.Rows.Select(row => $"{row.Fields[0].Value} {row.Fields[4].Value}").ShouldBe(
+        [
+            "design/knowledge/KB-002-subjects.md:4 NuGet's latest stable System.Text.Json within 10 is 10.0.16: re-read it there",
+            "design/knowledge/KB-002-subjects.md:5 NuGet's latest stable Npgsql within 10.0 is 10.0.5: re-read it there",
+        ], moved.Text());
+    }
+
+    [Fact]
+    public void Check_reports_a_within_that_names_no_line_of_the_pin_s_version()
+    {
+        _repo.With("design/knowledge/KB-002-subjects.md", Fact(2, "  - external System.Text.Json 10.0.15 within 11", "none, prose"));
+
+        var answer = _repo.Queries().Check();
+
+        answer.Rows.Select(row => row.ToString()).ShouldHaveSingleItem().ShouldContain("kind=fact-bad-pin");
     }
 
     [Theory]

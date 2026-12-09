@@ -122,6 +122,27 @@ public static class Rules
         // end sample
     }
 
+    /// <summary>The silent part is compiled outside the suppression, so a report on it fails the build.</summary>
+    public static async Task HeldTasksNeverReadAgain(IOrders orders, OrderId id, OrderId first, OrderId second)
+    {
+#pragma warning disable CMTK0003 // what the sample shows the rule reporting
+        // sample: CodoMetis.TypeKit.Analyzers/cmtk0003-held
+        var cancelFirst = orders.CancelAsync(first);
+        var cancelSecond = orders.CancelAsync(second);
+        await Task.WhenAny(cancelFirst, cancelSecond);         // CMTK0003 (a Warning): neither Result is ever read
+
+        // end sample
+#pragma warning restore CMTK0003
+        // sample: CodoMetis.TypeKit.Analyzers/cmtk0003-held
+        var cancel = orders.CancelAsync(id);
+        var timeout = Task.Delay(TimeSpan.FromSeconds(5));
+        if (await Task.WhenAny(cancel, timeout) == cancel)
+            Handle(await cancel);                              // silent: you read the task again
+        // end sample
+
+        static void Handle(Result<OrderFault> outcome) => GC.KeepAlive(outcome);
+    }
+
     public static void DefaultFilledArray(int count, IEnumerable<Row> rows)
     {
 #pragma warning disable CMTK0005 // what the sample shows the rule reporting
