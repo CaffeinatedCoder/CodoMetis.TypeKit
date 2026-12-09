@@ -21,6 +21,7 @@ section is the GitHub release's notes.
 
 ### Changed
 
+- Generators: a closed set's JSON converter reads a value or a dictionary key without allocating, where it made a string of every token (40 bytes for `Cancelled`); it compares the token with each member's name as UTF-8, and reads what it read before ([#396](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/396)).
 - Generators: the package now requires `Metalama.Framework` 2027.0.12-rc, the first release candidate of Metalama 2027.0, where 2.4.0-preview.3 required 2027.0.10-preview. A project that references `Metalama.Framework` itself moves with it ([#393](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/393)).
 
 ## 2.4.0-preview.3 — 2026-12-03

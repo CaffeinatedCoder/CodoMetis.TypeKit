@@ -35,3 +35,17 @@ under any options (1.03 / 0.99 before that change, on the same job).
 A result pipeline costs about a nanosecond per item over hand-written branches: the delegate calls
 that `Map` and `Bind` are made of. Against Vogen:
 [spikes/ValueObjectPerformance](../spikes/ValueObjectPerformance/README.md).
+
+A closed set read from JSON by its converter (`ClosedSetBenchmarks`), 2026-12-09, Apple M4 Max, .NET 10,
+`--job short --inProcess`, the last member of a set of 3 and of 32. Before #396 the converter made a
+string of the token; it now compares the token with each name as UTF-8:
+
+| Read | Before | After |
+|---|---|---|
+| Value, set of 3 | 26.0 ns, 40 B | 13.8 ns, — |
+| Value, set of 32 | 30.8 ns, 40 B | 31.9 ns, — |
+| Key, set of 3 | 30.7 ns, 40 B | 20.6 ns, — |
+| Key, set of 32 | 37.7 ns, 40 B | 38.3 ns, — |
+
+The string overload of `ValueTextEquals`, tried first, also allocated nothing but took 143 ns on the set
+of 32: it transcodes each name on each comparison.
