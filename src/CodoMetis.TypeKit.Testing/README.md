@@ -66,8 +66,13 @@ await signups.FindAsync("ops@example.com").ShouldBeNone();                      
   reports an exception from a test as its failure. The package depends on `CodoMetis.TypeKit` alone.
 - **A failure says what the outcome was**: `Expected a success, but the Result<Email, EmailFault> is
   the error NoAt.` It prints the error through its `ToString()`, which is what you need to see in a
-  test. So an exception's message or a `Fault`'s detail shows up. It never prints a value, just as
-  `Option`, `Result` and `Patch<T>` themselves never do.
+  test. So a `Fault`'s detail shows up. It never prints a value, just as `Option`, `Result` and
+  `Patch<T>` themselves never do.
+- **An exception error prints its type and message.** A failure on a `Result<Order, Exception>`
+  says `is the error TimeoutException ("The store did not answer.")`, with each inner exception
+  after a `--->`, the same way. It leaves out the stack traces an exception's `ToString()` adds. The
+  exception itself is the failure's `InnerException`, so your debugger and your test can still reach
+  all of it. An exception with an empty message prints its type alone.
 - **A union error prints its case.** On .NET 11, a failure prints the case a C# 15 union error holds:
   `is the error NotFound { Id = 7 }`. A union prints only its type's name unless you write its
   `ToString()`, and then the failure prints what you wrote.

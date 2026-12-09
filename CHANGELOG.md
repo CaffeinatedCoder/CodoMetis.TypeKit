@@ -19,6 +19,10 @@ section is the GitHub release's notes.
 - Core: on .NET 11, `ValueObjectUnionClassifier` reads a C# 15 union whose cases include a value object or a closed set as the same union over the underlying types reads: `union(OrderId, int)` reads `5` as `union(Guid, int)` does, where it threw a `JsonException` that called the number ambiguous. Add it once with `options.TypeClassifiers.Add(new ValueObjectUnionClassifier())`, or name it on a union with `[JsonUnion(TypeClassifier = …)]`. A token two cases share is still refused ([The wrapped type's JSON](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/json.md#the-wrapped-types-json), [#322](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/322)).
 - Value objects guide: how to store a value object over `Decimal32`, `Decimal64`, `Decimal128` or `BFloat16` on EF Core 11, which maps none of them: a value converter of your own for the value object, to text or to `decimal`, and what each column then compares and holds ([Numbers](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/value-objects.md#numbers), [#388](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/388)).
 
+### Fixed
+
+- Testing: a failure on a `Result` whose error is an exception prints the exception's type and message, and each inner exception's, as `TimeoutException ("The store did not answer.")`, where it printed the whole `ToString()` with every stack trace. The exception is the failure's `InnerException` ([Testing](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Testing/README.md), [#397](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/397)).
+
 ## 2.4.0-preview.3 — 2026-12-03
 
 ### Added

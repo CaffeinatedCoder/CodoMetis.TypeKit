@@ -13,8 +13,12 @@ internal static class Outcomes
     public static void ThrowIfOtherError<TOutcome, TError>(TError actual, TError expected)
     {
         if (!EqualityComparer<TError>.Default.Equals(actual, expected))
-            throw new TypeKitAssertionException($"Expected the error {Print(expected)}, but the {Name<TOutcome>()} is the error {Print(actual)}.");
+            throw new TypeKitAssertionException($"Expected the error {Print(expected)}, but the {Name<TOutcome>()} is the error {Print(actual)}.", Cause(actual));
     }
+
+    /// <summary>The exception an error is, or the case of a union error holds, for the failure's <see cref="Exception.InnerException"/>.</summary>
+    /// <remarks>Its message names only its type and message (<see cref="Print{TError}"/>): a debugger or a test reaches the rest here.</remarks>
+    public static Exception? Cause<TError>(TError error) => Printed(error) as Exception;
 
     /// <summary>
     /// What an error prints, and for a C# 15 union what the case it holds prints.
@@ -24,9 +28,40 @@ internal static class Outcomes
     /// <see cref="ValueType.ToString()"/> does: the failure named the union, which the outcome's name already
     /// says, and never the case (#331). A union that prints anything else has a <c>ToString()</c> of its own,
     /// and keeps it. A case that is a union is read the same way. The base package's refusals print a fault
-    /// by the same rule (<c>FaultText</c> there, which is internal to it).
+    /// by the same rule (<c>FaultText</c> there, which is internal to it). An exception prints its type and message, as
+    /// <see cref="Print(Exception)"/> says.
     /// </remarks>
-    public static string? Print<TError>(TError error)
+    public static string? Print<TError>(TError error) => Printed(error) switch
+    {
+        Exception exception => Print(exception),
+        var printed => printed?.ToString(),
+    };
+
+    /// <summary>
+    /// An exception prints its type's name and its message in quotes, <c>TimeoutException ("The store did not answer.")</c>,
+    /// then each inner exception along <see cref="Exception.InnerException"/> the same way, joined by <c> ---&gt; </c> as
+    /// .NET joins them: never its stack
+    /// trace, which its <c>ToString()</c> adds, and which is no part of the error a test compares (#397). An empty message
+    /// prints the type alone. An <see cref="AggregateException"/>'s message already names each of its exceptions' messages.
+    /// </summary>
+    private static string Print(Exception exception)
+    {
+        var printed = new System.Text.StringBuilder();
+        for (Exception? link = exception; link is not null; link = link.InnerException)
+        {
+            if (printed.Length > 0)
+                printed.Append(" ---> ");
+
+            printed.Append(Name(link.GetType()));
+            if (!string.IsNullOrEmpty(link.Message))
+                printed.Append(" (\"").Append(link.Message).Append("\")");
+        }
+
+        return printed.ToString();
+    }
+
+    /// <summary>The error itself, or the case a union error holds, read as <see cref="Print{TError}"/> describes.</summary>
+    private static object? Printed<TError>(TError error)
     {
 #if NET11_0_OR_GREATER
         object? printed = error;
@@ -34,9 +69,9 @@ internal static class Outcomes
         for (var depth = 0; depth < 8 && printed is System.Runtime.CompilerServices.IUnion { Value: { } held } && string.Equals(printed.ToString(), printed.GetType().ToString(), StringComparison.Ordinal); depth++)
             printed = held;
 
-        return printed?.ToString();
+        return printed;
 #else
-        return error?.ToString();
+        return error;
 #endif
     }
 
