@@ -21,6 +21,13 @@ namespace CodoMetis.TypeKit.Serilog;
 /// <c>ToString()</c>'s text bypassed alike; it is its name, or what its own <c>ToString()</c> prints.
 /// </para>
 /// <para>
+/// The text is handed back to the <see cref="ILogEventPropertyValueFactory"/> Serilog passes in, as Serilog's own
+/// <c>Destructure.ByTransforming</c> does, never wrapped in a <see cref="ScalarValue"/> here: Serilog then applies its
+/// limits to it as to any string it destructures. A long value object is cut to
+/// <c>Destructure.ToMaximumStringLength</c>, and one at <c>Destructure.ToMaximumDepth</c> is captured as null
+/// (decision 156, KB-096). Wrapped here, its text reached every sink whole, past the limit the application set (#399).
+/// </para>
+/// <para>
 /// Recognised by the <see cref="GeneratedValueObjectAttribute"/> every value object carries and the
 /// <see cref="GeneratedClosedSetAttribute"/> every closed set carries, never by a name or by
 /// <see cref="Type.GetInterfaces"/>, and remembered per type.
@@ -42,9 +49,16 @@ internal sealed class ValueObjectDestructuringPolicy : IDestructuringPolicy
 
     public bool TryDestructure(object value, ILogEventPropertyValueFactory propertyValueFactory, [NotNullWhen(true)] out LogEventPropertyValue? result)
     {
-        result = PrintsItself(value.GetType()) ? new ScalarValue(value.ToString()) : null;
+        if (!PrintsItself(value.GetType()))
+        {
+            result = null;
+            return false;
+        }
 
-        return result is not null;
+        // Handed back to Serilog, as its own Destructure.ByTransforming hands back what it projects: the text is then
+        // a string Serilog captures, cut to Destructure.ToMaximumStringLength and stopped at ToMaximumDepth (#399).
+        result = propertyValueFactory.CreatePropertyValue(value.ToString(), destructureObjects: true);
+        return true;
     }
 
     /// <summary>A boxed nullable arrives as its underlying type, so the type itself is the value object.</summary>
