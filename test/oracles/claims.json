@@ -1135,6 +1135,19 @@
     ]
   },
   {
+    "id": "C20-an-exception-error-prints-its-type-and-message",
+    "source": "src/CodoMetis.TypeKit.Testing/README.md",
+    "quote": "**An exception error prints its type and message.**",
+    "claim": "**An exception error prints its type and message.**",
+    "oracle": "claim",
+    "surfaces": [
+      "ResultAssertions.*"
+    ],
+    "heldBy": [
+      "ExceptionErrorTests"
+    ]
+  },
+  {
     "id": "C20-fails-unless-it-holds-that-reason",
     "source": "src/CodoMetis.TypeKit.Testing/README.md",
     "quote": "`ShouldHold(reason)` fails unless the fault holds that reason, whichever of its types the reason belongs to.",

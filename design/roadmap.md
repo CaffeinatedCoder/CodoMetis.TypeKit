@@ -47,7 +47,6 @@ Small, each closable in a minor version. Found by the reviews named.
   one, `@default`, is generated since 2.4.0 (#361).
 
 **Run time**
-- Testing: an exception error prints its whole `ToString()` in a message.
 - EF Core: a closed set's `.Name` in a query is not translated (it throws).
 
 ## 2.x, with a spike first

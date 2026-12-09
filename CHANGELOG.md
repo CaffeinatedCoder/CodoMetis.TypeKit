@@ -27,6 +27,7 @@ section is the GitHub release's notes.
 
 ### Fixed
 
+- Testing: a failure on a `Result` whose error is an exception prints the exception's type and message, and each inner exception's, as `TimeoutException ("The store did not answer.")`, where it printed the whole `ToString()` with every stack trace. The exception is the failure's `InnerException` ([Testing](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Testing/README.md), [#397](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/397)).
 - Serilog: `Destructure.ToMaximumStringLength(n)` now cuts a value object's or a closed set's text as it cuts any string, to `n - 1` characters and `…`, where the text was logged whole. At `Destructure.ToMaximumDepth` it is now `null`, as Serilog logs every value that deep, where it was its text ([CodoMetis.TypeKit.Serilog](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Serilog/README.md), [#399](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/399)).
 
 ## 2.4.0-preview.3 — 2026-12-03

@@ -5,7 +5,8 @@ namespace CodoMetis.TypeKit.Testing;
 /// <para>
 /// <c>ShouldBeSuccess()</c> and <c>ShouldBeError()</c> hand the value or the error back, so the test
 /// compares it with the assertions it already uses. A failure names the error it found, a fault being
-/// what a test needs to see, and never prints a value, as a <c>Result</c> never does.
+/// what a test needs to see, and never prints a value, as a <c>Result</c> never does. An exception error prints its
+/// type and message, with no stack trace, and is the failure's <see cref="Exception.InnerException"/>.
 /// </para>
 /// <para>
 /// An uninitialized result, a <c>default</c> one, is reported as such: it is neither a success nor an
@@ -26,7 +27,7 @@ public static class ResultAssertions
 
         return result.TryGetValue(out var value, out var error)
             ? value
-            : throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<T, TError>>()} is the error {Outcomes.Print(error)}.");
+            : throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<T, TError>>()} is the error {Outcomes.Print(error)}.", Outcomes.Cause(error));
     }
 
     /// <summary>The error of a result that must be an error.</summary>
@@ -61,7 +62,7 @@ public static class ResultAssertions
         Outcomes.ThrowIfUninitialized<Result<TError>>(result.State, expected: "a success");
 
         if (result.TryGetError(out var error))
-            throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<TError>>()} is the error {Outcomes.Print(error)}.");
+            throw new TypeKitAssertionException($"Expected a success, but the {Outcomes.Name<Result<TError>>()} is the error {Outcomes.Print(error)}.", Outcomes.Cause(error));
     }
 
     /// <summary>The error of a result that must be an error.</summary>
