@@ -24,6 +24,10 @@ section is the GitHub release's notes.
 - Generators: a closed set's JSON converter reads a value or a dictionary key without allocating, where it made a string of every token (40 bytes for `Cancelled`); it compares the token with each member's name as UTF-8, and reads what it read before ([#396](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/396)).
 - Generators: the package now requires `Metalama.Framework` 2027.0.12-rc, the first release candidate of Metalama 2027.0, where 2.4.0-preview.3 required 2027.0.10-preview. A project that references `Metalama.Framework` itself moves with it ([#393](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/393)).
 
+### Fixed
+
+- Serilog: `Destructure.ToMaximumStringLength(n)` now cuts a value object's or a closed set's text as it cuts any string, to `n - 1` characters and `…`, where the text was logged whole. At `Destructure.ToMaximumDepth` it is now `null`, as Serilog logs every value that deep, where it was its text ([CodoMetis.TypeKit.Serilog](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Serilog/README.md), [#399](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/399)).
+
 ## 2.4.0-preview.3 — 2026-12-03
 
 ### Added

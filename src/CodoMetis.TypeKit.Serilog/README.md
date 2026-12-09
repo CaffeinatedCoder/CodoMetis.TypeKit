@@ -33,6 +33,10 @@ logger.Information("Created {@Client}", new Client(ApiKey.From("k-123"), "Ann"))
   properties. `{@Order}` holds `Status: "Shipped"`, not the set's constant data. An instance that
   the set's own code made beside its members has no name, and Serilog logs that it could not capture
   it.
+- **Your logger's limits apply to the text.** With `Destructure.ToMaximumStringLength(20)`, a value
+  object or a closed set whose text is longer than 20 characters is cut to 19 and `…`, as Serilog cuts
+  any string. That holds whatever the value object holds, so a `Guid` or a number is cut too. At
+  `Destructure.ToMaximumDepth`, Serilog logs it as `null`, as it logs every value that deep.
 - **Nothing to register per type.** The package recognises a value object or a closed set by the
   attribute the generators put on it. So the host needs this package and the base package, not the
   generators. Serilog handles every other type as before.
