@@ -6751,7 +6751,7 @@
     "id": "T02-a-few-2-2-forms-are-reported",
     "source": "src/CodoMetis.TypeKit.Analyzers/README.md#configuration",
     "quote": "2.3.0 makes an exception for a few forms that code from before 2.3.0 can contain.",
-    "claim": "2.3.0's CMTK0003 reports, on tasks of results, a Task.WhenAny of tasks the statement made in any use, a dropped Task.WhenEach, Wait() on a branch and an array written in Task.WaitAll or Task.WaitAny, all forms 2.2.0 code can contain; a WhenAny of held tasks stays silent.",
+    "claim": "2.3.0's CMTK0003 reports, on tasks of results, a Task.WhenAny of tasks the statement made in any use, a dropped Task.WhenEach, Wait() on a branch and an array written in Task.WaitAll or Task.WaitAny, all forms 2.2.0 code can contain; a WhenAny of held tasks is no Error.",
     "oracle": "claim",
     "surfaces": [
       "Result.*"
@@ -6884,6 +6884,37 @@
     ],
     "heldBy": [
       "DroppedTaskVariantTests",
+      "IgnoredOutcomeAnalyzerTests"
+    ]
+  },
+  {
+    "id": "T04-held-tasks-never-read-again-warn",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0003",
+    "quote": "CMTK0003 warns where nothing reads the tasks you hold but a `Task.WhenAny`, `Task.WhenEach` or `Task.WaitAny` whose answer you drop:",
+    "claim": "A task of a Result or an Option, or an assertion's task, held in a local or a private field, alone or in an array or a list, made where it is held and read by nothing but a Task.WhenAny, Task.WhenEach or Task.WaitAny whose answer is dropped, awaited as a statement, converted to a plain Task, waited for or drained unread, is reported at its reference as CMTK0003 at Warning; a task read again, from elsewhere, discarded with _ =, behind a winner that is used, or in a field that is not private or of a partial class, is not.",
+    "oracle": "claim",
+    "surfaces": [
+      "Result.*",
+      "Option.*",
+      "OptionAssertions.*",
+      "ResultAssertions.*"
+    ],
+    "heldBy": [
+      "HeldTaskVariantTests",
+      "DroppedTaskVariantTests",
+      "IgnoredOutcomeAnalyzerTests"
+    ]
+  },
+  {
+    "id": "T04-held-tasks-warning-is-no-error",
+    "source": "src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0003",
+    "quote": "This one is a Warning, not an Error.",
+    "claim": "CMTK0003's report on held tasks nothing else reads is a second descriptor of the id at Warning, while the rule's other forms stay an Error.",
+    "oracle": "claim",
+    "surfaces": [
+      "Result.*"
+    ],
+    "heldBy": [
       "IgnoredOutcomeAnalyzerTests"
     ]
   },

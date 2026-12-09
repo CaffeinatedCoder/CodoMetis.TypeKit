@@ -35,9 +35,9 @@ Small, each closable in a minor version. Found by the reviews named.
   ([decision 114](adr/0114-a-value-object-s-temporary-number-is-its-wrapped-type-s.md)).
 
 **Analyzers**
-- CMTK0003: `WhenAny` over held tasks; an async expression-bodied member in the IDE, where Metalama
-  has not run; and decide whether a tap on a property or an indexer, and a result a cache's
-  `GetOrAdd` still holds, are drops, which it reports today.
+- CMTK0003: an async expression-bodied member in the IDE, where Metalama has not run; and decide
+  whether a tap on a property or an indexer, and a result a cache's `GetOrAdd` still holds, are
+  drops, which it reports today.
 - CMTK0010's cost: `GetSymbolInfo` on every generic name, about 0.5 s on a 6.7k-line file, and since
   2.1.0 a semantic-model query per `foreach`, `await`, deconstruction, positional pattern and
   collection expression. Measure on the same file before and after.
