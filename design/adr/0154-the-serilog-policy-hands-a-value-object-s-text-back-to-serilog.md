@@ -1,4 +1,4 @@
-# 0156. The Serilog policy hands a value object's text back to Serilog, which applies its own limits to it
+# 0154. The Serilog policy hands a value object's text back to Serilog, which applies its own limits to it
 
 Date: 2026-12-09
 Status: accepted

@@ -25,7 +25,7 @@ namespace CodoMetis.TypeKit.Serilog;
 /// <c>Destructure.ByTransforming</c> does, never wrapped in a <see cref="ScalarValue"/> here: Serilog then applies its
 /// limits to it as to any string it destructures. A long value object is cut to
 /// <c>Destructure.ToMaximumStringLength</c>, and one at <c>Destructure.ToMaximumDepth</c> is captured as null
-/// (decision 156, KB-096). Wrapped here, its text reached every sink whole, past the limit the application set (#399).
+/// (decision 154, KB-096). Wrapped here, its text reached every sink whole, past the limit the application set (#399).
 /// </para>
 /// <para>
 /// Recognised by the <see cref="GeneratedValueObjectAttribute"/> every value object carries and the

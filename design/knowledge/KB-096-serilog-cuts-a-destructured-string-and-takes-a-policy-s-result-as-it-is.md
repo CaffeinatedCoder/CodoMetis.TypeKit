@@ -4,7 +4,7 @@ pins:
   - Serilog 4.0.0
   - external Serilog 4.4.0
 source: Serilog's source at v4.0.0 and v4.4.0, src/Serilog/Capturing/PropertyValueConverter.cs (CreatePropertyValue, TruncateIfNecessary, TryConvertEnumerable), Capturing/DepthLimiter.cs and Policies/ProjectedDestructuringPolicy.cs, unchanged between the two in what this entry states; a logger without TypeKit, on Serilog 4.0.0, net10.0 and net11.0 (test/CodoMetis.TypeKit.Facts/KB096.cs)
-turned-on: issue 399 and decision 156 (how the Serilog satellite's policy returns a value object's text)
+turned-on: issue 399 and decision 154 (how the Serilog satellite's policy returns a value object's text)
 test: test/CodoMetis.TypeKit.Facts/KB096.cs
 ---
 
