@@ -256,7 +256,7 @@ public sealed class IgnoredOutcomeAnalyzerTests
 
     /// <summary>
     /// CMTK0003 is an Error, and its form on a held task nothing else reads (#401), found after 2.3.0's tag, the same id
-    /// at Warning (design/adr/0158): a minor version may teach a Warning a form, never an Error.
+    /// at Warning (design/adr/0155): a minor version may teach a Warning a form, never an Error.
     /// </summary>
     [Fact]
     public void The_descriptors_are_the_published_contract()

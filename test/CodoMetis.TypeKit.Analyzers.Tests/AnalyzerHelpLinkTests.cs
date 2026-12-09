@@ -51,7 +51,7 @@ public sealed class AnalyzerHelpLinkTests
                            .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
                            .ToDictionary(cells => cells[1], cells => cells[2], StringComparer.Ordinal);
 
-        // An id with a second descriptor at a lower severity, CMTK0003's Warning on held tasks (design/adr/0158), is
+        // An id with a second descriptor at a lower severity, CMTK0003's Warning on held tasks (design/adr/0155), is
         // listed at its most severe, which decides whether the build fails at the forms it reported before.
         foreach (var rule in instance.SupportedDiagnostics.GroupBy(rule => rule.Id).Select(rules => rules.OrderByDescending(rule => rule.DefaultSeverity).First()))
         {

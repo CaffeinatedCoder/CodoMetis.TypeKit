@@ -72,7 +72,7 @@ public sealed record HeldFollowUp(string Name, string Two, string Collection, bo
 }
 
 /// <summary>
-/// The variant catalogue for CMTK0003's Warning on held tasks (#401, design/adr/0158): tasks held in locals, private
+/// The variant catalogue for CMTK0003's Warning on held tasks (#401, design/adr/0155): tasks held in locals, private
 /// fields, an array or a list, given to <c>Task.WhenAny</c>, <c>Task.WhenEach</c> or <c>Task.WaitAny</c> through each
 /// overload, used or not, and read again or not.
 /// </summary>

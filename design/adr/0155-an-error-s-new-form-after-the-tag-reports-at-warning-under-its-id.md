@@ -1,4 +1,4 @@
-# 0158. An Error's new form, found after its version's tag, reports at Warning under its id
+# 0155. An Error's new form, found after its version's tag, reports at Warning under its id
 
 Date: 2026-12-09
 Status: accepted

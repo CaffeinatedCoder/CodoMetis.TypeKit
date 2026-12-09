@@ -29,14 +29,14 @@ namespace CodoMetis.TypeKit.Analyzers;
 /// </para>
 /// <para>
 /// CMTK0003 is an Error, and decision 34 keeps an Error from reporting more of what 2.3.0 code can write
-/// within 2.x. This form reports under the same id at Warning (design/adr/0158): a minor version may teach a
+/// within 2.x. This form reports under the same id at Warning (design/adr/0155): a minor version may teach a
 /// Warning a form, and <c>dotnet_diagnostic.CMTK0003.severity</c> sets both.
 /// </para>
 /// </remarks>
 public sealed partial class IgnoredOutcomeAnalyzer
 {
     // RS2001: release tracking knows one severity per id, and CMTK0003's is Error. This form is the id's Warning,
-    // a second descriptor, which design/adr/0158 decides and the Analyzers README's table states beside the Error.
+    // a second descriptor, which design/adr/0155 decides and the Analyzers README's table states beside the Error.
 #pragma warning disable RS2001
     private static readonly DiagnosticDescriptor HeldRule = new(
         DiagnosticIds.IgnoredOutcome,
