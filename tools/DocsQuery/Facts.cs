@@ -43,8 +43,10 @@ internal sealed record Installed(IReadOnlyDictionary<string, string> Packages, s
 /// A fact's pin against what is installed. A pin is <c>{PackageId} {version}</c> for a package of
 /// <c>Directory.Packages.props</c>, or <c>sdk {band}</c> (<c>sdk 10.0.4xx</c>) for the SDK <c>global.json</c>
 /// pins, whose band is what <c>rollForward: latestPatch</c> holds, or <c>external {name} {version}</c> for
-/// something this checkout never installs (a competitor's release), which is never compared. Anything after the
-/// version is a comment.
+/// something this checkout never installs (a competitor's release), which is never compared. An external pin may
+/// scope what <c>due --nuget</c> compares it with: <c>within {prefix}</c> right after the version, where the prefix is
+/// the version's leading parts (<c>external System.Text.Json 10.0.15 within 10</c>). Anything else after the version
+/// is a comment.
 /// </summary>
 internal static partial class Pins
 {
@@ -58,7 +60,12 @@ internal static partial class Pins
         var (name, version) = (parts[0], parts[1]);
 
         if (name == "external")
-            return parts.Length >= 3 ? (State.External, $"{parts[1]} {parts[2]}, not installed here: never compared") : (State.Malformed, $"'{pin}' is no pin: write 'external {{name}} {{version}}'");
+        {
+            if (parts.Length < 3) return (State.Malformed, $"'{pin}' is no pin: write 'external {{name}} {{version}}'");
+            if (parts.Length > 3 && parts[3] == "within" && (parts.Length < 5 || !IsPrefixOf(Prefix(parts[4]), parts[2])))
+                return (State.Malformed, $"'{pin}' scopes no line of its version: write 'within' and the version's leading parts, such as 'within {Leading(parts[2])}'");
+            return (State.External, $"{parts[1]} {parts[2]}, not installed here: never compared");
+        }
 
         if (name == "sdk")
         {
@@ -84,15 +91,45 @@ internal static partial class Pins
     }
 
     /// <summary>
-    /// An <c>external {name} {version}</c> pin's name and version, where the version is one (<c>10.6.0</c>,
-    /// <c>5.0.0-beta-78</c>), or null: another kind of pin, or an external one dated or described rather than
-    /// versioned (<c>external NuGet registration data</c>). A dated pin, <c>external GitHub-Actions 2026-10-29</c>,
-    /// reads as a version: that NuGet has no package of the name is what keeps it from being compared.
+    /// An external pin's name, version and line: what <c>due --nuget</c> compares. <see cref="Within"/> is the prefix
+    /// of <c>within {prefix}</c>, or null where the pin compares with every release.
     /// </summary>
-    public static (string Name, string Version)? External(string pin)
+    internal sealed record ExternalPin(string Name, string Version, string? Within);
+
+    /// <summary>
+    /// An <c>external {name} {version}</c> pin's name and version, where the version is one (<c>10.6.0</c>,
+    /// <c>5.0.0-beta-78</c>), with the line a <c>within {prefix}</c> after it scopes, or null: another kind of pin, or
+    /// an external one dated or described rather than versioned (<c>external NuGet registration data</c>). A dated
+    /// pin, <c>external GitHub-Actions 2026-10-29</c>, reads as a version: that NuGet has no package of the name is
+    /// what keeps it from being compared. A <c>within</c> whose prefix is not one of the version's scopes nothing, so
+    /// the pin compares with every release, and <c>check</c> reports it.
+    /// </summary>
+    public static ExternalPin? External(string pin)
     {
         var parts = pin.Split(' ', StringSplitOptions.RemoveEmptyEntries);
-        return parts is ["external", var name, var version, ..] && VersionText().IsMatch(version) ? (name, version) : null;
+        if (parts is not ["external", var name, var version, .. var rest] || !VersionText().IsMatch(version)) return null;
+
+        var within = rest is ["within", var prefix, ..] && IsPrefixOf(Prefix(prefix), version) ? Prefix(prefix) : null;
+        return new ExternalPin(name, version, within);
+    }
+
+    /// <summary>Whether a release is on the line a prefix names: its numeric parts start with the prefix's.</summary>
+    public static bool IsOnLine(string version, string prefix) => IsPrefixOf(prefix, version);
+
+    // A prefix may end a clause: 'within 10, the 10 line a 2.3.x consumer kept'.
+    private static string Prefix(string word) => word.TrimEnd(',', ';');
+
+    private static string Leading(string version) => version.Split('-', '.')[0];
+
+    private static bool IsPrefixOf(string prefix, string version)
+    {
+        var core  = version.Split('-')[0].Split('.');
+        var parts = prefix.Split('.');
+
+        return parts.Length <= core.Length && parts.Select((part, i) =>
+            long.TryParse(part, NumberStyles.None, CultureInfo.InvariantCulture, out var a)
+         && long.TryParse(core[i], NumberStyles.None, CultureInfo.InvariantCulture, out var b)
+         && a == b).All(equal => equal);
     }
 
     /// <summary>Whether a version is a pre-release: a label after a dash.</summary>
@@ -166,7 +203,8 @@ internal static partial class Pins
 /// checkout never installs, a competitor's release among them, so <c>check</c> never compares it and the fact is as
 /// fresh as its date. A fact with one is due when it was verified more than a number of days ago and, when a feed is
 /// given, when NuGet has a later release of a package it pins: a later stable release for a stable pin, a later one
-/// of any kind for a pre-release. Run by hand, never in CI: a build must not fail because time passed or someone
+/// of any kind for a pre-release, and only on the pin's own line where it says <c>within {prefix}</c>: a pin that is
+/// the fact's subject (the 10 line a fact compares with 11) is stale only when its own line moves. Run by hand, never in CI: a build must not fail because time passed or someone
 /// else released.
 /// </summary>
 internal static class FactReview
@@ -203,14 +241,14 @@ internal static class FactReview
             foreach (var pin in pins)
             {
                 if (Pins.External(pin.Value) is not { } external || feed(external.Name) is not { Count: > 0 } versions) continue;
-                var (name, version) = external;
+                var (name, version, within) = external;
                 compared++;
 
-                var track  = Pins.IsPreRelease(version) ? versions : [.. versions.Where(listed => !Pins.IsPreRelease(listed))];
+                var track  = versions.Where(listed => (Pins.IsPreRelease(version) || !Pins.IsPreRelease(listed)) && (within is null || Pins.IsOnLine(listed, within))).ToList();
                 var latest = track.Count == 0 ? null : track.Max(order);
 
                 if (latest is not null && Pins.CompareVersions(version, latest) < 0)
-                    due.Add(new Due(At(pin.Line), "fact-released", doc.Id!, pin.Value, $"NuGet's latest{(Pins.IsPreRelease(version) ? "" : " stable")} {name} is {latest}: re-read it there"));
+                    due.Add(new Due(At(pin.Line), "fact-released", doc.Id!, pin.Value, $"NuGet's latest{(Pins.IsPreRelease(version) ? "" : " stable")} {name}{(within is null ? "" : $" within {within}")} is {latest}: re-read it there"));
             }
         }
 

@@ -3,7 +3,7 @@ verified: 2026-12-09
 pins:
   - sdk 11.0.1xx
   - external System.Text.Json 11.0.1
-  - external System.Text.Json 10.0.15
+  - external System.Text.Json 10.0.15 within 10
 source: measured on runtimes 10.0.15 and 11.0.0 with SDK 11.0.100 (test/CodoMetis.TypeKit.Facts/KB084.cs; spikes/OpenGenericPatchConverter, JIT and Native AOT on osx-arm64); dotnet/runtime pull request 123209 ("JsonConverterAttribute now supports open generic converter types on generic types when the type parameter arity matches"), listed in What's new in .NET 11 libraries; re-read 2026-12-09 at the 11.0.1 servicing release, KB084.cs on runtimes 10.0.15 and 11.0.1 with SDK 11.0.101, unchanged; the Native AOT rows were not re-run
 turned-on: issue 262 and decision 146 (Patch<T> keeps its registry on net11.0)
 test: test/CodoMetis.TypeKit.Facts/KB084.cs
@@ -29,7 +29,7 @@ must still be listed in the context, and the serializer's refusal names it.
 **What it does not change.** A context compiled against an assembly whose attribute names a factory keeps calling
 that factory, whichever assembly it runs against; the attribute is read when the context is compiled.
 
-**The 10.0.15 pin is this fact's subject, not a stale one.** The fact compares System.Text.Json 10 with 11, so 11.0.0
-is no newer version of the 10 line's pin, and `docs-query due --nuget` lists it for as long as nuget.org has an 11.
-Reviewed 2026-12-03 for 2.4.0-preview.3 and 2026-12-09 at 11.0.1, and left as measured: NuGet's 10.0.16 is no
-runtime installed here.
+**The 10.0.15 pin is this fact's subject, so it is compared within the 10 line.** The fact compares System.Text.Json
+10 with 11, so an 11 is no newer version of it, and the pin says `within 10`: `docs-query due --nuget` lists it for a
+later 10 and never for an 11. Reviewed 2026-12-03 for 2.4.0-preview.3 and 2026-12-09 at 11.0.1, and left as measured:
+NuGet's 10.0.16, which `due` lists, is no runtime installed here.
