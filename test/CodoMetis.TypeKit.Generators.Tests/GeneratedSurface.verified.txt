@@ -2051,6 +2051,23 @@ ProbeTimestamp
   static op_LessThanOrEqual(ProbeTimestamp, ProbeTimestamp) : Boolean [IComparisonOperators<ProbeTimestamp, ProbeTimestamp, Boolean>.op_LessThanOrEqual]
   extension static ProbeTimestampExtensions.GetValue(ProbeTimestamp) : DateTime [IValueObject<ProbeTimestamp, DateTime>.Value]
   extension static ProbeTimestampExtensions.ValueOrNull(ProbeTimestamp?) : DateTime? [IValueObject<ProbeTimestamp, DateTime>.Value]
+ProbeUnpaired
+  Match<TResult>(Func<TResult>, Func<TResult>) : TResult [IClosedSet<ProbeUnpaired>.Match]
+  Name : String [IClosedSet<ProbeUnpaired>.Name]
+  QualifiedName : String [IClosedSet<ProbeUnpaired>.QualifiedName]
+  ToString() : String [IClosedSet<ProbeUnpaired>.ToString]
+  attribute GeneratedClosedSetAttribute<ProbeUnpaired>
+  attribute JsonConverterAttribute
+  attribute TypeConverterAttribute
+  implements IClosedSet<ProbeUnpaired>
+  implements IParsable<ProbeUnpaired>
+  nested ProbeUnpairedJsonConverter : JsonConverter<ProbeUnpaired> [IClosedSet<ProbeUnpaired>.ProbeUnpairedJsonConverter]
+  nested ProbeUnpairedTypeConverter : TypeConverter [IClosedSet<ProbeUnpaired>.ProbeUnpairedTypeConverter]
+  static All : IReadOnlyList<ProbeUnpaired> [IClosedSet<ProbeUnpaired>.All]
+  static Parse(String) : ProbeUnpaired [IClosedSet<ProbeUnpaired>.Parse]
+  static Parse(String, Boolean) : ProbeUnpaired [IClosedSet<ProbeUnpaired>.Parse]
+  static TryParse(String, Boolean, out ProbeUnpaired) : Boolean [IClosedSet<ProbeUnpaired>.TryParse]
+  static TryParse(String, out ProbeUnpaired) : Boolean [IClosedSet<ProbeUnpaired>.TryParse]
 ProbeUri
   Equals(Object) : Boolean
   Equals(ProbeUri) : Boolean
