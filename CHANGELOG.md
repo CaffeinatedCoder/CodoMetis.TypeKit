@@ -20,6 +20,10 @@ section is the GitHub release's notes.
 - Value objects guide: how to store a value object over `Decimal32`, `Decimal64`, `Decimal128` or `BFloat16` on EF Core 11, which maps none of them: a value converter of your own for the value object, to text or to `decimal`, and what each column then compares and holds ([Numbers](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/docs/value-objects.md#numbers), [#388](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/388)).
 - EF Core: a closed set's `.Name` in a query reads the column the set is stored in, the name `[MemberName]` declares included: `Where(s => s.Status.Name == "in-transit")`, `StartsWith`, `OrderBy`, `GroupBy` and projections run in the database, where EF refused them. `.QualifiedName` translates too, and both are NULL for a nullable set without a member. A column your own converter stores is still refused ([Closed sets](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets), [#398](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/398)).
 
+### Changed
+
+- Generators: the package now requires `Metalama.Framework` 2027.0.12-rc, the first release candidate of Metalama 2027.0, where 2.4.0-preview.3 required 2027.0.10-preview. A project that references `Metalama.Framework` itself moves with it ([#393](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/393)).
+
 ## 2.4.0-preview.3 — 2026-12-03
 
 ### Added

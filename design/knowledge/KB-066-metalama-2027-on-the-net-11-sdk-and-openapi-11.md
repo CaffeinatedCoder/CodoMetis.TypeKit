@@ -1,11 +1,11 @@
 ---
-verified: 2026-12-03
+verified: 2026-12-09
 pins:
   - external .NET-SDK 11.0.100
-  - external Metalama.Framework 2027.0.10-preview
+  - external Metalama.Framework 2027.0.12-rc
   - external Metalama.Framework 2026.1.34
   - external Microsoft.AspNetCore.OpenApi 11.0.0
-source: spikes/Sdk11WebConsumers, measured 2026-11-29 on macOS arm64 against SDK 11.0.100, alone in its .NET installation and with SDK 10.0.404 and 9.0.321 beside it, with CodoMetis.TypeKit 2.4.0-preview.1 packed from release/2.4.0 at 4a68930 and the published 2.3.1; re-read 2026-11-30 with the 2.3.1 packages and a direct Metalama.Framework 2026.1.33 reference, in the same two installations; re-read 2026-12-03 there with the packages packed from release/2.4.0 on Metalama.Framework 2027.0.10-preview, and the 2.3.1 packages with a direct 2027.0.10-preview or 2026.1.34 reference
+source: spikes/Sdk11WebConsumers, measured 2026-11-29 on macOS arm64 against SDK 11.0.100, alone in its .NET installation and with SDK 10.0.404 and 9.0.321 beside it, with CodoMetis.TypeKit 2.4.0-preview.1 packed from release/2.4.0 at 4a68930 and the published 2.3.1; re-read 2026-11-30 with the 2.3.1 packages and a direct Metalama.Framework 2026.1.33 reference, in the same two installations; re-read 2026-12-03 there with the packages packed from release/2.4.0 on Metalama.Framework 2027.0.10-preview, and the 2.3.1 packages with a direct 2027.0.10-preview or 2026.1.34 reference; re-read 2026-12-09 with the packages packed from release/2.4.0 on Metalama.Framework 2027.0.12-rc and the 2.3.1 packages with a direct 2027.0.12-rc reference, on SDK 11.0.100 alone and SDK 11.0.101 beside SDK 10.0.404
 turned-on: issue 275 and decision 133 (what a 2.3.x web project needs on SDK 11, and what holds 2.4.0's build there)
 test: none, a measurement of .NET installations CI does not have; the consumer smoke test's net11 consumer builds the OpenAPI 11 rows on every pack, and reads every web consumer's build for LAMA0617
 ---
@@ -63,6 +63,16 @@ with `LAMA0617` and runs; with `Microsoft.AspNetCore.OpenApi` 11.0.0 the one pro
 with `LAMA0625` for its source generator, beside SDK 10 as alone. What changed: for `Microsoft.AspNetCore.OpenApi`
 11.0.0 in a `net10.0` project, compiler 2027.0.7-preview reports `CS0234` and `CS0246` and the build fails on those,
 with no `MSB6006`.
+
+**Re-read 2026-12-09 for 2.4.0-preview.4, with `Metalama.Framework` 2027.0.12-rc (`Metalama.Compiler`
+2027.0.8-rc), each 2027 finding holds.** The packages packed from `release/2.4.0` on the RC build the three web
+layouts with no warning, on SDK 11.0.100 alone and on SDK 11.0.101 beside SDK 10.0.404 (the default installation's
+11.0.100 became 11.0.101), on `net11.0` and on `net10.0`, and each runs: `bound=200`, and with OpenAPI the `uuid`
+component. The 2.3.1 packages with a direct 2027.0.12-rc reference build in all four with no warning; on `net10.0`
+they run with the `uuid` component, and on `net11.0` with OpenAPI 11.0.0 the document answers 500, as it did with
+2027.0.10-preview on the same day: 2.3.1's ASP.NET Core package and OpenAPI 11 (decision 133), not Metalama.
+`Microsoft.AspNetCore.OpenApi` 11.0.0 in a `net10.0` project fails on `CS0234` and `CS0246`, as at 2027.0.10-preview.
+The 2026.1 rows are not re-run: 2026.1.34 is still the newest 2026.1.
 
 Not measured: Linux and Windows (CI runs the smoke test's consumers there, beside other SDKs), an SDK 11 container
 image, an IDE, a Razor Pages or Blazor project, and a 2027 build without a Metalama license on the machine (this
