@@ -79,3 +79,16 @@ public sealed partial class ProbeNamedFault : IFaultSet<ProbeNamedFault>
 
 /// <summary>A value object over a set with declared names: it parses, prints and is written as the set is.</summary>
 public readonly partial record struct ProbeNamedHolder : IValue<ProbeNamed>;
+
+/// <summary>
+/// A closed set with a member whose declared name is a lone surrogate, which has no UTF-8 form: no
+/// <c>"..."u8</c> literal of it compiles, so its JSON read compares it as a string literal, and every
+/// other member's as UTF-8 (#396).
+/// </summary>
+public sealed partial class ProbeUnpaired : IClosedSet<ProbeUnpaired>
+{
+    public static readonly ProbeUnpaired Paired = new();
+
+    [MemberName("\ud800")]
+    public static readonly ProbeUnpaired Unpaired = new();
+}

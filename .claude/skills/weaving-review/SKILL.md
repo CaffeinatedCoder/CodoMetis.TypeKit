@@ -126,7 +126,7 @@ likely.
   conversion, `Equals`, a collection's `Contains`, a test assertion), where a fault with a detail
   then never equals it?
 - **Serilog:** does a value object or a closed set log as what it prints, and does the policy honour
-  the logger's own limits (`ToMaximumStringLength`)?
+  the logger's own limits (`ToMaximumStringLength`, `ToMaximumDepth`) by handing its text back to Serilog?
 - **Testing:** does an assertion's message print content, and does it survive every type name
   (nested, generic, nested in a generic)?
 - **Analyzer Errors freeze** ([decision 34](../../../design/adr/0034-errors-fixed-within-major-version-warnings.md)):

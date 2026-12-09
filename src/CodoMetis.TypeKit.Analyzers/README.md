@@ -28,7 +28,7 @@ project. The two packages share a version and move together.
 |---|---|---|
 | CMTK0001 | Error | `default`, `default(T)`, `new T()`, `new()` and `new T { }` of a value object, an `Option`, a `Result`, or a struct marked `[RequireCustomInitialization]`. Also through a type parameter whose constraints make it one of those. Not reported: a default that is only compared (`id == default`, `id.Equals(default)`, `ThrowIfEqual(id, default)`, `Assert.NotEqual(default, id)`), which is a guard, and one assigned to an `out` parameter of a Try method that returns `bool`. |
 | CMTK0002 | Error | A type implements `IValue<T>`, `IValidatedValue<,,>` or `IClosedSet<TSelf>`, but the compilation doesn't reference `CodoMetis.TypeKit.Generators`. So nothing is generated for it: no field, no `Value`, no factory, or for a closed set no name and no `Match`. |
-| CMTK0003 | Error | A `Result` or `Option` that a call returns, or a collection or a tuple of them that the statement made, dropped. It counts as dropped as a statement, awaited or not; when its `Task` is converted to a plain `Task`, also where a method group is the conversion; through `Wait`; in a loop that never reads it; and in a branch of a conditional, a `switch` expression or a `??` that picked the call. Also an assertion of `CodoMetis.TypeKit.Testing` on a task, left without `await`. `_` says you mean the drop. |
+| CMTK0003 | Error | A `Result` or `Option` that a call returns, or a collection or a tuple of them that the statement made, dropped. It counts as dropped as a statement, awaited or not; when its `Task` is converted to a plain `Task`, also where a method group is the conversion; through `Wait`; in a loop that never reads it; and in a branch of a conditional, a `switch` expression or a `??` that picked the call. Also an assertion of `CodoMetis.TypeKit.Testing` on a task, left without `await`. `_` says you mean the drop. Tasks you hold that nothing reads but a `Task.WhenAny`, `Task.WhenEach` or `Task.WaitAny` whose answer you drop are a Warning. |
 | CMTK0004 | Error | `Materialize`, which rebuilds a value object without its rules, called or referenced anywhere but the EF Core package. |
 | CMTK0005 | Warning | An array, span or list of a value object, `Option`, `Result` or `[RequireCustomInitialization]` struct given a length, so every slot starts as `default`. A constant length of zero, in any dimension, isn't reported. Also an array or span of one cleared with `Array.Clear` or `Span<T>.Clear()`, so every slot goes back to `default`. |
 | CMTK0006 | Warning | A field or auto-property of such a type, in a class, that no initializer, `required` or constructor sets. Also a `required` one that a `[SetsRequiredMembers]` constructor doesn't set. |
@@ -262,12 +262,41 @@ await foreach (var _ in orders.CancelEachAsync(ids)) { }         // a variable n
   explicit cast to the plain tasks' type says you mean that drop.
 - **`Task.WhenAny`** finishes with one of the tasks you give it, so every other result is lost. A
   `WhenAny` of tasks the statement made is reported whether you drop it, await it, wait for it or return
-  it as a plain `Task`. Of tasks you still hold, it hands back one of yours, and is silent.
+  it as a plain `Task`. Of tasks you still hold, it hands back one of yours, and is silent as long as
+  you read them again (see below).
 - **`Task.WhenEach`** of tasks the statement made, dropped, is reported as a sequence of results.
 - **A `foreach` or `await foreach`** is reported when its header made the results, by the rule above,
   and its body never reads the iteration variable.
 
 Tasks and collections that something still holds keep their results, and are silent.
+
+**Tasks you hold and never read again.** Holding a task keeps its result only if you read it again.
+CMTK0003 warns where nothing reads the tasks you hold but a `Task.WhenAny`, `Task.WhenEach` or
+`Task.WaitAny` whose answer you drop:
+
+```csharp
+var cancelFirst = orders.CancelAsync(first);
+var cancelSecond = orders.CancelAsync(second);
+await Task.WhenAny(cancelFirst, cancelSecond);         // CMTK0003 (a Warning): neither Result is ever read
+
+var cancel = orders.CancelAsync(id);
+var timeout = Task.Delay(TimeSpan.FromSeconds(5));
+if (await Task.WhenAny(cancel, timeout) == cancel)
+    Handle(await cancel);                              // silent: you read the task again
+```
+
+This one is a Warning, not an Error. Code from 2.3.0 can contain it, and within 2.x an Error never
+reports more of that code. `#pragma warning disable CMTK0003` and `dotnet_diagnostic.CMTK0003.severity`
+cover the Warning and the Error alike.
+
+It looks at tasks in a local or a private field, alone or in an array or a list, when every task in
+them was made right there: by a call that returns a task of a result, or by an assertion of
+`CodoMetis.TypeKit.Testing`. The answer counts as dropped when you drop the `WhenAny`, await it as a
+statement, return it as a plain `Task` or call `Wait()` on it, and when an `await foreach` over
+`WhenEach` never reads its variable. `WaitAny` only gives you an index, so it always counts. Read the
+task anywhere else, use the winner, or discard the task with `_ =`, and it is silent. A task that came
+from somewhere else, such as a parameter, is left alone, and so is a field that isn't private or whose
+class is `partial`, since something you can't see from here may still read it.
 
 **Taps.** `Tap`, `TapAsync`, `TapError` and `TapErrorAsync` return their receiver unchanged, and so do
 the `Task` continuations `TapAsync` and `TapErrorAsync`. So these are silent on a variable, parameter
@@ -912,7 +941,7 @@ is closed this way. After the tag, an Error that reports more of the code you co
 for the next major version.
 
 A Warning or an Info may learn more forms in a minor version, such as another method that returns a
-default instance for CMTK0009. In a build that treats warnings as errors, such an update can report code
+default instance for CMTK0009, or CMTK0003's Warning on tasks you hold and never read again. In a build that treats warnings as errors, such an update can report code
 that built before, as a newer compiler's warnings can.
 
 ## Generated code and Razor

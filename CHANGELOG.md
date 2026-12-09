@@ -22,7 +22,14 @@ section is the GitHub release's notes.
 
 ### Changed
 
+- Analyzers: CMTK0003 now warns at tasks you hold in a local, a private field, an array or a list when nothing reads them but a `Task.WhenAny`, `Task.WhenEach` or `Task.WaitAny` whose answer you drop, `await Task.WhenAny(first, second);`, which loses every result. It is a Warning, under the same id. In a build that treats warnings as errors, that can report code that built before: read the task again, use the winner, or discard the task with `_ =` ([Tasks you hold and never read again](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Analyzers/README.md#cmtk0003), [#401](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/401)).
+- Generators: a closed set's JSON converter reads a value or a dictionary key without allocating, where it made a string of every token (40 bytes for `Cancelled`); it compares the token with each member's name as UTF-8, and reads what it read before ([#396](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/396)).
 - Generators: the package now requires `Metalama.Framework` 2027.0.12-rc, the first release candidate of Metalama 2027.0, where 2.4.0-preview.3 required 2027.0.10-preview. A project that references `Metalama.Framework` itself moves with it ([#393](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/393)).
+
+### Fixed
+
+- Testing: a failure on a `Result` whose error is an exception prints the exception's type and message, and each inner exception's, as `TimeoutException ("The store did not answer.")`, where it printed the whole `ToString()` with every stack trace. The exception is the failure's `InnerException` ([Testing](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Testing/README.md), [#397](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/397)).
+- Serilog: `Destructure.ToMaximumStringLength(n)` now cuts a value object's or a closed set's text as it cuts any string, to `n - 1` characters and `…`, where the text was logged whole. At `Destructure.ToMaximumDepth` it is now `null`, as Serilog logs every value that deep, where it was its text ([CodoMetis.TypeKit.Serilog](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/blob/release/2.4.0/src/CodoMetis.TypeKit.Serilog/README.md), [#399](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/399)).
 
 ## 2.4.0-preview.3 — 2026-12-03
 

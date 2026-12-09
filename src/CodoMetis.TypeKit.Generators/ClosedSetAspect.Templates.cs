@@ -226,6 +226,10 @@ internal sealed partial class ClosedSetAspect
     }
 
     /// <summary>
+    /// The token is compared with each member's name as UTF-8 bytes on the reader, which unescapes it as
+    /// it compares and makes no string of it (#396: <c>GetString()</c> allocated one per token read, 40
+    /// bytes; the string overload of <c>ValueTextEquals</c> allocated none but transcoded every name on
+    /// every comparison, four times slower on a set of 32). See <see cref="ClosedSetTypes.JsonNameLiteral"/>.
     /// A <see cref="JsonException"/> naming the set, never the input. A JSON null never reaches this: a
     /// set is a class, so the serializer reads null as null, and its <c>RespectNullableAnnotations</c>
     /// refuses it for a property that is not nullable. Handling null here would refuse it for an
@@ -235,12 +239,11 @@ internal sealed partial class ClosedSetAspect
     public dynamic? JsonReadTemplate(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var args = (ClosedSetArguments)meta.Tags.Source!;
-        var name = reader.TokenType == JsonTokenType.String ? reader.GetString() : null;
-        if (name is not null)
+        if (reader.TokenType == JsonTokenType.String)
         {
             foreach (var candidate in args.Members)
             {
-                if (name == ClosedSetTypes.NameOf(candidate)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+                if (ExpressionFactory.Parse($"{meta.Target.Parameters[0].Name}.ValueTextEquals({ClosedSetTypes.JsonNameLiteral(candidate)})").Value) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
             }
         }
 
@@ -262,10 +265,9 @@ internal sealed partial class ClosedSetAspect
     public dynamic? JsonReadAsPropertyNameTemplate(ref Utf8JsonReader reader, Type typeToConvert, JsonSerializerOptions options)
     {
         var args = (ClosedSetArguments)meta.Tags.Source!;
-        var name = reader.GetString();
         foreach (var candidate in args.Members)
         {
-            if (name == ClosedSetTypes.NameOf(candidate)) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
+            if (ExpressionFactory.Parse($"{meta.Target.Parameters[0].Name}.ValueTextEquals({ClosedSetTypes.JsonNameLiteral(candidate)})").Value) return candidate.Value ?? throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.StillInitializing(args.Set.Name);
         }
 
         throw global::CodoMetis.TypeKit.CompilerServices.GeneratedClosedSets.NoMemberInJson(args.Set.Name);
