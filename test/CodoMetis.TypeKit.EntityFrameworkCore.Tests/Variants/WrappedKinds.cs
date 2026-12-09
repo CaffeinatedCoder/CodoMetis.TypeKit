@@ -1,5 +1,6 @@
 using System.Globalization;
 using System.Reflection;
+using CodoMetis.TypeKit.ClosedSets;
 using CodoMetis.TypeKit.ValueObjects;
 
 namespace CodoMetis.TypeKit.EntityFrameworkCore.Tests.Variants;
@@ -24,13 +25,33 @@ public enum Ordering
 /// <c>char</c> mix case (<c>"Bravo"</c> before <c>"alpha"</c> ordinally), and the Guids ascend by their first group
 /// and not by their last, so a database that orders text ignoring case, or a <c>uniqueidentifier</c> by its last
 /// group (SQL Server), cannot either.
+/// <para>
+/// A closed set is a kind too (<see cref="WrappedKinds.ClosedSets"/>): <see cref="ValueObject"/> is the set, the wrapped
+/// type is <see cref="string"/>, the column it is stored in, and the values are member names, which a query reads with
+/// <c>.Name</c> as it reads a value object's <c>.Value</c>.
+/// </para>
 /// </remarks>
 public sealed record WrappedKind(string Name, Type ValueObject, Type Wrapped, Ordering Ordering, object[] Values)
 {
     public override string ToString() => Name;
 
-    /// <summary>The value object over <paramref name="wrapped"/>, through its generated <c>From</c>.</summary>
-    public object Wrap(object wrapped) => ValueObject.GetMethod("From", BindingFlags.Public | BindingFlags.Static, [Wrapped])!.Invoke(null, [wrapped])!;
+    /// <summary>Whether the kind is a closed set, whose values are its members' names.</summary>
+    public bool IsClosedSet => ValueObject.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IClosedSet<>));
+
+    /// <summary>The value object over <paramref name="wrapped"/>, through its generated <c>From</c>; a closed set's member of that name, through its <c>Parse</c>.</summary>
+    public object Wrap(object wrapped) => IsClosedSet
+        ? ValueObject.GetMethod("Parse", BindingFlags.Public | BindingFlags.Static, [typeof(string)])!.Invoke(null, [wrapped])!
+        : ValueObject.GetMethod("From", BindingFlags.Public | BindingFlags.Static, [Wrapped])!.Invoke(null, [wrapped])!;
+
+    /// <summary>What a closed set's <c>QualifiedName</c> puts before a member's name, <c>Shipping.Leg.</c>.</summary>
+    public string QualifiedNamePrefix
+    {
+        get
+        {
+            var qualified = (string)ValueObject.GetProperty("QualifiedName")!.GetValue(Wrap(Values[0]))!;
+            return qualified[..^((string)Values[0]).Length];
+        }
+    }
 
     /// <summary>The generated <c>GetValue()</c> or <c>ValueOrNull()</c> of the value object's companion class.</summary>
     public MethodInfo Companion(string name) =>
@@ -61,8 +82,12 @@ public sealed record WrappedKind(string Name, Type ValueObject, Type Wrapped, Or
         DateTime dateTime                                       => dateTime.ToString("O", CultureInfo.InvariantCulture),
         DateTimeOffset dateTimeOffset                           => dateTimeOffset.ToString("O", CultureInfo.InvariantCulture),
         _ when IsValueObject(value.GetType()) is { } valueProperty => Text(valueProperty.GetValue(value)),
+        _ when IsClosedSetMember(value.GetType()) is { } nameProperty => Text(nameProperty.GetValue(value)),
         _                                                       => Convert.ToString(value, CultureInfo.InvariantCulture) ?? "<null>",
     };
+
+    private static PropertyInfo? IsClosedSetMember(Type type) =>
+        type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IClosedSet<>)) ? type.GetProperty("Name") : null;
 
     private static PropertyInfo? IsValueObject(Type type) =>
         type.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(IValue<>)) ? type.GetProperty("Value") : null;
@@ -124,7 +149,18 @@ public static class WrappedKinds
         DescendingInt32, DescendingDateOnly, DescendingStringRecordClass,
     ];
 
-    public static WrappedKind Named(string name) => Keys.Concat(Queries).First(kind => kind.Name == name);
+    /// <summary>
+    /// The closed sets, whose <c>.Name</c> a query reads: one whose members keep their fields' names, and one nested in
+    /// a class, so its <c>QualifiedName</c> holds the class's name too, whose members declare theirs with
+    /// <c>[MemberName]</c>, one with a quote a literal must escape. Apart from <see cref="Queries"/>, whose kinds the
+    /// collection and facet catalogues read as value objects.
+    /// </summary>
+    public static readonly WrappedKind ClosedSet = new("closed set", typeof(Grade), typeof(string), Ordering.Wrapped, ["Bravo", "Charlie", "Delta"]);
+    public static readonly WrappedKind ClosedSetMemberName = new("closed set, [MemberName]", typeof(Shipping.Leg), typeof(string), Ordering.Wrapped, ["Bravo", "it's", "zulu"]);
+
+    public static readonly WrappedKind[] ClosedSets = [ClosedSet, ClosedSetMemberName];
+
+    public static WrappedKind Named(string name) => Keys.Concat(Queries).Concat(ClosedSets).First(kind => kind.Name == name);
 }
 
 public readonly partial record struct WrapsInt32 : IValue<int>;
@@ -185,4 +221,26 @@ public readonly partial record struct DescendingDateOnly : IValue<DateOnly>
 public sealed partial record DescendingStringRecord : IValue<string>
 {
     public int CompareTo(DescendingStringRecord? other) => other is null ? 1 : string.CompareOrdinal(other.Value, Value);
+}
+
+public sealed partial class Grade : IClosedSet<Grade>
+{
+    public static readonly Grade Charlie = new();
+    public static readonly Grade Bravo = new();
+    public static readonly Grade Delta = new();
+}
+
+public static class Shipping
+{
+    public sealed partial class Leg : IClosedSet<Leg>
+    {
+        [MemberName("zulu")]
+        public static readonly Leg Last = new();
+
+        [MemberName("it's")]
+        public static readonly Leg Quoted = new();
+
+        [MemberName("Bravo")]
+        public static readonly Leg First = new();
+    }
 }

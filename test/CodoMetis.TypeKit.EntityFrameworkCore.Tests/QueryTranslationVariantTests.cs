@@ -106,6 +106,14 @@ public sealed class QueryTranslationVariantTests
                 return false;
             case RefusedForeign when @case.Op is Op.Select or Op.Distinct:
                 var memory = Memory(@case);
+                // A closed set is a class, and EF reads a property of a null one as null in what it evaluates in memory, where C#
+                // throws; not one read through the set's interface, a call EF makes as C# does.
+                if (memory.Refusal is NullReferenceException && @case is { Kind.IsClosedSet: true, Site: Site.Nullable, Accessor: not Accessor.NameThroughTypeParameter })
+                {
+                    valueObject.Refusal.ShouldBeNull("EF's projection in memory, which reads the name of no member as null");
+                    return false;
+                }
+
                 if (memory.Refusal is { } thrown)
                 {
                     // r.N!.Value over the null row, read through the converter and then unwrapped in memory, as memory does.
@@ -163,13 +171,20 @@ public sealed class QueryTranslationVariantTests
         var all = QueryShapes.All().ToList();
 
         all.Count.ShouldBeGreaterThan(2500);
-        all.Select(@case => @case.Kind).Distinct().Count().ShouldBe(WrappedKinds.Queries.Length);
+        all.Select(@case => @case.Kind).Distinct().Count().ShouldBe(WrappedKinds.Queries.Length + WrappedKinds.ClosedSets.Length);
         all.Select(@case => @case.Site).Distinct().Count().ShouldBe(Enum.GetValues<Site>().Length);
         all.Select(@case => @case.Accessor).Distinct().Count().ShouldBe(Enum.GetValues<Accessor>().Length);
         all.Select(@case => @case.Conversion).Distinct().Count().ShouldBe(Enum.GetValues<Conversion>().Length);
         all.Count(@case => Expect(@case) is RefusedOrdering).ShouldBeGreaterThan(100);
         all.Count(@case => Expect(@case) is RefusedForeign).ShouldBeGreaterThan(50);
         all.Count(@case => Expect(@case) is NullsLeftOut).ShouldBeGreaterThan(5);
+
+        // A closed set's name read from TypeKit's column translates: not a case both sides refuse alike (issue 398).
+        var names = all.Where(@case => @case is { Kind.IsClosedSet: true, Conversion: Conversion.TypeKit, Site: Site.Column, ReadsWrapped: true }
+                                    && @case.Op is not (Op.RowGreaterThan or Op.RowLessThan or Op.RowGreaterOrEqual or Op.RowLessOrEqual)).ToList();
+        var answered = names.Where(@case => Run(@case, false).Refusal == null).ToList();
+        answered.Count.ShouldBeGreaterThan(150, "the same queries over a string column that answer");
+        answered.ShouldAllBe(@case => Run(@case, true).Refusal == null);
     }
 
     /// <summary>

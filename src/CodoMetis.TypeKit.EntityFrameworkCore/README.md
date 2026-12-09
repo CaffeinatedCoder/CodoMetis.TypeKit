@@ -176,6 +176,32 @@ explicit configuration.
 The name is the field's, or the one the member declares with `[MemberName]`. A declared name lets you
 rename the field without touching the rows.
 
+`.Name` works in a query, because the column already holds it:
+
+```csharp
+db.Shipments.Where(s => s.Status.Name == "in-transit");     // WHERE s."Status" = 'in-transit'
+db.Shipments.Where(s => s.Status.Name.StartsWith("in-"));   // WHERE s."Status" LIKE 'in-%'
+db.Shipments.OrderBy(s => s.Status.Name);
+db.Shipments.Select(s => s.Status.Name);
+```
+
+`.Name` reads the column itself, so string operations, sorting, grouping and projections work on it as
+they do on a `string` property. It works the same in a generic method
+(`where TSet : class, IClosedSet<TSet>`), in a query filter, over a navigation, in a JSON column and
+in a collection of members. `.QualifiedName` works too, as the set's name and a dot before the column.
+
+**Good to know**
+
+- **Sorting by `.Name` follows the database's collation**, as for any text column. In memory, string
+  sorting is ordinal.
+- **A nullable set gives NULL.** Where there's no member, `.Name` and `.QualifiedName` are NULL in
+  SQL, as a nullable `string` column is, where reading them in memory would throw.
+- **A column your own converter stores doesn't hold the name.** With
+  `HasConversion(s => "S:" + s.Name, ...)`, a filter or a sort that reads `.Name` fails with EF's
+  "could not be translated", rather than comparing against what the column holds. Selecting
+  `.Name` as the query's last step still works: EF reads the member through your converter and takes
+  its name in memory.
+
 ### `Option` and `Result` are not columns
 
 EF can't map them, and building the model fails with an error that says so. Declare an optional value

@@ -1,4 +1,5 @@
 using System.Collections.Concurrent;
+using System.Linq.Expressions;
 using System.Reflection;
 using CodoMetis.TypeKit.ClosedSets;
 using CodoMetis.TypeKit.CompilerServices;
@@ -36,6 +37,24 @@ internal abstract class ClosedSetMapping
 
     public abstract ValueConverter Converter { get; }
 
+    /// <summary><see cref="ClosedSetConverter{TSet}.ProviderValue"/>, which a query is rewritten to call where it reads <c>.Name</c> through the set's interface.</summary>
+    public abstract MethodInfo ProviderValue { get; }
+
+    /// <summary>What <c>QualifiedName</c> puts before the member's name: the set's name and a dot, <c>OrderStatus.</c>.</summary>
+    public abstract string QualifiedNamePrefix { get; }
+
+    /// <summary>
+    /// Whether a column stored through <paramref name="converter"/> holds the member's name, so a query reads
+    /// <c>.Name</c> as the column: TypeKit's converter, composed by <c>UseTypeKit()</c>, named as
+    /// <see cref="ClosedSetConverter{TSet}"/>, or written out by a compiled model, each of which calls
+    /// <see cref="ClosedSetConverter{TSet}.ProviderValue"/> on the member and nothing else. A converter of the
+    /// application's own stores something else.
+    /// </summary>
+    public bool StoresTheName(ValueConverter converter) =>
+        converter.ConvertToProviderExpression is { Parameters: [var member], Body: MethodCallExpression { Object: null, Arguments: [var argument] } call }
+     && argument == member
+     && call.Method == ProviderValue;
+
     /// <summary>The set's reader/writer over the string's, or <see langword="null"/> where the text mapping has none.</summary>
     protected abstract JsonValueReaderWriter? ReaderWriterOver(JsonValueReaderWriter? text);
 
@@ -45,6 +64,14 @@ internal abstract class ClosedSetMapping
     private sealed class Of<TSet> : ClosedSetMapping where TSet : class, IClosedSet<TSet>
     {
         public override ValueConverter Converter { get; } = new ValueConverter<TSet, string>(ClosedSetConverter<TSet>.ToProvider, ClosedSetConverter<TSet>.FromProvider);
+
+        public override MethodInfo ProviderValue { get; } = ((MethodCallExpression)ClosedSetConverter<TSet>.ToProvider.Body).Method;
+
+        // Every set has a member (CMTK1015), and every member's QualifiedName is the same prefix and its Name. Read when a
+        // query first asks, not when the set is mapped, so mapping one never reads its members.
+        public override string QualifiedNamePrefix => field ??= PrefixOf(TSet.All[0]);
+
+        private static string PrefixOf(TSet member) => member.QualifiedName[..^member.Name.Length];
 
         protected override JsonValueReaderWriter? ReaderWriterOver(JsonValueReaderWriter? text) =>
             text is JsonValueReaderWriter<string> typed ? new JsonConvertedValueReaderWriter<TSet, string>(typed, Converter) : null;

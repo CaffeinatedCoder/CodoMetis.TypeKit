@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using CodoMetis.TypeKit.ClosedSets;
 using CodoMetis.TypeKit.CompilerServices;
 using CodoMetis.TypeKit.ValueObjects;
 using Microsoft.EntityFrameworkCore.Diagnostics;
@@ -67,6 +68,10 @@ internal sealed class ValueThroughInterfaceQueryFilterConvention : IModelFinaliz
 /// operand's type, which <see cref="ValueObjectTypes"/> knows as a value object wrapping what <c>Value</c> returns.
 /// Anything else, an operand already typed as the interface for one, is left to EF.
 /// </para>
+/// <para>
+/// A closed set's <c>Name</c> read through <see cref="IClosedSet{TSelf}"/> is rewritten the same way, to
+/// <see cref="ClosedSetConverter{TSet}.ProviderValue"/>, and its <c>QualifiedName</c> to the set's prefix before it.
+/// </para>
 /// </remarks>
 internal static class ValueThroughInterface
 {
@@ -75,6 +80,8 @@ internal static class ValueThroughInterface
     private sealed class Rewriter : ExpressionVisitor
     {
         public static readonly Rewriter Instance = new();
+
+        private static readonly MethodInfo Concat = typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string)])!;
 
         protected override Expression VisitMember(MemberExpression node)
         {
@@ -86,6 +93,21 @@ internal static class ValueThroughInterface
              && ValueObjectTypes.Describe(conversion.Operand.Type) is { } valueObject
              && valueObject.WrappedType == property.PropertyType)
                 return Expression.Call(ConverterMethods.ProviderValue(valueObject), Visit(conversion.Operand));
+
+            if (node is { Member: PropertyInfo { Name: nameof(IClosedSet<>.Name) or nameof(IClosedSet<>.QualifiedName) } name, Expression: UnaryExpression { NodeType: ExpressionType.Convert, Method: null } setConversion }
+             && name.DeclaringType is { IsGenericType: true } setContract
+             && setContract.GetGenericTypeDefinition() == typeof(IClosedSet<>)
+             && setConversion.Type == setContract
+             && setContract.GetGenericArguments()[0] == setConversion.Operand.Type
+             && ClosedSetMapping.Describe(setConversion.Operand.Type) is { } set)
+            {
+                var mapping = ClosedSetMapping.For(set);
+                Expression read = Expression.Call(mapping.ProviderValue, Visit(setConversion.Operand));
+                return name.Name == nameof(IClosedSet<>.Name)
+                    ? read
+                    : Expression.Condition(Expression.Equal(read, Expression.Constant(null, typeof(string))), Expression.Constant(null, typeof(string)),
+                                           Expression.Add(Expression.Constant(mapping.QualifiedNamePrefix), read, Concat));
+            }
 
             return base.VisitMember(node);
         }

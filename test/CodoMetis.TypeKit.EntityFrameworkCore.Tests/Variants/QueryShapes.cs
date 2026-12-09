@@ -54,6 +54,15 @@ public enum Accessor
     /// (<c>r.N!.Value.Value</c> through a <c>Nullable</c>).
     /// </summary>
     ValueThroughTypeParameter,
+
+    /// <summary>A closed set's <c>.Name</c>, the member's name its column holds.</summary>
+    Name,
+
+    /// <summary><c>.Name</c> in a generic method, <c>where T : IClosedSet&lt;T&gt;</c>: <c>((IClosedSet&lt;X&gt;)r.P).Name</c>.</summary>
+    NameThroughTypeParameter,
+
+    /// <summary>A closed set's <c>.QualifiedName</c>, <c>Shipping.Leg.zulu</c>: the set's name before the member's.</summary>
+    QualifiedName,
 }
 
 /// <summary>Who stores the value object's column.</summary>
@@ -214,7 +223,7 @@ public static class QueryShapes
         [Site.NamedQueryFilter]  = [Op.GreaterOrEqual],
     };
 
-    private static Accessor[] Accessors(Site site) => site switch
+    private static Accessor[] Accessors(Site site, WrappedKind kind) => kind.IsClosedSet ? [Accessor.Name, Accessor.NameThroughTypeParameter, Accessor.QualifiedName, Accessor.Itself] : site switch
     {
         Site.Nullable                                   => [Accessor.ValueOrNull, Accessor.ValueThroughTypeParameter, Accessor.Itself],
         Site.QueryFilter or Site.NamedQueryFilter       => [Accessor.Value, Accessor.ValueThroughTypeParameter, Accessor.Itself],
@@ -222,7 +231,7 @@ public static class QueryShapes
     };
 
     /// <summary>The kinds a converter of the application's own is tried on, and the sites it reaches: the table's columns.</summary>
-    private static readonly WrappedKind[] ForeignKinds = [WrappedKinds.Int32, WrappedKinds.String, WrappedKinds.StringRecordClass];
+    private static readonly WrappedKind[] ForeignKinds = [WrappedKinds.Int32, WrappedKinds.String, WrappedKinds.StringRecordClass, WrappedKinds.ClosedSetMemberName];
 
     private static readonly Site[] ConvertedSites = [Site.Column, Site.Nullable, Site.ParameterElement, Site.Navigation];
 
@@ -235,7 +244,7 @@ public static class QueryShapes
     /// <summary>Every combination C# can write: one whose query over the value object does not build (no <c>&gt;=</c> on a <c>Guid</c>) is no case.</summary>
     private static IEnumerable<QueryCase> Enumerate()
     {
-        foreach (var kind in WrappedKinds.Queries)
+        foreach (var kind in WrappedKinds.Queries.Concat(WrappedKinds.ClosedSets))
             foreach (var conversion in Enum.GetValues<Conversion>())
             {
                 if (conversion != Conversion.TypeKit && !ForeignKinds.Contains(kind)) continue;
@@ -244,10 +253,14 @@ public static class QueryShapes
                 {
                     if (conversion != Conversion.TypeKit && !ConvertedSites.Contains(site)) continue;
 
-                    foreach (var accessor in Accessors(site))
+                    foreach (var accessor in Accessors(site, kind))
                         foreach (var op in ops)
                         {
                             var candidate = new QueryCase(kind, conversion, site, accessor, op);
+
+                            // A closed set declares no order of its own: what a database answers for one ordered is no claim.
+                            if (kind.IsClosedSet && candidate is { ReadsWrapped: false, Orders: true }) continue;
+
                             if (new QueryBuilder(candidate, valueObject: true).CanBuild) yield return candidate;
                         }
                 }
@@ -409,9 +422,14 @@ public sealed class QueryBuilder(QueryCase @case, bool valueObject)
     private Expression Read(Expression operand) => !valueObject || @case.Accessor == Accessor.Itself
         ? !valueObject && @case.Accessor == Accessor.ValueThroughTypeParameter && Nullable.GetUnderlyingType(operand.Type) is not null
               ? Expression.Property(operand, "Value")
-              : operand
+              : !valueObject && @case.Accessor == Accessor.QualifiedName
+                  ? Qualified(operand)
+                  : operand
         : @case.Accessor switch
         {
+            Accessor.Name                     => Expression.Property(operand, "Name"),
+            Accessor.QualifiedName            => Expression.Property(operand, "QualifiedName"),
+            Accessor.NameThroughTypeParameter => NameThroughTypeParameter(operand),
             Accessor.Value       => Expression.Property(operand, "Value"),
             Accessor.GetValue    => Expression.Call(Kind.Companion("GetValue"), operand),
             Accessor.ValueOrNull => Expression.Call(Kind.Companion("ValueOrNull"), operand),
@@ -428,7 +446,23 @@ public sealed class QueryBuilder(QueryCase @case, bool valueObject)
     }
 
     /// <summary>The middle value, as the type the query reads it as.</summary>
-    private object Middle => valueObject && @case.Accessor == Accessor.Itself ? Kind.Wrap(Kind.Values[1]) : Kind.Values[1];
+    /// <summary>The set's prefix before a name, as <c>QualifiedName</c> puts it: the same query over the string column.</summary>
+    /// <remarks>Null where the name is: C#'s <c>+</c> reads a null string as <c>""</c>, and a row with no member has no qualified name.</remarks>
+    private Expression Qualified(Expression name) =>
+        Expression.Condition(Expression.Equal(name, Expression.Constant(null, typeof(string))), Expression.Constant(null, typeof(string)),
+                             Expression.Add(Expression.Constant(Kind.QualifiedNamePrefix), name, Concat));
+
+    private static readonly MethodInfo Concat = typeof(string).GetMethod(nameof(string.Concat), [typeof(string), typeof(string)])!;
+
+    private Expression NameThroughTypeParameter(Expression operand)
+    {
+        var contract = typeof(CodoMetis.TypeKit.ClosedSets.IClosedSet<>).MakeGenericType(Kind.ValueObject);
+        return Expression.Property(Expression.Convert(operand, contract), contract.GetProperty("Name")!);
+    }
+
+    private object Middle => valueObject && @case.Accessor == Accessor.Itself
+        ? Kind.Wrap(Kind.Values[1])
+        : @case.Accessor == Accessor.QualifiedName ? Kind.QualifiedNamePrefix + Kind.Values[1] : Kind.Values[1];
 
     private Expression Literal(Type type) => Expression.Constant(Middle, type);
 
@@ -772,6 +806,9 @@ public sealed class QueryDb(DbContextOptions<QueryDb> options, QueryModel model)
             foreach (var property in new[] { "P", "N" })
                 switch (model.Case.Conversion)
                 {
+                    case Conversion.ExplicitTypeKit when model.Case.Kind.IsClosedSet:
+                        row.Property(property).HasConversion(typeof(ClosedSetConverter<>).MakeGenericType(builder.Element));
+                        break;
                     case Conversion.ExplicitTypeKit:
                         row.Property(property).HasConversion(typeof(ValueObjectConverter<,>).MakeGenericType(builder.Element, model.Case.Kind.Wrapped));
                         break;
@@ -842,9 +879,12 @@ public static class PrefixedText
         var text = Expression.Parameter(typeof(string), "s");
         var write = typeof(PrefixedText).GetMethod(nameof(Write))!.MakeGenericMethod(wrapped);
         var read = typeof(PrefixedText).GetMethod(nameof(Read))!.MakeGenericMethod(wrapped);
-        var from = valueObject.GetMethod("From", [wrapped])!;
+
+        // A closed set: its name behind the prefix, read back with its Parse.
+        var closedSet = valueObject.GetInterfaces().Any(i => i.IsGenericType && i.GetGenericTypeDefinition() == typeof(CodoMetis.TypeKit.ClosedSets.IClosedSet<>));
+        var from = valueObject.GetMethod(closedSet ? "Parse" : "From", [wrapped])!;
         fromProvider = Expression.Lambda(Expression.Call(from, Expression.Call(read, text)), text);
-        return Expression.Lambda(Expression.Call(write, Expression.Property(instance, "Value")), instance);
+        return Expression.Lambda(Expression.Call(write, Expression.Property(instance, closedSet ? "Name" : "Value")), instance);
     }
 
     public static string Write<T>(T value) => "C:" + Convert.ToString(value, CultureInfo.InvariantCulture);

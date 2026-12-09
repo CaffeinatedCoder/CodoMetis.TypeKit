@@ -49,7 +49,6 @@ Small, each closable in a minor version. Found by the reviews named.
 **Run time**
 - The Serilog policy ignores `ToMaximumStringLength`.
 - Testing: an exception error prints its whole `ToString()` in a message.
-- EF Core: a closed set's `.Name` in a query is not translated (it throws).
 - A closed set's JSON read allocates a string per token.
 
 ## 2.x, with a spike first
