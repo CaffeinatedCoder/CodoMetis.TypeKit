@@ -254,14 +254,18 @@ public sealed class IgnoredOutcomeAnalyzerTests
             Cmtk0003(3, "Task", "WhenAll"))
             .RunAsync(TestContext.Current.CancellationToken);
 
+    /// <summary>
+    /// CMTK0003 is an Error, and its form on a held task nothing else reads (#401), found after 2.3.0's tag, the same id
+    /// at Warning (design/adr/0158): a minor version may teach a Warning a form, never an Error.
+    /// </summary>
     [Fact]
-    public void The_descriptor_is_the_published_contract()
+    public void The_descriptors_are_the_published_contract()
     {
-        var rule = new IgnoredOutcomeAnalyzer().SupportedDiagnostics.ShouldHaveSingleItem();
+        var rules = new IgnoredOutcomeAnalyzer().SupportedDiagnostics;
 
-        rule.Id.ShouldBe("CMTK0003");
-        rule.DefaultSeverity.ShouldBe(DiagnosticSeverity.Error);
-        rule.IsEnabledByDefault.ShouldBeTrue();
+        rules.Select(rule => rule.Id).ShouldAllBe(id => id == "CMTK0003");
+        rules.Select(rule => rule.DefaultSeverity).ShouldBe([DiagnosticSeverity.Error, DiagnosticSeverity.Warning], ignoreOrder: true);
+        rules.ShouldAllBe(rule => rule.IsEnabledByDefault && rule.Category == "Usage" && rule.Title.ToString() == "Result or Option ignored");
     }
 
     [Fact]

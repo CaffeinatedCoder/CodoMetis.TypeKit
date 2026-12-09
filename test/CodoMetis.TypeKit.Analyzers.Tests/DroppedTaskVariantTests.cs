@@ -41,7 +41,7 @@ public sealed class DroppedTaskVariantTests
         test.TestState.AdditionalReferences.Add(RealTesting.Reference);
         test.ExpectedDiagnostics.AddRange(
             expected.Select((message, location) =>
-                new DiagnosticResult("CMTK0003", DiagnosticSeverity.Error).WithLocation(location).WithArguments(message.Outcome, message.Method)));
+                new DiagnosticResult("CMTK0003", message.Warning ? DiagnosticSeverity.Warning : DiagnosticSeverity.Error).WithLocation(location).WithArguments(message.Arguments)));
 
         return test.RunAsync(TestContext.Current.CancellationToken);
     }

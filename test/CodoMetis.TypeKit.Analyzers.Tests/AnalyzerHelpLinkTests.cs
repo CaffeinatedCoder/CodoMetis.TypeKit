@@ -51,7 +51,9 @@ public sealed class AnalyzerHelpLinkTests
                            .Select(line => line.Split('|', StringSplitOptions.TrimEntries))
                            .ToDictionary(cells => cells[1], cells => cells[2], StringComparer.Ordinal);
 
-        foreach (var rule in instance.SupportedDiagnostics)
+        // An id with a second descriptor at a lower severity, CMTK0003's Warning on held tasks (design/adr/0158), is
+        // listed at its most severe, which decides whether the build fails at the forms it reported before.
+        foreach (var rule in instance.SupportedDiagnostics.GroupBy(rule => rule.Id).Select(rules => rules.OrderByDescending(rule => rule.DefaultSeverity).First()))
         {
             rows.ShouldContainKey(rule.Id, $"The analyzer README's rule table has no row for {rule.Id}.");
             rows[rule.Id].ShouldBe(rule.DefaultSeverity.ToString(), $"The analyzer README lists {rule.Id} as {rows[rule.Id]}, and the rule reports at {rule.DefaultSeverity}.");

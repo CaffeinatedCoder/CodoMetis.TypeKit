@@ -74,7 +74,7 @@ namespace CodoMetis.TypeKit.Analyzers;
 /// </para>
 /// </remarks>
 [DiagnosticAnalyzer(LanguageNames.CSharp)]
-public sealed class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
+public sealed partial class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
 {
     private static readonly DiagnosticDescriptor Rule = new(
         DiagnosticIds.IgnoredOutcome,
@@ -92,7 +92,7 @@ public sealed class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
     private const string Revalidate = "Revalidate";
 
     /// <inheritdoc/>
-    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule];
+    public override ImmutableArray<DiagnosticDescriptor> SupportedDiagnostics => [Rule, HeldRule];
 
     /// <inheritdoc/>
     public override void Initialize(AnalysisContext context)
@@ -119,6 +119,7 @@ public sealed class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
             start.RegisterOperationAction(operation => AnalyzeConversion(operation, symbols, tasks), OperationKind.Conversion);
             start.RegisterOperationAction(operation => AnalyzeMethodGroup(operation, symbols, tasks), OperationKind.DelegateCreation);
             start.RegisterOperationAction(operation => AnalyzeWait(operation, symbols, tasks), OperationKind.Invocation);
+            start.RegisterOperationAction(operation => AnalyzeHeld(operation, symbols, tasks), OperationKind.Invocation);
             start.RegisterOperationAction(operation => AnalyzeLoop(operation, symbols, tasks), OperationKind.Loop);
             start.RegisterSyntaxNodeAction(
                 node => AnalyzeUnbound(node, symbols),
@@ -671,6 +672,13 @@ public sealed class IgnoredOutcomeAnalyzer : DiagnosticAnalyzer
          && (SymbolEqualityComparer.Default.Equals(method.ContainingType.OriginalDefinition, generic)
           || SymbolEqualityComparer.Default.Equals(method.ContainingType.OriginalDefinition, genericValueTask)
           || SymbolEqualityComparer.Default.Equals(method.ContainingType, Plain));
+
+        /// <summary>
+        /// <c>Task.WhenAny</c>, <c>Task.WhenEach</c> and <c>Task.WaitAny</c>: each hands on the tasks it was given
+        /// without observing them, the first to finish or all as they finish, or only an index.
+        /// </summary>
+        public bool ObservesNothing(IMethodSymbol method) =>
+            method is { IsStatic: true, Name: "WhenAny" or "WhenEach" or "WaitAny" } && SymbolEqualityComparer.Default.Equals(method.ContainingType, Plain);
 
         /// <summary>
         /// For a method that hands on the tasks it is given: <see langword="true"/> for <c>Task.WhenAll</c> and

@@ -42,7 +42,7 @@ public sealed record TaskPassThrough(string Name, string Suffix, bool KeepsTask 
 /// result (#159).
 /// </param>
 /// <param name="AwaitDrops">Whether awaiting the combination of assertions still drops a failure, which <c>WhenAny</c>'s does; <see langword="null"/> where the call decides.</param>
-/// <param name="Silent">Whether nothing is dropped in any use: the statement combines no task it made.</param>
+/// <param name="Silent">Whether the Error is silent in any use: the statement combines no task it made.</param>
 /// <param name="Value">What the expression is: a task, or what <c>Task.WaitAny</c> and <c>Task.WaitAll</c> return, which loses the tasks in every use.</param>
 /// <param name="AssertionsObserved">Whether an assertion's failure is seen all the same: <c>Task.WaitAll</c> throws it.</param>
 /// <param name="AssertionsOnly">
@@ -50,6 +50,10 @@ public sealed record TaskPassThrough(string Name, string Suffix, bool KeepsTask 
 /// combinator inside another, which only an assertion's failure passes through (#165).
 /// </param>
 /// <param name="Lazy">Whether the sequence runs nothing until a loop reads it, so that dropping it drops nothing.</param>
+/// <param name="HeldLost">
+/// Whether the held task, read by nothing but the combinator, is lost wherever the combinator loses what it returns
+/// (#401): <c>&lt;[</c> <c>]&gt;</c> enclose the reference the Warning is reported at.
+/// </param>
 public sealed record DropForm(
     string Name,
     string Expression,
@@ -60,12 +64,18 @@ public sealed record DropForm(
     FormValue Value = FormValue.Task,
     bool AssertionsObserved = false,
     bool AssertionsOnly = false,
-    bool Lazy = false)
+    bool Lazy = false,
+    bool HeldLost = false)
 {
     public bool IsBranch => Expression.Contains("[[", StringComparison.Ordinal);
 
     public override string ToString() => Name;
 }
+
+/// <summary>A diagnostic a case expects: CMTK0003's Error, or its Warning on a held task (#401).</summary>
+/// <param name="Arguments">The message's arguments.</param>
+/// <param name="Warning">Whether it is the Warning on a held task nothing else reads.</param>
+public sealed record ExpectedReport(string[] Arguments, bool Warning = false);
 
 /// <summary>What a form's expression is.</summary>
 public enum FormValue
@@ -203,7 +213,7 @@ public static class DroppedTaskShapes
         new("Task.WhenAny of an array", "Task.WhenAny(new[] { {call}, {call} }){w}", Combinator: "WhenAny", AwaitDrops: true),
         new("Task.WhenAny beside a held task", "Task.WhenAny(held!, {call}){w}", Combinator: "WhenAny", AwaitDrops: true),
         new("Task.WhenAll of held tasks", "Task.WhenAll(held!, held!){w}", Combinator: "WhenAll", Silent: true),
-        new("Task.WhenAny of held tasks", "Task.WhenAny(held!, held!){w}", Combinator: "WhenAny", Silent: true),
+        new("Task.WhenAny of held tasks", "Task.WhenAny(<[held]>!, held!){w}", Combinator: "WhenAny", Silent: true, HeldLost: true),
         new("Task.WhenAll of tasks discarded where they are made", "Task.WhenAll(Enumerable.Range(0, 2).Select(i => { _ = {call}; return Task.CompletedTask; })){w}", Combinator: "WhenAll", Silent: true),
         new("Task.WhenAll of tasks made from the calls, not of them", "Task.WhenAll(Enumerable.Range(0, 2).Select(i => Task.FromResult(ReferenceEquals({call}, null)))){w}", Combinator: "WhenAll", Silent: true),
         new("Task.WhenAll of a method group", "Task.WhenAll({group}){w}", Combinator: "WhenAll", AwaitDrops: false),
@@ -259,7 +269,7 @@ public static class DroppedTaskShapes
         new("Task.Run of an async lambda that catches", "Task.Run(async () => { try { await {call}; } catch (Exception) { } }){w}", Combinator: "Run", Silent: true, AssertionsOnly: true),
 
         new("Task.WaitAny of two calls", "Task.WaitAny([[{call}]], [[{call}]])", Value: FormValue.Index),
-        new("Task.WaitAny of held tasks", "Task.WaitAny(held!, held!)", Value: FormValue.Index, Silent: true),
+        new("Task.WaitAny of held tasks", "Task.WaitAny(<[held]>!, held!)", Value: FormValue.Index, Silent: true, HeldLost: true),
         new("Task.WaitAll of two calls", "Task.WaitAll([[{call}]], [[{call}]])", Value: FormValue.Nothing, AssertionsObserved: true),
         new("Task.WaitAny of an array", "Task.WaitAny(new[] { [[{call}]], [[{call}]] })", Value: FormValue.Index),
         new("Task.WaitAll of an array", "Task.WaitAll(new[] { [[{call}]], [[{call}]] })", Value: FormValue.Nothing, AssertionsObserved: true),
@@ -271,7 +281,7 @@ public static class DroppedTaskShapes
         new("Task.WhenAll of a query", "Task.WhenAll(from i in Enumerable.Range(0, 2) select {call}){w}", Combinator: "WhenAll", AwaitDrops: false),
         new("Task.WhenAll of a list", "Task.WhenAll(Enumerable.Range(0, 2).Select(i => {call}).ToList()){w}", Combinator: "WhenAll", AwaitDrops: false),
         new("Task.WhenEach of two calls", "Task.WhenEach({call}, {call})", Combinator: "WhenEach", Value: FormValue.AsyncSequence),
-        new("Task.WhenEach of held tasks", "Task.WhenEach(held!, held!)", Combinator: "WhenEach", Value: FormValue.AsyncSequence, Silent: true),
+        new("Task.WhenEach of held tasks", "Task.WhenEach(<[held]>!, held!)", Combinator: "WhenEach", Value: FormValue.AsyncSequence, Silent: true, HeldLost: true),
         new("a Select of the calls", "Enumerable.Range(0, 2).Select(i => {call})", Combinator: "Select", Value: FormValue.Sequence, Lazy: true),
     ];
 
@@ -298,9 +308,9 @@ public static class DroppedTaskShapes
     /// form keeps a failure to the form, and the verifier's matching, which recurses once per diagnostic,
     /// within its stack.
     /// </summary>
-    public static (string Source, IReadOnlyList<(string Outcome, string Method)> Expected) Use(PendingCall call, DropForm form)
+    public static (string Source, IReadOnlyList<ExpectedReport> Expected) Use(PendingCall call, DropForm form)
     {
-        var expected = new List<(string Outcome, string Method)>();
+        var expected = new List<ExpectedReport>();
         var body     = new System.Text.StringBuilder();
         var awaited  = new System.Text.StringBuilder();
 
@@ -343,14 +353,19 @@ public static class DroppedTaskShapes
                 var any                      => (call.Outcome, any),
             };
 
-            statement = Mark(statement, "<<", ">>", reported && !form.IsBranch, message, expected);
-            statement = Mark(statement, "[[", "]]", reported, message, expected);
+            // A held task nothing else reads is lost where the combinator loses what it returns, and WaitAny's index always.
+            var lost = form.HeldLost && (form.Value == FormValue.Index || use.Drops != false);
+            var held = new ExpectedReport([call.IsAssertion ? "assertion failure" : call.Outcome, "held", form.Combinator ?? "WaitAny"], Warning: true);
+
+            statement = Mark(statement, "<<", ">>", reported && !form.IsBranch, new([message.Item1, message.Item2]), expected);
+            statement = Mark(statement, "[[", "]]", reported, new([message.Item1, message.Item2]), expected);
+            statement = Mark(statement, "<[", "]>", lost, held, expected);
 
             // A task the caller holds, declared where the form names it.
-            var held = expression.Contains("held", StringComparison.Ordinal) ? $"{call.Returns}? held = choose ? null : {call.Call};\n            " : "";
+            var declared = expression.Contains("held", StringComparison.Ordinal) ? $"{call.Returns}? held = choose ? null : {call.Call};\n            " : "";
 
             (use.Async ? awaited : body).Append($"        {{ // {form.Name}, {passThrough.Name}, {use.Name}\n            ")
-                                        .Append(held)
+                                        .Append(declared)
                                         .Append(statement)
                                         .Append("\n        }\n");
         }
@@ -394,7 +409,7 @@ public static class DroppedTaskShapes
      && !(form.Expression.Contains("{nc}", StringComparison.Ordinal) && call.NullConditional is null);
 
     /// <summary>Each span between <paramref name="open"/> and <paramref name="close"/> becomes the next markup location, or plain text where nothing is reported.</summary>
-    private static string Mark(string text, string open, string close, bool reported, (string Outcome, string Method) message, List<(string Outcome, string Method)> expected)
+    private static string Mark(string text, string open, string close, bool reported, ExpectedReport message, List<ExpectedReport> expected)
     {
         var marked = new System.Text.StringBuilder();
         var at     = 0;
