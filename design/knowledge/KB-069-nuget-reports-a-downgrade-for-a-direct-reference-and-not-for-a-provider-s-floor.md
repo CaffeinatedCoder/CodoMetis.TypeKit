@@ -1,13 +1,13 @@
 ---
-verified: 2026-11-29
+verified: 2026-12-09
 pins:
-  - external .NET-SDK 11.0.100
+  - external .NET-SDK 11.0.101
   - external Microsoft.EntityFrameworkCore.Relational 11.0.0
-  - external Microsoft.EntityFrameworkCore.Sqlite 10.0.12
-  - external Microsoft.EntityFrameworkCore.SqlServer 10.0.12
-  - external Npgsql.EntityFrameworkCore.PostgreSQL 10.0.3
+  - external Microsoft.EntityFrameworkCore.Sqlite 10.0.16
+  - external Microsoft.EntityFrameworkCore.SqlServer 10.0.16
+  - external Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4
   - external Microsoft.AspNetCore.OpenApi 11.0.0
-source: measured 2026-11-29 on macOS arm64 with SDK 11.0.100, `net11.0` web projects on CodoMetis.TypeKit.EntityFrameworkCore and CodoMetis.TypeKit.AspNetCore 2.4.0-preview.1, packed from release/2.4.0 at e638ab5, whose `net11.0` dependency groups require Microsoft.EntityFrameworkCore.Relational 11.0.0 and Microsoft.AspNetCore.OpenApi 11.0.0, each restored with one lower reference at a time; the nuspecs of the packages named, read from the restored packages the same day
+source: measured 2026-11-29 on macOS arm64 with SDK 11.0.100, `net11.0` web projects on CodoMetis.TypeKit.EntityFrameworkCore and CodoMetis.TypeKit.AspNetCore 2.4.0-preview.1, packed from release/2.4.0 at e638ab5, whose `net11.0` dependency groups require Microsoft.EntityFrameworkCore.Relational 11.0.0 and Microsoft.AspNetCore.OpenApi 11.0.0, each restored with one lower reference at a time; the nuspecs of the packages named, read from the restored packages the same day; re-read 2026-12-09 with SDK 11.0.101 and the published 2.4.0-preview.3, whose `net11.0` groups require the same two at 11.0.0, each case restored with the 10 line's latest instead (10.0.16, Npgsql 10.0.4) and the SQLite and SQL Server cases built and run on runtime 11.0.1, and every row holds
 turned-on: decision 136, the changelog's "Changed" for 2.4.0-preview.1 (who the higher floor on `net11.0` reaches), and the smoke test's `floors` consumer
 test: none, a measurement of NuGet's restore; the consumer smoke test's `floors` consumer repeats the OpenAPI, EF Core and SQLite rows on every run of the pack lane
 ---
@@ -34,9 +34,11 @@ dependencies that require different versions of a third are no downgrade: NuGet 
 nothing.
 
 **Whether a provider objects is the provider's own range.** Microsoft's providers for EF Core 10 require
-`Microsoft.EntityFrameworkCore.Relational` at `10.0.12` or later, with no upper bound, so EF Core 11 satisfies them
-on paper. Npgsql's requires `[10.0.4, 11.0.0)`, which EF Core 11 does not, and the restore fails. EF Core 11's own
-packages have an upper bound (`[11.0.0, 12.0.0-a)`), so the same mix one major later would fail to restore.
+`Microsoft.EntityFrameworkCore.Relational` at their own version or later (10.0.12, and 10.0.16 for 10.0.16), with no
+upper bound, so EF Core 11 satisfies them on paper. Npgsql's requires `[10.0.4, 11.0.0)` in 10.0.3 and
+`[10.0.15, 11.0.0)` in 10.0.4, which EF Core 11 does not, and the restore fails. EF Core 11's own packages have an
+upper bound (`[11.0.0, 12.0.0-a)`, and `[11.0.1, 12.0.0-a)` in 11.0.1), so the same mix one major later would fail
+to restore.
 
 **The sentence of `NU1605` is translated, its paths are not.** On a machine whose language is German the message
 reads "Ein Downgrade des Pakets ... wurde festgestellt"; the lines with the two paths, `Host -> ... (>= 11.0.0)` and
@@ -49,8 +51,12 @@ SQLite provider 10.0.12 and `Microsoft.AspNetCore.OpenApi` 10.0.12.
 Not measured: a provider of another vendor, central package management with transitive pinning, and Linux or
 Windows (CI runs the `floors` consumer on Linux).
 
-**The 10 line's pins are this fact's subject, not stale ones.** `Microsoft.EntityFrameworkCore.Sqlite` and
-`.SqlServer` 10.0.12 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.3 are what a `net11.0` project kept from 2.3.x
-references, so a later release of the 11 line is no newer version of them, and `docs-query due --nuget` lists them
-for as long as nuget.org has it. Reviewed 2026-11-30 for 2.4.0-preview.1 and again for 2.4.0-preview.2 and, on 2026-12-03, for 2.4.0-preview.3, and left as measured. The 10 line itself
-has moved since (10.0.15, and Npgsql's 10.0.4); those patches were not restored here.
+**Every package pin is this fact's subject, not a stale one.** `Microsoft.EntityFrameworkCore.Sqlite` and `.SqlServer`
+10.0.16 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4 stand for what a `net11.0` project kept from 2.3.x
+references, so a later release of the 11 line is no newer version of them. `Microsoft.EntityFrameworkCore.Relational`
+and `Microsoft.AspNetCore.OpenApi` 11.0.0 are what TypeKit's `net11.0` groups require, not the newest of the 11 line,
+and they move only with those floors. So `docs-query due --nuget` lists this fact for as long as nuget.org has a later
+11. Reviewed 2026-11-30 for 2.4.0-preview.1, again for 2.4.0-preview.2 and, on 2026-12-03, for 2.4.0-preview.3, and
+left as measured. Re-read 2026-12-09 at the 11.0.1 servicing release with the 10 line's latest patches (10.0.16,
+Npgsql's 10.0.4) in place of 10.0.12 and 10.0.3: every row of the table holds with them, the same codes and the same
+two exceptions (SQLite's as the inner exception of the `TypeInitializationException` for `SqliteJsonTypeMapping`).

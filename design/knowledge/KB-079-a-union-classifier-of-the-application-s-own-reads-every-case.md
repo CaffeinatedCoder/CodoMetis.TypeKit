@@ -1,9 +1,9 @@
 ---
-verified: 2026-12-01
+verified: 2026-12-09
 pins:
   - sdk 11.0.1xx
-  - external System.Text.Json 11.0.0
-source: measured on the .NET 11.0.0 runtime with a JsonTypeClassifierFactory named by [JsonUnion(TypeClassifier = ...)] on a C# 15 union of a struct with a converter of its own and an int, under DefaultJsonTypeInfoResolver and a JsonSerializerContext built by SDK 11.0.100; the same over value objects in a project Metalama 2027.0 weaves (UnionJsonTests); the public surface of System.Text.Json 11.0.0 read by reflection (JsonTypeClassifier, JsonTypeClassifierFactory, JsonTypeClassifierContext, JsonUnionAttribute, JsonSerializerOptions.TypeClassifiers, JsonTypeInfo.TypeClassifier)
+  - external System.Text.Json 11.0.1
+source: measured on the .NET 11.0.0 runtime with a JsonTypeClassifierFactory named by [JsonUnion(TypeClassifier = ...)] on a C# 15 union of a struct with a converter of its own and an int, under DefaultJsonTypeInfoResolver and a JsonSerializerContext built by SDK 11.0.100; the same over value objects in a project Metalama 2027.0 weaves (UnionJsonTests); the public surface of System.Text.Json 11.0.0 read by reflection (JsonTypeClassifier, JsonTypeClassifierFactory, JsonTypeClassifierContext, JsonUnionAttribute, JsonSerializerOptions.TypeClassifiers, JsonTypeInfo.TypeClassifier); re-read 2026-12-09 at the 11.0.1 servicing release, on runtime 11.0.1 with SDK 11.0.101, by test/CodoMetis.TypeKit.Facts/KB079.cs, which holds unchanged
 turned-on: issue 272's question whether TypeKit says which token a value object writes (decision 140), and issue 322
 test: test/CodoMetis.TypeKit.Facts/KB079.cs
 ---
