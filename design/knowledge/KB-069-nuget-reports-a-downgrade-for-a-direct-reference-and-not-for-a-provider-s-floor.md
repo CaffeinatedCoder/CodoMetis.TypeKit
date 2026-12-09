@@ -2,11 +2,11 @@
 verified: 2026-12-09
 pins:
   - external .NET-SDK 11.0.101
-  - external Microsoft.EntityFrameworkCore.Relational 11.0.0
-  - external Microsoft.EntityFrameworkCore.Sqlite 10.0.16
-  - external Microsoft.EntityFrameworkCore.SqlServer 10.0.16
-  - external Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4
-  - external Microsoft.AspNetCore.OpenApi 11.0.0
+  - external Microsoft.EntityFrameworkCore.Relational 11.0.0 within 11.0.0, TypeKit's net11.0 floor
+  - external Microsoft.EntityFrameworkCore.Sqlite 10.0.16 within 10
+  - external Microsoft.EntityFrameworkCore.SqlServer 10.0.16 within 10
+  - external Npgsql.EntityFrameworkCore.PostgreSQL 10.0.4 within 10
+  - external Microsoft.AspNetCore.OpenApi 11.0.0 within 11.0.0, TypeKit's net11.0 floor
 source: measured 2026-11-29 on macOS arm64 with SDK 11.0.100, `net11.0` web projects on CodoMetis.TypeKit.EntityFrameworkCore and CodoMetis.TypeKit.AspNetCore 2.4.0-preview.1, packed from release/2.4.0 at e638ab5, whose `net11.0` dependency groups require Microsoft.EntityFrameworkCore.Relational 11.0.0 and Microsoft.AspNetCore.OpenApi 11.0.0, each restored with one lower reference at a time; the nuspecs of the packages named, read from the restored packages the same day; re-read 2026-12-09 with SDK 11.0.101 and the published 2.4.0-preview.3, whose `net11.0` groups require the same two at 11.0.0, each case restored with the 10 line's latest instead (10.0.16, Npgsql 10.0.4) and the SQLite and SQL Server cases built and run on runtime 11.0.1, and every row holds
 turned-on: decision 136, the changelog's "Changed" for 2.4.0-preview.1 (who the higher floor on `net11.0` reaches), and the smoke test's `floors` consumer
 test: none, a measurement of NuGet's restore; the consumer smoke test's `floors` consumer repeats the OpenAPI, EF Core and SQLite rows on every run of the pack lane
@@ -51,12 +51,14 @@ SQLite provider 10.0.12 and `Microsoft.AspNetCore.OpenApi` 10.0.12.
 Not measured: a provider of another vendor, central package management with transitive pinning, and Linux or
 Windows (CI runs the `floors` consumer on Linux).
 
-**Every package pin is this fact's subject, not a stale one.** `Microsoft.EntityFrameworkCore.Sqlite` and `.SqlServer`
-10.0.16 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4 stand for what a `net11.0` project kept from 2.3.x
-references, so a later release of the 11 line is no newer version of them. `Microsoft.EntityFrameworkCore.Relational`
+**Every package pin is this fact's subject, so each says which line it is compared on.**
+`Microsoft.EntityFrameworkCore.Sqlite` and `.SqlServer` 10.0.16 and `Npgsql.EntityFrameworkCore.PostgreSQL` 10.0.4
+stand for what a `net11.0` project kept from 2.3.x references, so they are pinned `within 10`:
+`docs-query due --nuget` lists them for a later patch of the 10 line and never for an 11. `Microsoft.EntityFrameworkCore.Relational`
 and `Microsoft.AspNetCore.OpenApi` 11.0.0 are what TypeKit's `net11.0` groups require, not the newest of the 11 line,
-and they move only with those floors. So `docs-query due --nuget` lists this fact for as long as nuget.org has a later
-11. Reviewed 2026-11-30 for 2.4.0-preview.1, again for 2.4.0-preview.2 and, on 2026-12-03, for 2.4.0-preview.3, and
-left as measured. Re-read 2026-12-09 at the 11.0.1 servicing release with the 10 line's latest patches (10.0.16,
-Npgsql's 10.0.4) in place of 10.0.12 and 10.0.3: every row of the table holds with them, the same codes and the same
-two exceptions (SQLite's as the inner exception of the `TypeInitializationException` for `SqliteJsonTypeMapping`).
+so they are pinned `within 11.0.0` and no release lists them: they move with those floors, and the fact is re-read
+when the floors move. Reviewed 2026-11-30 for 2.4.0-preview.1, again for 2.4.0-preview.2 and, on 2026-12-03, for
+2.4.0-preview.3, and left as measured. Re-read 2026-12-09 at the 11.0.1 servicing release with the 10 line's latest
+patches (10.0.16, Npgsql's 10.0.4) in place of 10.0.12 and 10.0.3: every row of the table holds with them, the same
+codes and the same two exceptions (SQLite's as the inner exception of the `TypeInitializationException` for
+`SqliteJsonTypeMapping`).
