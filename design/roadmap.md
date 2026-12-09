@@ -46,9 +46,6 @@ Small, each closable in a minor version. Found by the reviews named.
 - A C# keyword in a namespace fails with LAMA0041, not a CMTK error. A closed set's member declared with
   one, `@default`, is generated since 2.4.0 (#361).
 
-**Run time**
-- EF Core: a closed set's `.Name` in a query is not translated (it throws).
-
 ## 2.x, with a spike first
 
 - A NodaTime satellite that registers NodaTime's converters and their descriptions in one call, read

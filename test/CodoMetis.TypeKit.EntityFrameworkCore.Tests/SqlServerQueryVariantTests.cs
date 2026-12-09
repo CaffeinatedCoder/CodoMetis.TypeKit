@@ -155,7 +155,12 @@ public sealed class SqlServerQueryVariantTests(SqlServer server)
 
         var translated = Translated(valueObject: true);
         translated.Refusal.ShouldBeNull("refused at compatibility level 160, where the same query over the wrapped type translates");
-        translated.Sql.ShouldBe(plain.Sql, "the SQL of the same query over the wrapped type at compatibility level 160");
+        // A collection's element is converted, not re-typed (the README's "may add a cast"): inside the concatenation a
+        // closed set's QualifiedName is, EF's COALESCE keeps that cast, to the type the element already has. Exactly that.
+        var expected = @case is { Kind.IsClosedSet: true, Site: Site.CollectionElement, Accessor: Accessor.QualifiedName }
+            ? plain.Sql!.Replace("COALESCE([t].[value], N'')", "COALESCE(CAST([t].[value] AS nvarchar(max)), N'')", StringComparison.Ordinal)
+            : plain.Sql;
+        translated.Sql.ShouldBe(expected, "the SQL of the same query over the wrapped type at compatibility level 160");
     }
 
     private static Exception Refusal(Answer answer) => answer.Refusal ?? throw new ShouldAssertException($"answered {Shown(answer)}");

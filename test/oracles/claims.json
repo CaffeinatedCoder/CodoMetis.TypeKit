@@ -2908,6 +2908,66 @@
     ]
   },
   {
+    "id": "C39-closed-set-guide-name-in-a-query",
+    "source": "docs/closed-sets.md#store-it-in-the-database",
+    "quote": "**`.Name` works in a query.**",
+    "claim": "**`.Name` works in a query.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IClosedSet.Name"
+    ],
+    "heldBy": [
+      "ClosedSetNameQueryTests"
+    ]
+  },
+  {
+    "id": "C39-closed-set-name-is-the-column",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets",
+    "quote": "`.Name` works in a query, because the column already holds it",
+    "claim": "`.Name` works in a query, because the column already holds it",
+    "oracle": "differential",
+    "surfaces": [
+      "IClosedSet.Name",
+      "IClosedSet.QualifiedName",
+      "TypeKitDbContextOptionsBuilderExtensions.UseTypeKit"
+    ],
+    "heldBy": [
+      "QueryTranslationVariantTests",
+      "SqlServerQueryVariantTests",
+      "ClosedSetNameQueryTests"
+    ]
+  },
+  {
+    "id": "C39-closed-set-name-not-read-from-a-foreign-column",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets",
+    "quote": "**A column your own converter stores doesn't hold the name.**",
+    "claim": "**A column your own converter stores doesn't hold the name.**",
+    "oracle": "exception",
+    "surfaces": [
+      "IClosedSet.Name",
+      "ClosedSetConverter.*"
+    ],
+    "heldBy": [
+      "ClosedSetNameQueryTests",
+      "QueryTranslationVariantTests"
+    ]
+  },
+  {
+    "id": "C39-closed-set-name-null-where-no-member",
+    "source": "src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets",
+    "quote": "**A nullable set gives NULL.**",
+    "claim": "**A nullable set gives NULL.**",
+    "oracle": "claim",
+    "surfaces": [
+      "IClosedSet.Name",
+      "IClosedSet.QualifiedName"
+    ],
+    "heldBy": [
+      "ClosedSetNameQueryTests",
+      "QueryTranslationVariantTests"
+    ]
+  },
+  {
     "id": "E01-column-type",
     "source": "docs/ef-core.md#the-model",
     "quote": "Every property maps as a column of the underlying type, nullable where the property is.",

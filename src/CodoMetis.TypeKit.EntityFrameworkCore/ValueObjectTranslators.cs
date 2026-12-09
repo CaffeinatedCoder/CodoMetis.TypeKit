@@ -1,5 +1,6 @@
 using System.Linq.Expressions;
 using System.Reflection;
+using CodoMetis.TypeKit.ClosedSets;
 using CodoMetis.TypeKit.CompilerServices;
 using CodoMetis.TypeKit.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -17,7 +18,9 @@ namespace CodoMetis.TypeKit.EntityFrameworkCore;
 /// <remarks>
 /// The translation is the operand re-typed as the wrapped type (<see cref="WrappedValue"/>). Only
 /// <c>Value</c> declared by a value object is translated; <c>Nullable&lt;T&gt;.Value</c> and every
-/// other <c>Value</c> are left to EF.
+/// other <c>Value</c> are left to EF. A closed set's <c>Name</c> is translated the same way, as the text
+/// column the set is stored in, and its <c>QualifiedName</c> as the set's prefix before that column
+/// (<see cref="WrappedValue.Name"/>).
 /// </remarks>
 internal sealed class ValueObjectMemberTranslatorPlugin(
     ISqlExpressionFactory        sqlExpressionFactory,
@@ -35,7 +38,12 @@ internal sealed class ValueObjectMemberTranslatorPlugin(
             IDiagnosticsLogger<DbLoggerCategory.Query> logger
         )
         {
-            if (instance is null || member.Name != nameof(IValueObject<,>.Value)) return null;
+            if (instance is null) return null;
+
+            if (member.Name is nameof(IClosedSet<>.Name) or nameof(IClosedSet<>.QualifiedName) && WrappedValue.SetDeclaring(member) is { } set)
+                return WrappedValue.Name(instance, set, qualified: member.Name == nameof(IClosedSet<>.QualifiedName), sqlExpressionFactory, typeMappingSource);
+
+            if (member.Name != nameof(IValueObject<,>.Value)) return null;
             if (member.DeclaringType is not { } declaringType || ValueObjectTypes.Describe(declaringType) is not { } valueObject) return null;
 
             return WrappedValue.Of(instance, valueObject, returnType, sqlExpressionFactory, typeMappingSource);
@@ -75,6 +83,9 @@ internal sealed class ValueObjectMethodCallTranslatorPlugin(
         {
             if (instance is not null || arguments.Count != 1) return null;
 
+            if (NameOf(method) is { } set)
+                return WrappedValue.Name(arguments[0], set, qualified: false, sqlExpressionFactory, typeMappingSource);
+
             if (WrappedResult(method) is { } wrapping)
                 return WrappedValue.AsValueObject(arguments[0], wrapping, sqlExpressionFactory, typeMappingSource);
 
@@ -89,6 +100,19 @@ internal sealed class ValueObjectMethodCallTranslatorPlugin(
 
             return WrappedValue.Of(arguments[0], valueObject, valueType, sqlExpressionFactory, typeMappingSource);
         }
+
+        /// <summary>
+        /// The closed set <paramref name="method"/> is <see cref="ClosedSetConverter{TSet}.ProviderValue"/> of, which
+        /// <c>.Name</c> read through the set's interface is rewritten to (<see cref="ValueThroughInterface"/>);
+        /// <see langword="null"/> for any other method.
+        /// </summary>
+        private static GeneratedClosedSetAttribute? NameOf(MethodInfo method) =>
+            method.DeclaringType is { IsGenericType: true } converter
+         && converter.GetGenericTypeDefinition() == typeof(ClosedSetConverter<>)
+         && ClosedSetMapping.Describe(converter.GetGenericArguments()[0]) is { } set
+         && method == ClosedSetMapping.For(set).ProviderValue
+                ? set
+                : null;
 
         /// <summary>
         /// The value object <paramref name="method"/> is <see cref="ValueObjectConverter{TValueObject,T}.Materialize"/>
@@ -139,6 +163,69 @@ internal static class WrappedValue
 
         return Retyped(operand, valueType, mapping, sqlExpressionFactory) ?? sqlExpressionFactory.Convert(operand, valueType, mapping);
     }
+
+    /// <summary>
+    /// A closed set's <c>Name</c> (or, <paramref name="qualified"/>, its <c>QualifiedName</c>), read from
+    /// <paramref name="operand"/>: the text column the set is stored in, re-typed as <see cref="string"/> as
+    /// <see cref="Of"/> re-types a value object's column, since the column holds the member's name, the one
+    /// <c>[MemberName]</c> declares included. <c>QualifiedName</c> is the set's prefix, <c>'OrderStatus.'</c>,
+    /// before it, and null where the column is.
+    /// </summary>
+    /// <returns>
+    /// <see langword="null"/>, so EF refuses the query or reads the column in memory, where the operand's converter
+    /// is not TypeKit's: a column the application converts itself does not hold the name.
+    /// </returns>
+    public static SqlExpression? Name(
+        SqlExpression                 operand,
+        GeneratedClosedSetAttribute   set,
+        bool                          qualified,
+        ISqlExpressionFactory         sqlExpressionFactory,
+        IRelationalTypeMappingSource  typeMappingSource
+    )
+    {
+        var closedSet = ClosedSetMapping.For(set);
+        if (!HoldsTheName(operand, closedSet)) return null;
+
+        // The mapping a string property with the column's facets gets, looked up as the type mapping plugin looked up the
+        // text mapping the set's converter is composed onto, so the SQL is a string column's (EF writes ISNULL or COALESCE
+        // by the mapping); by the store type where the column was given one of its own.
+        var mapping = operand.TypeMapping is { } stored
+                          ? typeMappingSource.FindMapping(typeof(string), null, false, stored.IsUnicode, stored.Size, false, stored.IsFixedLength, null, null) is { } text
+                         && text.StoreType == stored.StoreType
+                                ? text
+                                : typeMappingSource.FindMapping(typeof(string), stored.StoreType)
+                          : typeMappingSource.FindMapping(typeof(string));
+        var name = Retyped(operand, typeof(string), mapping, sqlExpressionFactory) ?? sqlExpressionFactory.Convert(operand, typeof(string), mapping);
+
+        if (!qualified) return name;
+
+        // EF concatenates a nullable string as C# does, as '' (COALESCE), which read a row with no member as the bare
+        // prefix, 'OrderStatus.': where there is no member there is no qualified name either, as there is no Name.
+        var prefixed = sqlExpressionFactory.Add(sqlExpressionFactory.Constant(closedSet.QualifiedNamePrefix, mapping), name);
+        return name is ColumnExpression { IsNullable: false }
+            ? prefixed
+            : sqlExpressionFactory.Case([new CaseWhenClause(sqlExpressionFactory.IsNull(name), sqlExpressionFactory.Constant(null, typeof(string), mapping))], prefixed);
+    }
+
+    /// <summary>
+    /// The closed set whose <c>Name</c> or <c>QualifiedName</c> <paramref name="member"/> is: declared by the set,
+    /// or by <see cref="IClosedSet{TSelf}"/> over it, as a generic method reads it; <see langword="null"/> for any
+    /// other member.
+    /// </summary>
+    public static GeneratedClosedSetAttribute? SetDeclaring(MemberInfo member) =>
+        member.DeclaringType switch
+        {
+            null => null,
+            { IsGenericType: true } contract when contract.GetGenericTypeDefinition() == typeof(IClosedSet<>) => ClosedSetMapping.Describe(contract.GetGenericArguments()[0]),
+            var declaring => ClosedSetMapping.Describe(declaring),
+        };
+
+    /// <summary>Whether <paramref name="operand"/> holds the member's name, as a column TypeKit's converter stores does; each branch of a <c>CASE</c> or a <c>COALESCE</c> on its own.</summary>
+    private static bool HoldsTheName(SqlExpression operand, ClosedSetMapping set) =>
+        Branches(operand) is { } branches
+            ? branches.All(branch => HoldsTheName(branch, set))
+            : operand.TypeMapping is not { } operandMapping
+           || (operandMapping.Converter is { } converter && set.StoresTheName(converter));
 
     /// <summary>
     /// Whether <paramref name="operand"/> holds the wrapped value, as a column TypeKit's converter stores does; each

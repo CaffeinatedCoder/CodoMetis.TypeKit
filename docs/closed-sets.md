@@ -204,6 +204,9 @@ JSON column. You register nothing per set.
   ([above](#give-a-member-a-name-of-its-own)). Otherwise, migrate the column's values along with the
   rename.
 - **`ClosedSetConverter<TSet>`** is the converter to name in an explicit configuration.
+- **`.Name` works in a query.** `o.Method.Name == "Express"` and `OrderBy(o => o.Method.Name)` read
+  the column itself, the declared name included, as the
+  [EF Core package's README](../src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#closed-sets) shows.
 - **Compiled models and Native AOT** map a set just as they map a value object, with the EF Core
   limitations the
   [EF Core package's README](../src/CodoMetis.TypeKit.EntityFrameworkCore/README.md#compiled-models-and-native-aot)

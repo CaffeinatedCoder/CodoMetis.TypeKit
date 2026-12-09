@@ -1,4 +1,5 @@
 using CodoMetis.TypeKit;
+using CodoMetis.TypeKit.ClosedSets;
 using CodoMetis.TypeKit.EntityFrameworkCore;
 using CodoMetis.TypeKit.ValueObjects;
 using Microsoft.EntityFrameworkCore;
@@ -76,6 +77,30 @@ public sealed class ExplicitConverterDb(DbContextOptions<ExplicitConverterDb> op
 
 public readonly partial record struct InvoiceNo : IValue<int>;
 
+/// <summary>A closed set whose member declares its name, as the closed-set query sample reads it.</summary>
+public sealed partial class ShipmentStatus : IClosedSet<ShipmentStatus>
+{
+    public static readonly ShipmentStatus Packed = new();
+
+    [MemberName("in-transit")]
+    public static readonly ShipmentStatus InTransit = new();
+
+    public static readonly ShipmentStatus Delivered = new();
+}
+
+public sealed class Shipment
+{
+    public int Id { get; set; }
+
+    public required ShipmentStatus Status { get; set; }
+}
+
+/// <summary>The model of the closed-set query sample.</summary>
+public sealed class ShipmentDb(DbContextOptions<ShipmentDb> options) : DbContext(options)
+{
+    public DbSet<Shipment> Shipments => Set<Shipment>();
+}
+
 /// <summary>An entity whose key over an integer the database generates.</summary>
 public sealed class Invoice
 {
@@ -136,6 +161,16 @@ public static class EntityFrameworkCoreSamples
         db.Orders.Where(o => o.Tags.Contains(tag));                  // WHERE @tag = ANY (o."Tags")
         db.Orders.Where(o => o.Tags.Any(t => t.Value == "x"));       // WHERE EXISTS (SELECT 1 FROM unnest(o."Tags") AS t(value) WHERE t.value::text = 'x')
         db.Orders.OrderBy(o => o.PlacedAt);
+        // end sample
+    }
+
+    public static void ClosedSetQuery(ShipmentDb db)
+    {
+        // sample: CodoMetis.TypeKit.EntityFrameworkCore/closed-set-queries
+        db.Shipments.Where(s => s.Status.Name == "in-transit");     // WHERE s."Status" = 'in-transit'
+        db.Shipments.Where(s => s.Status.Name.StartsWith("in-"));   // WHERE s."Status" LIKE 'in-%'
+        db.Shipments.OrderBy(s => s.Status.Name);
+        db.Shipments.Select(s => s.Status.Name);
         // end sample
     }
 
@@ -206,6 +241,17 @@ public sealed class EntityFrameworkCoreTests
         db.Orders.Where(o => o.Discount.ValueOrNull() > 10).ShouldBeTheSqlShownIn(Readme);
         db.Orders.Where(o => o.Tags.Contains(tag)).ShouldBeTheSqlShownIn(Readme);
         db.Orders.Where(o => o.Tags.Any(t => t.Value == "x")).ShouldBeTheSqlShownIn(Readme);
+    }
+
+    [Fact]
+    public void A_closed_set_s_name_is_the_SQL_the_comments_say()
+    {
+        using var db = new ShipmentDb(SampleOutputs.NpgsqlWithoutServer<ShipmentDb>());
+
+        db.Shipments.Where(s => s.Status.Name == "in-transit").ShouldBeTheSqlShownIn(Readme);
+        db.Shipments.Where(s => s.Status.Name.StartsWith("in-")).ShouldBeTheSqlShownIn(Readme);
+        db.Shipments.OrderBy(s => s.Status.Name).ToQueryString().ShouldEndWith("ORDER BY s.\"Status\"");
+        db.Shipments.Select(s => s.Status.Name).ToQueryString().ShouldStartWith("SELECT s.\"Status\"");
     }
 
     /// <summary>The internal service provider the sample builds maps value objects, with nothing else registered.</summary>
