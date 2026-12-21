@@ -14,7 +14,7 @@ section is the GitHub release's notes.
 
 ### Changed
 
-- Generators: the package still requires `Metalama.Framework` 2027.0.12-rc, as 2.4.0-preview.4 does, so this version is a preview too.
+- Generators: the package now requires `Metalama.Framework` 2027.0.13-rc, the second release candidate of Metalama 2027.0, where 2.4.0-preview.4 required 2027.0.12-rc. A project that references `Metalama.Framework` itself moves with it ([#415](https://github.com/CaffeinatedCoder/CodoMetis.TypeKit/issues/415)).
 
 ## 2.4.0-preview.4 — 2026-12-09
 

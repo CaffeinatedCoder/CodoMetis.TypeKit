@@ -1,10 +1,10 @@
 ---
-verified: 2026-12-09
+verified: 2026-12-21
 pins:
   - external .NET-SDK 11.0.100
   - external Metalama.Framework 2026.1.34
-  - external Metalama.Framework 2027.0.12-rc
-source: spikes/Sdk11Rc3Metalama, measured 2026-10-31 on macOS arm64 with the published CodoMetis.TypeKit and CodoMetis.TypeKit.Generators 2.3.1, against SDK 11.0.100-rc.3.26522.148 and 11.0.100-rc.1.26425.128, each alone in its .NET installation, and RC3 with SDK 10.0.403 beside it; re-read 2026-11-30 with the same rows on SDK 11.0.100 alone in its installation and beside SDK 10.0.404, with Metalama.Framework 2026.1.30 (from the 2.3.1 packages), 2026.1.33 and 2027.0.9-preview; re-read 2026-12-03 in the same two installations with Metalama.Framework 2026.1.34 and 2027.0.10-preview; re-read 2026-12-09 with Metalama.Framework 2027.0.12-rc on SDK 11.0.100 alone in its installation and on SDK 11.0.101 beside SDK 10.0.404
+  - external Metalama.Framework 2027.0.13-rc
+source: spikes/Sdk11Rc3Metalama, measured 2026-10-31 on macOS arm64 with the published CodoMetis.TypeKit and CodoMetis.TypeKit.Generators 2.3.1, against SDK 11.0.100-rc.3.26522.148 and 11.0.100-rc.1.26425.128, each alone in its .NET installation, and RC3 with SDK 10.0.403 beside it; re-read 2026-11-30 with the same rows on SDK 11.0.100 alone in its installation and beside SDK 10.0.404, with Metalama.Framework 2026.1.30 (from the 2.3.1 packages), 2026.1.33 and 2027.0.9-preview; re-read 2026-12-03 in the same two installations with Metalama.Framework 2026.1.34 and 2027.0.10-preview; re-read 2026-12-09 with Metalama.Framework 2027.0.12-rc on SDK 11.0.100 alone in its installation and on SDK 11.0.101 beside SDK 10.0.404; re-read 2026-12-21 with Metalama.Framework 2027.0.13-rc in the same two installations
 turned-on: decision 120 (a net11.0 target in 2.4.0 on Metalama 2026.1, and Metalama 2027.0 in 2.5.0), and the RC3 part of issue 170
 test: none, a measurement of SDKs and compilers that CI does not install; the spike's run.sh and web-matrix.sh repeat it
 ---
@@ -64,3 +64,9 @@ multi-targeted project, at 14.0 on `net10.0` and 15.0 on `net11.0`, and the web 
 `net10.0` with no warning. That holds on SDK 11.0.100 alone in its installation and on SDK 11.0.101 beside SDK
 10.0.404, since the machine's default installation now has 11.0.101 in place of 11.0.100. The 2026.1 rows are not
 re-run: 2026.1.34 is still the newest 2026.1.
+
+**Re-read 2026-12-21 for 2.4.0-preview.5, every 2027 row holds at 2027.0.13-rc**, which brings `Metalama.Compiler`
+2027.0.9-rc, at language version 15.0 on `net11.0` and 14.0 on `net10.0`. Both union rows and the multi-targeted
+project build and run, and the web project builds on `net11.0` and on `net10.0` with no warning, on SDK 11.0.100 alone
+in its installation and on SDK 11.0.101 beside SDK 10.0.404. The 2026.1 rows are not re-run: 2026.1.34 is still the
+newest 2026.1.
