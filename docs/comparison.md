@@ -16,8 +16,8 @@ Every fact here was read from each library's source, at the release named in the
 - **29 October 2026**, again, for Thinktecture.Runtime.Extensions, at 10.6.0, and LanguageExt, at
   5.0.0-beta-78.
 - **30 October 2026** for EricksonLopez.DomainPrimitives, at 3.0.0.
-- **30 November 2026**, again, for Ardalis.SmartEnum, at 9.0.0, and SuperStrong.Types, at 1.0.1.
-- **9 December 2026** for TypeKit's own columns, at 2.4.0-preview.4.
+- **30 November 2026**, again, for Ardalis.SmartEnum, at 9.0.0.
+- **21 December 2026** for SuperStrong.Types, again, at 1.0.2, and for TypeKit's own columns, at 2.4.0-preview.5.
 
 What was read for each library, and when, is kept in the repository's
 [verified facts](../design/knowledge/README.md). Each table below lists the entries it rests on.
@@ -40,14 +40,14 @@ If something here is wrong or has changed, please open an issue.
 | Unions of arbitrary types | OneOf | `OneOf<T0, T1, ...>` is general-purpose. TypeKit has only `Option` and `Result` |
 | A `Result` on the wire | CSharpFunctionalExtensions | It ships opt-in System.Text.Json converters for its `Result`. TypeKit rejects serializing `Option` and `Result`, by design |
 | A smart enum whose JSON or column is a number | Ardalis.SmartEnum, Intellenum or Thinktecture.Runtime.Extensions | A TypeKit closed set is its member's name everywhere, and a name is text, also one that `[MemberName]` declares |
-| Only your own closed set of outcomes, on .NET 11 | C# 15's union types or closed hierarchies | They need no preview flag in the .NET 11 SDK, which was still a release candidate on 29 October 2026 |
+| Only your own closed set of outcomes, on .NET 11 | C# 15's union types or closed hierarchies | They need no preview flag in the .NET 11 SDK |
 | A long release history behind the library | LanguageExt, OneOf, CSharpFunctionalExtensions, FluentResults, Ardalis.SmartEnum, Thinktecture.Runtime.Extensions or Vogen | Each was first published on NuGet between 2015 and 2021. TypeKit is new: 1.0.0 shipped in September 2026, SuperStrong.Types 1.0.0 in July 2026 and EricksonLopez.DomainPrimitives 1.0.0 in August 2026 |
 
 Sources: FluentResults [KB-018](../design/knowledge/KB-018-fluentresults.md), OneOf [KB-019](../design/knowledge/KB-019-oneof.md), first releases [KB-045](../design/knowledge/KB-045-first-releases-of-the-compared-libraries.md), C# 15 [KB-046](../design/knowledge/KB-046-csharp-15-unions-ship-with-the-net-11-sdk.md), and the entries under each table below.
 
 ## Value objects in detail
 
-| | TypeKit 2.4.0-preview.4 | Vogen 8.0.7 (the 9.0.0-beta.2 tag the same; not on NuGet) | Thinktecture.Runtime.Extensions 10.6.0 | StronglyTypedId 1.0.0-beta08 | SuperStrong.Types 1.0.1 | EricksonLopez.DomainPrimitives 3.0.0 |
+| | TypeKit 2.4.0-preview.5 | Vogen 8.0.7 (the 9.0.0-beta.2 tag the same; not on NuGet) | Thinktecture.Runtime.Extensions 10.6.0 | StronglyTypedId 1.0.0-beta08 | SuperStrong.Types 1.0.2 | EricksonLopez.DomainPrimitives 3.0.0 |
 |---|---|---|---|---|---|---|
 | Declared by | Implementing `IValue<T>` or `IValidatedValue<...>` on a `partial record` | `[ValueObject<T>]` on a partial type | `[ValueObject<T>]`, `[ComplexValueObject]` or `[SmartEnum<T>]` on a partial type | `[StronglyTypedId]` on a partial struct | `[StrongType<T>]` on a partial class, not a record or a struct | `[StrongId<T>]`, `[StringPrimitive]`, `[NumericPrimitive<T>]`, one of 39 ready-made types such as `[Email]` or `[IBAN]`, or `[ValueObject]` for several members, on a `readonly partial record struct` |
 | Validation | `Create` returns a `Result`, and every generated way of creating a value runs it | `Validate` returns a `Validation`. `From` throws | A `ValidateFactoryArguments` partial method | None | A `Define()` method built from validators such as `IsPositive()`. `From` throws, `TryFrom` returns `false`, and JSON, parsing, the type converter and EF Core reads run it | Attributes such as `[Trim]` and `[Length]`, or a `Validate` partial method. `Create` throws, `TryCreate` returns `false` and an error code. A positional `[ValueObject]` keeps its public constructor, and `with` skips `Validate` |
@@ -57,7 +57,7 @@ Sources: FluentResults [KB-018](../design/knowledge/KB-018-fluentresults.md), On
 | Native AOT | Declared (`IsAotCompatible`). Every CI build that can change the packages, and every release, publishes a consumer with value objects, JSON, OpenAPI and EF Core with Native AOT, on .NET 10 and on .NET 11 | Not declared. Its docs say the Swashbuckle schema filter needs reflection that Native AOT lacks | Not declared | Not declared | Not declared | Declared for the core, `.Abstractions` and `.AspNetCore` packages. CI publishes a Native AOT app that serializes nothing, with the trimming and AOT warnings IL2026 and IL3050 turned off |
 | JSON | System.Text.Json, byte for byte the underlying type's JSON | System.Text.Json by default. Newtonsoft.Json and more, opt-in | System.Text.Json, Newtonsoft.Json, MessagePack | System.Text.Json (more through templates) | System.Text.Json, the underlying type's JSON. Newtonsoft.Json, opt-in | System.Text.Json, written by its own rule per wrapped type: number handling is ignored, and a value object can't be a dictionary key. Newtonsoft.Json, opt-in |
 | Other integrations | Serilog, and test assertions. Nothing for another serializer, ORM or GraphQL | Opt-in packages for Newtonsoft.Json, Dapper, LINQ to DB, MongoDB, Orleans, ServiceStack and protobuf-net | Packages for ASP.NET Core, Swashbuckle, Newtonsoft.Json, MessagePack and Serilog | Templates for EF Core, Newtonsoft.Json and others | Packages for Hot Chocolate (GraphQL) and Newtonsoft.Json | Packages for Dapper, Swashbuckle, Newtonsoft.Json and test data |
-| Targets | `net10.0`. The base, Testing, EF Core and ASP.NET Core packages `net11.0` too, for C# 15 unions, EF Core 11 and OpenAPI 11 | `netstandard2.0`, .NET Framework projects included | `net8.0`, `net9.0`. The ASP.NET Core and Swashbuckle packages `net8.0` only | `netstandard2.0` | `net10.0`. The EF Core and OpenAPI packages take only the 10 line of EF Core and Microsoft.AspNetCore.OpenApi | `net8.0`, `net9.0`, `net10.0` |
+| Targets | `net10.0`. The base, Testing, EF Core and ASP.NET Core packages `net11.0` too, for C# 15 unions, EF Core 11 and OpenAPI 11 | `netstandard2.0`, .NET Framework projects included | `net8.0`, `net9.0`. The ASP.NET Core and Swashbuckle packages `net8.0` only | `netstandard2.0` | `net10.0`. EF Core 11 has a package of its own, on `net11.0`. The OpenAPI package takes only the 10 line of Microsoft.AspNetCore.OpenApi | `net8.0`, `net9.0`, `net10.0` |
 | Generated by | Metalama, in the declaring project | A Roslyn source generator | Roslyn source generators | A Roslyn source generator | A Roslyn source generator | Roslyn source generators |
 | License | MIT | Apache-2.0 | BSD-3-Clause | MIT | MIT | MIT |
 
@@ -74,7 +74,7 @@ register means describing it in the document by hand, type by type.
 
 ## Option and Result in detail
 
-| | TypeKit 2.4.0-preview.4 | LanguageExt 4.4.9 (5.0.0-beta-78) | CSharpFunctionalExtensions 3.7.0 | ErrorOr 2.1.1 |
+| | TypeKit 2.4.0-preview.5 | LanguageExt 4.4.9 (5.0.0-beta-78) | CSharpFunctionalExtensions 3.7.0 | ErrorOr 2.1.1 |
 |---|---|---|---|---|
 | Reaching the value | `Match`, `TryGetValue` and the combinators. No `.Value` | `Match`, `IfNone` and the like. No public `.Value` on `Option` | `.Value`, which throws on a failure | `.Value`, which returns `default` on an error |
 | A `default` instance | `Option`: `None`. `Result`: throws when used, and fails the build when written in code (CMTK0001) | `Option`: `None` | `Maybe`: none. `Result<T>`: a success holding `default(T)` | A success holding `default(T)` |
@@ -86,7 +86,7 @@ Sources: LanguageExt [KB-015](../design/knowledge/KB-015-languageext-option.md),
 
 ## Closed sets in detail
 
-| | TypeKit 2.4.0-preview.4 | Ardalis.SmartEnum 9.0.0 | Intellenum 2.0.1 | Thinktecture.Runtime.Extensions 10.6.0 |
+| | TypeKit 2.4.0-preview.5 | Ardalis.SmartEnum 9.0.0 | Intellenum 2.0.1 | Thinktecture.Runtime.Extensions 10.6.0 |
 |---|---|---|---|---|
 | Declared by | Implementing `IClosedSet<TSelf>` on a `sealed partial class`, one `public static readonly` field per member | Deriving from `SmartEnum<TEnum>`, each member `new("Name", value)` | `[Intellenum]` on a partial class. Members as fields, `[Member]` attributes or a static constructor | `[SmartEnum<TKey>]` on a partial class, each member `new("KEY")` |
 | Data on a member | Properties, set through the private constructor | The subclass's own fields | One underlying value. Richer data through a custom underlying type | Declared properties, which become constructor parameters |
