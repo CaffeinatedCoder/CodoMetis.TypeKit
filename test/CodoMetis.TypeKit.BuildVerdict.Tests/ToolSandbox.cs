@@ -44,7 +44,8 @@ public sealed class ToolSandbox : IDisposable
         RunProcess("dotnet", [Dll, .. arguments], Work, environment, input);
 
     public static (int Code, string Output, string Error) RunProcess(
-        string file, string[] arguments, string directory, IReadOnlyDictionary<string, string?>? environment = null, string? input = null)
+        string file, string[] arguments, string directory, IReadOnlyDictionary<string, string?>? environment = null, string? input = null,
+        TimeSpan? timeout = null)
     {
         var psi = new ProcessStartInfo(file)
         {
@@ -79,7 +80,8 @@ public sealed class ToolSandbox : IDisposable
             p.StandardInput.Close();
         }
         // A tool that has not answered in 20 s has hung, which a hook's caller would sit out until its timeout.
-        if (!p.WaitForExit(TimeSpan.FromSeconds(20)))
+        // A caller that compiles something rather than running the tool passes a timeout of its own.
+        if (!p.WaitForExit(timeout ?? TimeSpan.FromSeconds(20)))
         {
             p.Kill(entireProcessTree: true);
             return (-1, "timed out", "timed out");
