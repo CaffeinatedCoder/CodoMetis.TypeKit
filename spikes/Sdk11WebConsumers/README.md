@@ -49,8 +49,9 @@ Razor compiler and the OpenAPI package's source generator itself. The fix for #2
   `-p:OpenApi=V` (11.0.0 on `net11.0` and 10.0.12 on `net10.0` without it) and `-p:MetalamaFramework=V`, a direct
   reference in the project that has the Generators package.
 
-`nuget.config` names two sources: the folder in `TYPEKIT_FEED`, which holds the packed preview, and nuget.org, which
-holds 2.3.1. The runs restore into an empty `NUGET_PACKAGES` folder, and the summary prints where each
+A cell restores from two sources: nuget.org, which `nuget.config` names and which holds 2.3.1, and the folder in
+`TYPEKIT_FEED`, which holds the packed preview and which `matrix.sh` adds. Until 2026-12-22 `nuget.config` named both,
+and no project here restored without the variable (issue 418). The runs restore into an empty `NUGET_PACKAGES` folder, and the summary prints where each
 CodoMetis.TypeKit package of a cell came from: every 2.4.0-preview.1 from the feed, every 2.3.1 from nuget.org.
 
 ## Running it

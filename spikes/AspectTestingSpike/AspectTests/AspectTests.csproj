@@ -34,8 +34,13 @@
     </ItemGroup>
 
     <ItemGroup>
-        <!-- The real generators: the internal aspects and the TransitiveProjectFabric that applies them. -->
-        <ProjectReference Include="../../../src/CodoMetis.TypeKit.Generators/CodoMetis.TypeKit.Generators.csproj" />
+        <!--
+          The real generators: the internal aspects and the TransitiveProjectFabric that applies them. The spike
+          measured them through a project reference to src/, on Metalama 2026.1.30. src/ has moved to Metalama 2027
+          since, which fails that restore with NU1605 (issue 418), so this is the published release whose output the
+          expected files hold: 2.3.0 removed the dead code of finding 12.
+        -->
+        <PackageReference Include="CodoMetis.TypeKit.Generators" Version="2.2.0" />
     </ItemGroup>
 
 </Project>

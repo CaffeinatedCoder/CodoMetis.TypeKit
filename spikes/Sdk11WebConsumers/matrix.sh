@@ -12,6 +12,8 @@ here="$(cd "$(dirname "$0")" && pwd)"
 out="${1:?out-dir}"
 filter="${2:-}"
 : "${SDK11_ALONE:?}" "${SDK11_BESIDE:?}" "${TYPEKIT_FEED:?}" "${NUGET_PACKAGES:?}"
+# The feed of the packed version, beside nuget.config's nuget.org. Absolute, since a cell builds in its own folder.
+feed="$(cd "$TYPEKIT_FEED" && pwd)" || exit 1
 mkdir -p "$out"
 export DOTNET_CLI_TELEMETRY_OPTOUT=1 DOTNET_CLI_UI_LANGUAGE=en DOTNET_NOLOGO=1 DOTNET_MULTILEVEL_LOOKUP=0
 
@@ -26,7 +28,7 @@ cell() {
   export DOTNET_ROOT="$(dirname "$dotnet")"
   # No shared compiler and no reused node, so a cell starts its own compiler and leaves none behind. It stops
   # no process: other work on the machine may be building.
-  (cd "$dir" && "$dotnet" build "$project/$project.csproj" -p:UseSharedCompilation=false -nodeReuse:false "$@") > "$dir/build.log" 2>&1
+  (cd "$dir" && "$dotnet" build "$project/$project.csproj" -p:RestoreAdditionalProjectSources="$feed" -p:UseSharedCompilation=false -nodeReuse:false "$@") > "$dir/build.log" 2>&1
   local code=$?
   {
     echo "== $name: SDK $(cd "$dir" && "$dotnet" --version), installed SDKs $("$dotnet" --list-sdks | cut -d' ' -f1 | tr '\n' ' ')| $project $* -> build exit $code"

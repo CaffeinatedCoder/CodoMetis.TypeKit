@@ -43,7 +43,7 @@ Microsoft.NET.Test.Sdk 17.14.1 (VSTest 18.7.0).
 |---|---|
 | `global.json` | The root SDK pin without the `test` key, so `dotnet test` run from here uses VSTest |
 | `Directory.Build.props` | Stops the root props (warnings as errors, documentation, package validation) from reaching the spike |
-| `AspectTests/AspectTests.csproj` | xunit 2.9.3, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, Metalama.Testing.AspectTesting, and a project reference to `src/CodoMetis.TypeKit.Generators`. Versions are inline (`spikes/Directory.Packages.props` turns central management off) |
+| `AspectTests/AspectTests.csproj` | xunit 2.9.3, Microsoft.NET.Test.Sdk, xunit.runner.visualstudio, Metalama.Testing.AspectTesting, and `CodoMetis.TypeKit.Generators` 2.2.0 (a project reference to `src/CodoMetis.TypeKit.Generators` until 2026-12-22, below). Versions are inline (`spikes/Directory.Packages.props` turns central management off) |
 | `AspectTests/OrderId.cs` → `OrderId.t.cs`, `OrderId.OrderIdExtensions.i.cs` | A plain value object, `IValue<Guid>`, and the companion class it gets |
 | `AspectTests/Email.cs` → `Email.t.cs`, `Email.EmailExtensions.i.cs` | The root README's validated `Email : IValidatedValue<Email, string, EmailFault>` |
 | `AspectTests/OrderStatus.cs` → `OrderStatus.t.cs` | The root README's closed set |
@@ -54,6 +54,12 @@ output. A type that the aspects introduce in a file of its own gets a `.i.cs` fi
 are compared.
 
 ## Running it
+
+The measurements below were made through a project reference to `src/CodoMetis.TypeKit.Generators`. Since 2.4.0 `src/`
+builds on Metalama 2027, whose AspectTesting is on xunit.v3 (issue #220), and that reference beside the 2026.1.30 pins
+failed the restore with NU1605. The project therefore references the published 2.2.0 packages, on Metalama 2026.1.30.
+Checked 2026-12-22 on SDK 11.0.101 with `dotnet vstest`: 4 of 4 pass, and the output is the expected files' line for
+line. With 2.3.0 or 2.3.1, `OrderId` and `Email` fail on the dead code of finding 12, which 2.3.0 removed.
 
 ```bash
 cd spikes/AspectTestingSpike
