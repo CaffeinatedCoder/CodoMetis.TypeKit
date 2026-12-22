@@ -5,7 +5,7 @@ namespace CodoMetis.TypeKit.CiLanes.Tests;
 /// against a throwaway git repository, the way the changes job runs it against the checkout, and reads the answers
 /// it writes to the step's output file (design/adr/0113).
 /// </summary>
-public sealed class SelectionTests : IDisposable
+public sealed class SelectionTests : IClassFixture<SelectionTests.BaseRepository>, IDisposable
 {
     private const string LinuxOnly = """legs=["ubuntu-latest"]""";
     private const string LinuxAndWindows = """legs=["ubuntu-latest","windows-latest"]""";
@@ -26,14 +26,45 @@ public sealed class SelectionTests : IDisposable
     private const string Windows = "windows-latest";
     private const string MacOs = "macos-latest";
 
+    // A plain git command answers in milliseconds, but each is a process start, and a Windows runner busy with the rest
+    // of the solution took longer than the 20 s in which a tool has hung (issue 347). So git has a limit of its own.
+    private static readonly TimeSpan GitTimeout = TimeSpan.FromMinutes(5);
+
     private readonly ToolSandbox _tool = new("CiLanes", "ci-lanes");
+
+    /// <summary>Each test's repository starts as a copy of the class's one base commit, so no test makes its own.</summary>
+    public SelectionTests(BaseRepository @base)
+    {
+        WriteBase();
+        CopyTree(@base.GitDirectory, Path.Combine(_tool.Repo, ".git"));
+    }
+
+    /// <summary>The base commit, made once for the class: its five git commands ran before every test (issue 347).</summary>
+    public sealed class BaseRepository : IDisposable
+    {
+        private readonly SelectionTests _repository = new();
+
+        public string GitDirectory => Path.Combine(_repository._tool.Repo, ".git");
+
+        public void Dispose() => _repository.Dispose();
+    }
+
+    private SelectionTests()
+    {
+        WriteBase();
+        Git("init", "-q", "-b", "release/9.9.0");
+        Git("add", "-A");
+        Git("commit", "-q", "-m", "base");
+        Git("update-ref", "refs/remotes/origin/release/9.9.0", "HEAD");
+        Git("update-ref", "refs/remotes/origin/main", "HEAD");
+    }
 
     /// <summary>
     /// The base is a small solution shaped like the repository's: a package, two tools and their tests, one test
     /// project that compiles in a file of another, one that references a test project, and the two that read the
     /// repository by path and declare it, the conventions (the whole tree) and the oracles (test/).
     /// </summary>
-    public SelectionTests()
+    private void WriteBase()
     {
         Write("CodoMetis.TypeKit.slnx", $"""
             <Solution>
@@ -68,11 +99,6 @@ public sealed class SelectionTests : IDisposable
         Write("src/CodoMetis.TypeKit/Option.cs", "// a package's source\n");
         Write("src/CodoMetis.TypeKit.Analyzers/CodeFixes/AddCreate.cs", "// a code fix's source\n");
         Write("docs/guide.md", "# A guide\n");
-        Git("init", "-q", "-b", "release/9.9.0");
-        Git("add", "-A");
-        Git("commit", "-q", "-m", "base");
-        Git("update-ref", "refs/remotes/origin/release/9.9.0", "HEAD");
-        Git("update-ref", "refs/remotes/origin/main", "HEAD");
     }
 
     public void Dispose() => _tool.Dispose();
@@ -568,13 +594,21 @@ public sealed class SelectionTests : IDisposable
         File.WriteAllText(file, content);
     }
 
+    private static void CopyTree(string from, string to)
+    {
+        foreach (var directory in Directory.EnumerateDirectories(from, "*", SearchOption.AllDirectories).Prepend(from))
+            Directory.CreateDirectory(Path.Combine(to, Path.GetRelativePath(from, directory)));
+        foreach (var file in Directory.EnumerateFiles(from, "*", SearchOption.AllDirectories))
+            File.Copy(file, Path.Combine(to, Path.GetRelativePath(from, file)));
+    }
+
     // git in the sandbox's repository, with no configuration of the machine's: its user, signing and hooks stay out.
     private string Git(params string[] arguments)
     {
         var empty = Path.Combine(_tool.Work, "gitconfig");
         File.WriteAllText(empty, "");
         var (code, output, error) = ToolSandbox.RunProcess("git", ["-c", "user.name=CI Lanes", "-c", "user.email=ci@example.invalid", "-c", "commit.gpgsign=false", .. arguments],
-            _tool.Repo, new Dictionary<string, string?> { ["GIT_CONFIG_GLOBAL"] = empty, ["GIT_CONFIG_NOSYSTEM"] = "1" });
+            _tool.Repo, new Dictionary<string, string?> { ["GIT_CONFIG_GLOBAL"] = empty, ["GIT_CONFIG_NOSYSTEM"] = "1" }, timeout: GitTimeout);
 
         code.ShouldBe(0, $"git {string.Join(' ', arguments)}: {error}");
         return output;
