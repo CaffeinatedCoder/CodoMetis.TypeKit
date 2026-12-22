@@ -23,6 +23,16 @@
     </ItemGroup>
 
     <!--
+      WovenReachabilityTests and GeneratedCodeBlockTests read the code Metalama wove into these two projects, from their
+      obj/. The references only order the build and bring no asset (Metalama above all), so a run of this project alone,
+      and a narrowed suite that leaves the two out, still has that code to read (tools/CiLanes, design/adr/0127).
+    -->
+    <ItemGroup>
+        <ProjectReference Include="../CodoMetis.TypeKit.Generators.Probes/CodoMetis.TypeKit.Generators.Probes.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" />
+        <ProjectReference Include="../CodoMetis.TypeKit.Samples/CodoMetis.TypeKit.Samples.csproj" ReferenceOutputAssembly="false" ExcludeAssets="all" />
+    </ItemGroup>
+
+    <!--
       The rules read the whole repository by path (its files, its index, every project's sources and evaluation), so a
       change anywhere reaches these tests and every narrowed suite runs them (tools/CiLanes, design/adr/0127).
     -->
