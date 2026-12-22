@@ -1,6 +1,5 @@
 using System.Collections.Concurrent;
 using Microsoft.Data.SqlClient;
-using DotNet.Testcontainers.Builders;
 using DotNet.Testcontainers.Containers;
 
 namespace CodoMetis.TypeKit.EntityFrameworkCore.Tests;
@@ -36,16 +35,9 @@ public sealed class SqlServer2025() : SqlServerContainer(ImageVariable, "mcr.mic
 /// <summary>A SQL Server container, from the image <paramref name="imageVariable"/> names or <paramref name="defaultImage"/>.</summary>
 public abstract class SqlServerContainer(string imageVariable, string defaultImage) : IAsyncLifetime
 {
-    private const string Password = "TypeKit-2026!";
+    private IContainer? _started;
 
-    /// <summary>Started by its log line: Testcontainers' module waits through <c>sqlcmd</c>, which Azure SQL Edge's image has not.</summary>
-    private readonly IContainer _container =
-        new ContainerBuilder(Environment.GetEnvironmentVariable(imageVariable) is { Length: > 0 } image ? image : defaultImage)
-            .WithEnvironment("ACCEPT_EULA", "Y")
-            .WithEnvironment("MSSQL_SA_PASSWORD", Password)
-            .WithPortBinding(1433, assignRandomHostPort: true)
-            .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged("SQL Server is now ready for client connections"))
-            .Build();
+    private IContainer Server => _started ?? throw new InvalidOperationException("The SQL Server container was not started.");
 
     // Lazy, because GetOrAdd may run its factory more than once for callers that arrive together, and two of them
     // would drop and create the same database under each other: with the project's rows run in parallel, the first
@@ -54,9 +46,9 @@ public abstract class SqlServerContainer(string imageVariable, string defaultIma
 
     private string ConnectionString(string database) => new SqlConnectionStringBuilder
     {
-        DataSource = $"{_container.Hostname},{_container.GetMappedPublicPort(1433)}",
+        DataSource = $"{Server.Hostname},{Server.GetMappedPublicPort(1433)}",
         UserID = "sa",
-        Password = Password,
+        Password = SqlServerStart.Password,
         InitialCatalog = database,
         TrustServerCertificate = true,
     }.ConnectionString;
@@ -96,9 +88,9 @@ public abstract class SqlServerContainer(string imageVariable, string defaultIma
         }
     }
 
-    public async ValueTask InitializeAsync() => await _container.StartAsync();
+    public async ValueTask InitializeAsync() => _started = await SqlServerStart.StartAsync(imageVariable, defaultImage);
 
-    public async ValueTask DisposeAsync() => await _container.DisposeAsync();
+    public ValueTask DisposeAsync() => _started?.DisposeAsync() ?? ValueTask.CompletedTask;
 }
 
 /// <summary>The classes that share the SQL Server container; CI's Windows and macOS legs, which cannot start it, leave them out.</summary>

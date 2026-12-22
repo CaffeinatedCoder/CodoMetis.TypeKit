@@ -59,4 +59,9 @@
         <Using Include="System.Text.Json.Nodes" />
     </ItemGroup>
 
+    <ItemGroup>
+        <!-- How a SQL Server container is started, a crash at start tried again (issue 377), shared with the EF Core tests. -->
+        <Compile Include="../CodoMetis.TypeKit.EntityFrameworkCore.Tests/SqlServerStart.cs" Link="SqlServerStart.cs" />
+    </ItemGroup>
+
 </Project>
