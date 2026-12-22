@@ -1,5 +1,5 @@
 using System.Runtime.CompilerServices;
-using DotNet.Testcontainers.Builders;
+using CodoMetis.TypeKit.EntityFrameworkCore.Tests;
 using DotNet.Testcontainers.Containers;
 using Microsoft.Data.SqlClient;
 using Microsoft.EntityFrameworkCore;
@@ -16,24 +16,10 @@ namespace CodoMetis.TypeKit.Facts;
 /// <remarks>The facts that need it carry the trait <c>Needs=Docker</c>, which CI's Windows and macOS legs leave out.</remarks>
 internal static class SqlServer
 {
-    private const string Password = "TypeKit-2026!";
-
-    private static readonly Lazy<Task<IContainer>> Container = new(() => StartAsync("TYPEKIT_MSSQL_IMAGE", "mcr.microsoft.com/mssql/server:2022-latest"));
+    private static readonly Lazy<Task<IContainer>> Container = new(() => SqlServerStart.StartAsync("TYPEKIT_MSSQL_IMAGE", "mcr.microsoft.com/mssql/server:2022-latest"));
 
     /// <summary>SQL Server 2025, for the facts of compatibility level 170, or the image <c>TYPEKIT_MSSQL2025_IMAGE</c> names.</summary>
-    private static readonly Lazy<Task<IContainer>> Container2025 = new(() => StartAsync("TYPEKIT_MSSQL2025_IMAGE", "mcr.microsoft.com/mssql/server:2025-latest"));
-
-    private static async Task<IContainer> StartAsync(string variable, string defaultImage)
-    {
-        var container = new ContainerBuilder(Environment.GetEnvironmentVariable(variable) is { Length: > 0 } image ? image : defaultImage)
-                        .WithEnvironment("ACCEPT_EULA", "Y")
-                        .WithEnvironment("MSSQL_SA_PASSWORD", Password)
-                        .WithPortBinding(1433, assignRandomHostPort: true)
-                        .WithWaitStrategy(Wait.ForUnixContainer().UntilMessageIsLogged("SQL Server is now ready for client connections"))
-                        .Build();
-        await container.StartAsync();
-        return container;
-    }
+    private static readonly Lazy<Task<IContainer>> Container2025 = new(() => SqlServerStart.StartAsync("TYPEKIT_MSSQL2025_IMAGE", "mcr.microsoft.com/mssql/server:2025-latest"));
 
     /// <summary>A fresh database for <paramref name="model"/>, created, and dropped when disposed; the model is cached per fact and test.</summary>
     public static async Task<SqlServerDb> ContextAsync(Action<ModelBuilder> model, Action<SqlServerDbContextOptionsBuilder>? sql = null, bool sqlServer2025 = false,
@@ -44,7 +30,7 @@ internal static class SqlServer
         {
             DataSource = $"{container.Hostname},{container.GetMappedPublicPort(1433)}",
             UserID = "sa",
-            Password = Password,
+            Password = SqlServerStart.Password,
             InitialCatalog = $"kb_{Guid.NewGuid():N}",
             TrustServerCertificate = true,
         }.ConnectionString;
